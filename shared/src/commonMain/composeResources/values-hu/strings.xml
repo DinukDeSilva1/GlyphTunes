@@ -233,7 +233,7 @@
     <string name="artist_latest_release">Legújabb kiadvány</string>
     <string name="error_occurred">Hiba történt</string>
     <string name="remove_from_favorites">Eltávolítás a kedvencek közül</string>
-    <string name="start_typing_to_search_music">Kezdj gépelni a YouTube Musicban való kereséshez</string>
+    <string name="start_typing_to_search_music">Kezdj gépelni a GlyphTunesban való kereséshez</string>
     <string name="subscribers">Feliratkozók</string>
     <string name="video">Videó</string>
     <!-- Shared Compose UI -->

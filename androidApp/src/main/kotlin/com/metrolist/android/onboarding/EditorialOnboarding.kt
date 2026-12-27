@@ -102,6 +102,7 @@ internal fun OnboardingContent(
         },
         featureContent = { page ->
             if (page == OnboardingPage.LANGUAGE_LYRICS || page == OnboardingPage.PLAYBACK) preferences(page)
+            com.metrolist.shared.ui.glyph.GlyphMark(Modifier.padding(top = 20.dp).size(56.dp))
             EditorialFeature(page, accounts, onLogin, onRestore)
             if (content.isWorking) {
                 com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.padding(top = 28.dp).size(48.dp))

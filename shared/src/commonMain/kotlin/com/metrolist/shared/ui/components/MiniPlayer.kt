@@ -243,13 +243,13 @@ fun MiniPlayer(
                     )
                 },
         onClick = onExpand,
-        cornerRadius = cornerRadius,
-        elevation = 8.dp,
+        cornerRadius = 22.dp,
+        elevation = 0.dp,
         color = backgroundColor,
         border =
             BorderStroke(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f),
             ),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

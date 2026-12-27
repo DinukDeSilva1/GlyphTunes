@@ -83,7 +83,7 @@
     <string name="artist_latest_release">Naujausias leidimas</string>
     <string name="error_occurred">Įvyko klaida</string>
     <string name="remove_from_favorites">Pašalinti iš mėgstamiausių</string>
-    <string name="start_typing_to_search_music">Pradėkite rašyti, kad ieškotumėte „YouTube Music“</string>
+    <string name="start_typing_to_search_music">Pradėkite rašyti, kad ieškotumėte „GlyphTunes“</string>
     <string name="subscribers">Prenumeratoriai</string>
     <string name="video">Vaizdo įrašas</string>
     <!-- Shared Compose UI -->

@@ -650,7 +650,7 @@
     <string name="artist_latest_release">Sabse nayi release</string>
     <string name="error_occurred">Ek gadbadi hui</string>
     <string name="remove_from_favorites">Pasandida se hataye</string>
-    <string name="start_typing_to_search_music">YouTube Music par khojne ke liye type karna shuru karein</string>
+    <string name="start_typing_to_search_music">GlyphTunes par khojne ke liye type karna shuru karein</string>
     <string name="subscribers">Sadasya</string>
     <!-- Shared Compose UI -->
     <string name="top_period_all_time">Ab tak</string>

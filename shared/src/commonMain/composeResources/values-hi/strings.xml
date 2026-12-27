@@ -842,7 +842,7 @@
     <string name="song_already_in_playlist">%1$s इस प्लेलिस्ट में पहले से मौजूद है।</string>
     <string name="song_already_in_named_playlist">%1$s पहले से ही %2$s में मौजूद है।</string>
     <string name="song_saved_to_library_description">आपकी लाइब्रेरी में सहेज दिया गया</string>
-    <string name="start_typing_to_search_music">YouTube Music पर खोजने के लिए टाइप करना शुरू करें</string>
+    <string name="start_typing_to_search_music">GlyphTunes पर खोजने के लिए टाइप करना शुरू करें</string>
     <string name="subscribers">सदस्य</string>
     <string name="title">शीर्षक</string>
     <string name="tracks">ट्रैक्स</string>

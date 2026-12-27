@@ -1306,7 +1306,7 @@
     <string name="song_saved_to_library_description">Ajouté à votre bibliothèque</string>
     <string name="song_updated">Titre mis à jour</string>
     <string name="source">Source</string>
-    <string name="start_typing_to_search_music">Saisissez du texte pour rechercher sur YouTube Music</string>
+    <string name="start_typing_to_search_music">Saisissez du texte pour rechercher sur GlyphTunes</string>
     <string name="statistics_activity">Activité</string>
     <string name="statistics_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="statistics_duration_minutes">%1$d min</string>

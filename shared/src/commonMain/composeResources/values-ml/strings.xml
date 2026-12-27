@@ -235,7 +235,7 @@
     <string name="artist_latest_release">ഏറ്റവും പുതിയ റിലീസ്</string>
     <string name="error_occurred">ഒരു പിശക് സംഭവിച്ചു</string>
     <string name="remove_from_favorites">പ്രിയപ്പെട്ടവയിൽ നിന്ന് നീക്കം ചെയ്യുക</string>
-    <string name="start_typing_to_search_music">YouTube Music-ൽ തിരയാൻ ടൈപ്പ് ചെയ്യാൻ തുടങ്ങുക</string>
+    <string name="start_typing_to_search_music">GlyphTunes-ൽ തിരയാൻ ടൈപ്പ് ചെയ്യാൻ തുടങ്ങുക</string>
     <string name="subscribers">വരിക്കാർ</string>
     <string name="video">വീഡിയോ</string>
     <!-- Shared Compose UI -->

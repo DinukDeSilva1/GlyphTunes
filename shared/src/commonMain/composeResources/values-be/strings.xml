@@ -223,7 +223,7 @@
     <string name="artist_latest_release">Апошні рэліз</string>
     <string name="error_occurred">Адбылася памылка</string>
     <string name="remove_from_favorites">Выдаліць з абранага</string>
-    <string name="start_typing_to_search_music">Пачніце ўводзіць тэкст для пошуку ў YouTube Music</string>
+    <string name="start_typing_to_search_music">Пачніце ўводзіць тэкст для пошуку ў GlyphTunes</string>
     <string name="subscribers">Падпісчыкі</string>
     <string name="video">Відэа</string>
     <!-- Shared Compose UI -->

@@ -286,7 +286,7 @@
     <string name="artist_latest_release">Останній реліз</string>
     <string name="error_occurred">Сталася помилка</string>
     <string name="remove_from_favorites">Вилучити з улюбленого</string>
-    <string name="start_typing_to_search_music">Почніть вводити текст для пошуку в YouTube Music</string>
+    <string name="start_typing_to_search_music">Почніть вводити текст для пошуку в GlyphTunes</string>
     <string name="subscribers">Підписники</string>
     <string name="video">Відео</string>
     <!-- Shared Compose UI -->

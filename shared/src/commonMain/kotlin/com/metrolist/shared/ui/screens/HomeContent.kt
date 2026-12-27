@@ -260,23 +260,32 @@ fun HomeContent(
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
         ) {
             item(key = "glyph_headline") {
-                androidx.compose.material3.Text(
-                    text =
-                        when (
-                            kotlin.time.Clock.System
-                                .now()
-                                .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
-                                .hour
-                        ) {
-                            in 5..11 -> "Good morning"
-                            in 12..17 -> "Good afternoon"
-                            else -> "Good evening"
-                        },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
-                    fontSize = 40.sp,
-                )
+                val now =
+                    kotlin.time.Clock.System
+                        .now()
+                        .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
+                androidx.compose.foundation.layout.Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                ) {
+                    androidx.compose.material3.Text(
+                        text = "\u25CF " + now.date.dayOfWeek.name,
+                        color = androidx.compose.ui.graphics.Color(0xFFD71921),
+                        fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
+                        fontSize = 14.sp,
+                    )
+                    androidx.compose.material3.Text(
+                        text =
+                            when (now.hour) {
+                                in 5..11 -> "Good\nmorning"
+                                in 12..17 -> "Good\nafternoon"
+                                else -> "Good\nevening"
+                            },
+                        fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                        fontSize = 46.sp,
+                        lineHeight = 50.sp,
+                    )
+                }
             }
             header?.invoke(this, horizontalShelves)
 

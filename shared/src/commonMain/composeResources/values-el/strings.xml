@@ -242,7 +242,7 @@
     <string name="artist_latest_release">Τελευταία κυκλοφορία</string>
     <string name="error_occurred">Παρουσιάστηκε σφάλμα</string>
     <string name="remove_from_favorites">Αφαίρεση από τα αγαπημένα</string>
-    <string name="start_typing_to_search_music">Αρχίστε να πληκτρολογείτε για αναζήτηση στο YouTube Music</string>
+    <string name="start_typing_to_search_music">Αρχίστε να πληκτρολογείτε για αναζήτηση στο GlyphTunes</string>
     <string name="subscribers">Συνδρομητές</string>
     <string name="video">Βίντεο</string>
     <!-- Shared Compose UI -->

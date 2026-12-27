@@ -765,7 +765,7 @@
     <string name="remove_from_favorites">從收藏中移除</string>
     <string name="remove_from_recent_question">從最近觀看移除？</string>
     <string name="song_details">歌曲詳細資訊</string>
-    <string name="start_typing_to_search_music">開始輸入以搜尋 YouTube Music</string>
+    <string name="start_typing_to_search_music">開始輸入以搜尋 GlyphTunes</string>
     <string name="subscribers">訂閱者</string>
     <string name="video">影片</string>
     <!-- Shared Compose UI -->

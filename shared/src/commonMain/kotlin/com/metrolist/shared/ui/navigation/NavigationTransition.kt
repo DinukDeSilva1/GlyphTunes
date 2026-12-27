@@ -1,5 +1,8 @@
 package com.metrolist.shared.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
@@ -77,8 +80,14 @@ class NavigationMotion internal constructor(
             val enterScale = if (pattern == NavigationPattern.Expressive && !isPop) 0.8f else 0.96f
             val exitScale = if (pattern == NavigationPattern.Expressive && isPop) 0.8f else 0.96f
             val pivot = if (pattern == NavigationPattern.Expressive) origin else TransformOrigin.Center
-            (scaleIn(spatial, initialScale = enterScale, transformOrigin = pivot) + fadeIn(effectsSpec))
-                .togetherWith(scaleOut(spatial, targetScale = exitScale, transformOrigin = pivot) + fadeOut(effectsSpec))
+            if (pattern == NavigationPattern.Expressive) {
+                (scaleIn(spatial, initialScale = enterScale, transformOrigin = pivot) + fadeIn(effectsSpec))
+                    .togetherWith(scaleOut(spatial, targetScale = exitScale, transformOrigin = pivot) + fadeOut(effectsSpec))
+            } else {
+                val direction = if (isPop) -1 else 1
+                (slideInHorizontally(tween(280)) { direction * it / 8 } + fadeIn(tween(220)))
+                    .togetherWith(slideOutHorizontally(tween(280)) { -direction * it / 8 } + fadeOut(tween(160)))
+            }
         } else {
             EnterTransition.None togetherWith ExitTransition.None
         }

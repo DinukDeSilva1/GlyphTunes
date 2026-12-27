@@ -676,7 +676,7 @@
     <string name="listen_together_log_server_error">Erro do servidor</string>
     <string name="listen_together_log_suggestion_received">Sugestão de música recebida</string>
     <string name="remove_from_favorites">Remover dos favoritos</string>
-    <string name="start_typing_to_search_music">Começa a escrever para pesquisar no YouTube Music</string>
+    <string name="start_typing_to_search_music">Começa a escrever para pesquisar no GlyphTunes</string>
     <string name="subscribers">Subscritores</string>
     <string name="video">Vídeo</string>
     <!-- Shared Compose UI -->

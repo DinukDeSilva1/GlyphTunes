@@ -1075,7 +1075,7 @@
     <string name="song_saved_to_library_description">మీ గ్రంథాలయంలో చేర్చాము</string>
     <string name="song_updated">పాట నవీకరణ అయింది</string>
     <string name="source">వనరు</string>
-    <string name="start_typing_to_search_music">YouTube Musicలో వెతకడానికి టైప్ చేయడం ప్రారంభించండి</string>
+    <string name="start_typing_to_search_music">GlyphTunesలో వెతకడానికి టైప్ చేయడం ప్రారంభించండి</string>
     <string name="statistics_duration_hours_minutes">%1$d గంటలు %2$dనిమిషాలు</string>
     <string name="statistics_duration_minutes">%1$d నిమిషాలు</string>
     <string name="statistics_period_summary">%1$s: %2$s, %3$s కోసం విన్నారు.</string>

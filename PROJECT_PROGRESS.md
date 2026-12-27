@@ -61,3 +61,19 @@ Home, Library, playlists, player controls arrangement, widgets, onboarding.
 ## Rows and covers pass (not compiled or tested)
 - Song rows are separate bordered plates; covers have hairline frames.
 - Home, Library and playlist screen structure is unchanged.
+
+## Circled fixes pass, 27 Dec 2026 (not compiled or tested)
+- New player dock replaces the bottom button row (phone).
+- Search prompt says GlyphTunes.
+- Licence line removed from account menu; credit stays in About.
+
+## Motion and Home pass (not compiled or tested)
+- Screen changes slide and fade; speed dial tiles shrink on touch; Home title fades in.
+- Speed dial tiles have rounded plates and white caption labels; mini player is a flat plate.
+### Still the old layouts
+Library, playlists, widgets, onboarding, rest of Home.
+
+## Home, cards, widgets and onboarding pass (not compiled or tested)
+- Home: two-line greeting with day name; centred disc now-playing card; bordered chips.
+- Grid cards (Library, playlists, shelves) are bordered plates. Widgets have hairline borders. Onboarding shows the dot mark.
+- Not restructured: Library list and header, playlist header, widget and onboarding layouts.

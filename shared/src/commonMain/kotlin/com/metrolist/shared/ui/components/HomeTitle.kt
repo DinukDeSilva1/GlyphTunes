@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphEnter
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,7 +27,7 @@ fun HomeTitle(
     showName: Boolean = true,
 ) {
     val appName = stringResource(Res.string.app_name)
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = modifier.glyphEnter(), verticalAlignment = Alignment.CenterVertically) {
         GlyphMark(
             Modifier
                 .padding(end = 10.dp)

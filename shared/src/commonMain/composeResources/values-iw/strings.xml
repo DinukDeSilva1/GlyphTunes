@@ -243,7 +243,7 @@
     <string name="artist_latest_release">ההוצאה האחרונה</string>
     <string name="error_occurred">אירעה שגיאה</string>
     <string name="remove_from_favorites">הסרה מהמועדפים</string>
-    <string name="start_typing_to_search_music">יש להתחיל להקליד כדי לחפש ב-YouTube Music</string>
+    <string name="start_typing_to_search_music">יש להתחיל להקליד כדי לחפש ב-GlyphTunes</string>
     <string name="subscribers">מנויים</string>
     <string name="video">וידאו</string>
     <!-- Shared Compose UI -->

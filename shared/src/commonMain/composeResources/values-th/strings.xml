@@ -235,7 +235,7 @@
     <string name="artist_latest_release">ผลงานล่าสุด</string>
     <string name="error_occurred">เกิดข้อผิดพลาด</string>
     <string name="remove_from_favorites">นำออกจากรายการโปรด</string>
-    <string name="start_typing_to_search_music">เริ่มพิมพ์เพื่อค้นหาใน YouTube Music</string>
+    <string name="start_typing_to_search_music">เริ่มพิมพ์เพื่อค้นหาใน GlyphTunes</string>
     <string name="subscribers">ผู้ติดตาม</string>
     <string name="video">วิดีโอ</string>
     <!-- Shared Compose UI -->

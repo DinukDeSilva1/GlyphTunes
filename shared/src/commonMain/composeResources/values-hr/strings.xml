@@ -379,7 +379,7 @@
     <string name="artist_latest_release">Najnovije izdanje</string>
     <string name="error_occurred">Došlo je do pogreške</string>
     <string name="remove_from_favorites">Ukloni iz favorita</string>
-    <string name="start_typing_to_search_music">Počni pisati za pretraživanje na YouTube Musicu</string>
+    <string name="start_typing_to_search_music">Počni pisati za pretraživanje na GlyphTunesu</string>
     <string name="subscribers">Pretplatnici</string>
     <!-- Shared Compose UI -->
     <string name="top_period_all_time">Sve vrijeme</string>

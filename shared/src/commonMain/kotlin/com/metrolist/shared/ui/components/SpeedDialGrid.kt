@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphPress
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -477,7 +478,7 @@ fun SpeedDialGridItem(
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
     val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
     var captionHeightPx by remember { mutableIntStateOf(0) }
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(22.dp)
     val artworkShape =
         when (item) {
             is ArtistItem -> artistArtworkShape(item.id)
@@ -493,6 +494,7 @@ fun SpeedDialGridItem(
     Box(
         modifier =
             modifier
+                .glyphPress()
                 .navigationPopupSource(shape)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                 .clip(shape)
@@ -537,7 +539,7 @@ fun SpeedDialGridItem(
                         val gradientEnd = (size.height - if (multilineSongTitle) captionHeightPx else 0).coerceAtLeast(1f)
                         val scrim =
                             Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
+                                colors = listOf(Color.Transparent, Color.Transparent),
                                 startY = if (multilineSongTitle) 0f else size.height / 2f,
                                 endY = gradientEnd,
                             )
@@ -551,7 +553,9 @@ fun SpeedDialGridItem(
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .then(if (multilineSongTitle) Modifier.onSizeChanged { captionHeightPx = it.height } else Modifier)
-                    .padding(7.dp),
+                    .padding(5.dp)
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(17.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -564,7 +568,7 @@ fun SpeedDialGridItem(
                 text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = if (multilineSongTitle) 3 else 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),

@@ -7,6 +7,7 @@
 
 package com.metrolist.android.ui.screens
 
+import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -363,12 +364,9 @@ fun HomeScreen(
                             border =
                                 androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         ) {
-                            androidx.compose.foundation.layout.Row(
-                                modifier = androidx.compose.ui.Modifier.padding(12.dp),
-                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                horizontalArrangement =
-                                    androidx.compose.foundation.layout.Arrangement
-                                        .spacedBy(14.dp),
+                            androidx.compose.foundation.layout.Column(
+                                modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(20.dp),
+                                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
                             ) {
                                 coil3.compose.AsyncImage(
                                     model = resume.thumbnail,
@@ -376,21 +374,23 @@ fun HomeScreen(
                                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                                     modifier =
                                         androidx.compose.ui.Modifier
-                                            .size(104.dp)
-                                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+                                            .size(184.dp)
+                                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape)
+                                            .padding(10.dp)
+                                            .clip(androidx.compose.foundation.shape.CircleShape),
                                 )
-                                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.weight(1f)) {
-                                    androidx.compose.material3.Text(
-                                        if (isPlaying.value) "Now playing" else "Resume",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    androidx.compose.material3.Text(
-                                        resume.title,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        maxLines = 2,
-                                    )
-                                }
+                                androidx.compose.material3.Text(
+                                    if (isPlaying.value) "\u25CF Now playing" else "\u25CF Resume",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = androidx.compose.ui.graphics.Color(0xFFD71921),
+                                    modifier = androidx.compose.ui.Modifier.padding(top = 14.dp, bottom = 4.dp),
+                                )
+                                androidx.compose.material3.Text(
+                                    resume.title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                )
                             }
                         }
                     }

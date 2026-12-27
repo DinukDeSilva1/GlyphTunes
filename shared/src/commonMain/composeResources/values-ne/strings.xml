@@ -904,7 +904,7 @@
     <string name="song_details">गीत विवरण</string>
     <string name="song_mix_title">%1$s मिक्स</string>
     <string name="song_updated">गीत अद्यावध गरियो</string>
-    <string name="start_typing_to_search_music">YouTube Music मा खोज्न टाइप गर्न सुरु गर्नुहोस्</string>
+    <string name="start_typing_to_search_music">GlyphTunes मा खोज्न टाइप गर्न सुरु गर्नुहोस्</string>
     <string name="statistics_duration_hours_minutes">%1$dघण्टा %2$dमिनेट</string>
     <string name="statistics_listening_habits">सुन्ने बानीहरू</string>
     <string name="statistics_top_albums">उत्कृष्ट एल्बमहरू</string>

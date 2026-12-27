@@ -1169,8 +1169,13 @@ fun GridCard(
     subtitleBadge: (@Composable () -> Unit)? = null,
 ) {
     val isArtist = artistId != null
+    val plate = RoundedCornerShape(20.dp)
     Column(
-        Modifier.fillMaxWidth(),
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, plate)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, plate)
+            .padding(7.dp),
         horizontalAlignment = if (isArtist) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {

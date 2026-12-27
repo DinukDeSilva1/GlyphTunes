@@ -82,7 +82,7 @@
     <string name="artist_latest_release">Jaunākais izdevums</string>
     <string name="error_occurred">Radās kļūda</string>
     <string name="remove_from_favorites">Noņemt no izlases</string>
-    <string name="start_typing_to_search_music">Sāciet rakstīt, lai meklētu pakalpojumā YouTube Music</string>
+    <string name="start_typing_to_search_music">Sāciet rakstīt, lai meklētu pakalpojumā GlyphTunes</string>
     <string name="subscribers">Abonenti</string>
     <!-- Shared Compose UI -->
     <string name="top_period_all_time">Visā laikā</string>

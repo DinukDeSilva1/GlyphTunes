@@ -156,9 +156,10 @@ fun ExpressiveFilterChip(
             ToggleButtonDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                checkedContainerColor = MaterialTheme.colorScheme.onSurface,
+                checkedContentColor = MaterialTheme.colorScheme.surface,
             ),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
             modifier

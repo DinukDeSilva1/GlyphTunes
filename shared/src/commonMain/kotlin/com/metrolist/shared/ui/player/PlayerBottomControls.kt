@@ -7,6 +7,17 @@
 
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.generated.resources.repeat
+import com.metrolist.shared.generated.resources.lyrics
+import com.metrolist.shared.generated.resources.shuffle
+import com.metrolist.shared.generated.resources.queue
+import com.metrolist.shared.generated.resources.video_viewer
+import com.metrolist.shared.generated.resources.device_connect_title
+import com.metrolist.shared.generated.resources.cast
+import com.metrolist.shared.settings.Settings
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -154,6 +165,58 @@ internal fun PlayerBottomControls(
                 Spacer(modifier = Modifier.height(if (compactHandleSpace) 8.dp else 16.dp))
             }
         }
+        if (onCollapse == null && !LocalIsTv.current && !isListenTogetherGuest) {
+            val optional =
+                listOfNotNull(
+                    onCastClick?.takeIf { Settings.shared.isPlayerCastButtonVisible }?.let {
+                        DockItem(MetrolistIcons.Outlined.Cast, stringResource(Res.string.cast), isCasting, onClick = it)
+                    },
+                    onDeviceConnectClick?.let {
+                        DockItem(MetrolistIcons.Outlined.Devices, stringResource(Res.string.device_connect_title), isDeviceConnectActive, onClick = it)
+                    },
+                    onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {
+                        DockItem(MetrolistIcons.Filled.Movie, stringResource(Res.string.video_viewer), isVideoActive, isVideoEnabled, onClick = it)
+                    },
+                )
+            GlyphDock(
+                listOfNotNull(
+                    DockItem(MetrolistIcons.AutoMirrored.Rounded.QueueMusic, stringResource(Res.string.queue), false) {
+                        hapticManager.perform(HapticEvent.PRESS)
+                        onOpenQueue()
+                    },
+                    if (showSleepTimerButton) {
+                        DockItem(MetrolistIcons.Default.Bedtime, sleepTimerContentDescription(sleepTimerState), sleepTimerState.isActive) {
+                            hapticManager.perform(HapticEvent.PRESS)
+                            onShowSleepTimer()
+                        }
+                    } else {
+                        null
+                    },
+                    onToggleShuffle?.let { toggle ->
+                        DockItem(MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle), isShuffleOn) {
+                            hapticManager.toggle(!isShuffleOn)
+                            toggle()
+                        }
+                    },
+                    DockItem(MetrolistIcons.Default.Lyrics, stringResource(Res.string.lyrics), isLyricsVisible) {
+                        hapticManager.toggle(!isLyricsVisible)
+                        onIsLyricsVisibleChange(!isLyricsVisible)
+                    },
+                    DockItem(
+                        if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                        stringResource(Res.string.repeat),
+                        repeatMode != 0,
+                    ) {
+                        hapticManager.perform(HapticEvent.PRESS)
+                        onToggleRepeat()
+                    },
+                ) + optional +
+                    DockItem(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options), false, popupSource = true) {
+                        hapticManager.perform(HapticEvent.PRESS)
+                        onShowPlayerMenu()
+                    },
+            )
+        } else {
         Row(
             modifier =
                 Modifier
@@ -310,6 +373,54 @@ internal fun PlayerBottomControls(
                         modifier = Modifier.size(24.dp),
                     )
                 }
+            }
+        }
+        }
+    }
+}
+
+private class DockItem(
+    val icon: ImageVector,
+    val label: String,
+    val active: Boolean,
+    val enabled: Boolean = true,
+    val popupSource: Boolean = false,
+    val onClick: () -> Unit,
+)
+
+// One full-width plate; a filled cell and a red signal dot mark what is on.
+@Composable
+private fun GlyphDock(items: List<DockItem>) {
+    val content = playerControlContentColor()
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                .border(1.dp, content.copy(alpha = 0.16f), RoundedCornerShape(28.dp))
+                .padding(4.dp),
+    ) {
+        items.forEach { item ->
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(if (item.active) playerInactiveControlContainerColor() else Color.Transparent)
+                        .then(if (item.popupSource) Modifier.navigationPopupSource() else Modifier)
+                        .clickable(enabled = item.enabled, role = Role.Button, onClick = item.onClick),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Icon(
+                    item.icon,
+                    contentDescription = item.label,
+                    modifier = Modifier.size(22.dp),
+                    tint = content.copy(alpha = if (item.enabled) 1f else 0.38f),
+                )
+                Spacer(Modifier.height(4.dp))
+                Box(Modifier.size(4.dp).background(if (item.active) Color(0xFFD71921) else Color.Transparent, CircleShape))
             }
         }
     }

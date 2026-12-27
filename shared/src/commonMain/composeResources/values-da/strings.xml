@@ -85,7 +85,7 @@
     <string name="artist_latest_release">Seneste udgivelse</string>
     <string name="error_occurred">Der opstod en fejl</string>
     <string name="remove_from_favorites">Fjern fra favoritter</string>
-    <string name="start_typing_to_search_music">Begynd at skrive for at søge på YouTube Music</string>
+    <string name="start_typing_to_search_music">Begynd at skrive for at søge på GlyphTunes</string>
     <string name="subscribers">Abonnenter</string>
     <!-- Shared Compose UI -->
     <string name="top_period_all_time">Hele perioden</string>
