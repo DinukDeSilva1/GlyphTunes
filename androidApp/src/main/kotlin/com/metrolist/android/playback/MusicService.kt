@@ -3399,6 +3399,19 @@ class MusicService :
                 onToggleLike = ::toggleFavorite,
             ).also { it.start() }
         serviceScope.launch {
+            player.currentSong.collectLatest { current ->
+                if (current == null) return@collectLatest
+                delay(5_000) // Skipped songs don't count as listened.
+                try {
+                    com.metrolist.shared.friends.FriendsClient.publish(current)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Offline: the next song tries again.
+                }
+            }
+        }
+        serviceScope.launch {
             combine(
                 combine(
                     combine(

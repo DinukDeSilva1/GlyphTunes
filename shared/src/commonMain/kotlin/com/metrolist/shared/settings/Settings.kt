@@ -439,6 +439,11 @@ class Settings(
     var signalColor by preference("signalColor", SignalColor.RED)
     var recordArtwork by preference("recordArtwork", true)
     var cameraGlyph by preference("cameraGlyph", false)
+    var friendsName by preference("friendsName", "")
+    var friendsCode by preference("friendsCode", "")
+    var friendsUid by preference("friendsUid", "")
+    var friendsRefresh by preference("friendsRefresh", "")
+    var friendsShareActivity by preference("friendsShareActivity", true)
 
     // Manual corrections in dp, on top of the automatic camera position.
     var cameraGlyphSize by preference("cameraGlyphSize", 0f)

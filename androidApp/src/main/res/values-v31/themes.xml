@@ -3,7 +3,8 @@
     <style name="Theme.Metrolist.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/startup_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/glyph_splash</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenAnimationDuration">1000</item>
         <item name="postSplashScreenTheme">@style/Theme.GlyphTunes</item>
     </style>
 </resources>

@@ -1058,6 +1058,13 @@ private fun ListenTogetherCreateJoinScreen(
                             Text(stringResource(Res.string.listen_together_create_room_title))
                         }
                     }
+                    item {
+                        var showFriends by remember { mutableStateOf(false) }
+                        TextButton(onClick = { showFriends = true }, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                            Text("Friends (Beta)")
+                        }
+                        if (showFriends) com.metrolist.shared.friends.FriendsDialog { showFriends = false }
+                    }
                 }
                 item {
                     JoinStatusText(connectionState, joinRequestPending, joinRequestSubmitted)
