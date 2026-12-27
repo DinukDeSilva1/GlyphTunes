@@ -17,8 +17,8 @@ import kotlin.uuid.Uuid
 
 /** Fill in from your Firebase project (see docs/FRIENDS_SETUP.md). Neither value is a secret. */
 object FriendsConfig {
-    const val API_KEY = ""
-    const val DATABASE_URL = ""
+    const val API_KEY = "AIzaSyBIK87v0RIJLGB6yW-SKZevbxrCQOBSupo"
+    const val DATABASE_URL = "https://glyphtunes-7b7cb-default-rtdb.asia-southeast1.firebasedatabase.app"
     val ready get() = API_KEY.isNotBlank() && DATABASE_URL.isNotBlank()
 }
 
