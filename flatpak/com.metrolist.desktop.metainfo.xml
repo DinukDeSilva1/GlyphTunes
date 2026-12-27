@@ -22,8 +22,8 @@
 
   <launchable type="desktop-id">com.metrolist.desktop.desktop</launchable>
 
-  <url type="homepage">https://github.com/MetrolistGroup/Metrolist</url>
-  <url type="bugtracker">https://github.com/MetrolistGroup/Metrolist/issues</url>
+  <url type="homepage">https://github.com/DinukDeSilva1/GlyphTunes</url>
+  <url type="bugtracker">https://github.com/DinukDeSilva1/GlyphTunes/issues</url>
 
   <developer id="cc.metrolist">
     <name>MetrolistGroup</name>

@@ -98,7 +98,7 @@ internal class MacOsPhysicalKeyCapture : PlatformPhysicalKeyCapture {
                         }
                     }
                 },
-                "Metrolist macOS shortcut key capture",
+                "GlyphTunes macOS shortcut key capture",
             ).apply {
                 isDaemon = true
                 start()
