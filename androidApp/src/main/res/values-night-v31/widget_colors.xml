@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Wallpaper colors, dark: Accent 2 surface (tone 20), Accent 1 controls. -->
-    <color name="widget_surface">@android:color/system_accent2_800</color>
-    <color name="widget_surface_highest">@color/widget_primary_container</color>
-    <color name="widget_on_surface">@android:color/system_accent2_100</color>
-    <color name="widget_on_surface_variant">@android:color/system_accent2_200</color>
-    <color name="widget_primary">@android:color/system_accent1_200</color>
-    <color name="widget_on_primary">@android:color/system_accent1_800</color>
-    <color name="widget_primary_container">@android:color/system_accent1_700</color>
-    <color name="widget_on_primary_container">@android:color/system_accent1_100</color>
-    <color name="widget_secondary_container">@color/widget_primary_container</color>
-    <color name="widget_on_secondary_container">@color/widget_on_primary_container</color>
-    <color name="widget_tertiary">@color/widget_primary</color>
-    <color name="widget_on_tertiary">@color/widget_on_primary</color>
-    <color name="widget_tertiary_container">@android:color/system_accent3_700</color>
-    <color name="widget_on_tertiary_container">@android:color/system_accent3_100</color>
+    <!-- GlyphTunes palette, matching the app. -->
+    <color name="widget_surface">#111315</color>
+    <color name="widget_surface_highest">#2C3034</color>
+    <color name="widget_on_surface">#F2F3F4</color>
+    <color name="widget_on_surface_variant">#B9BDC1</color>
+    <color name="widget_primary">#F2F3F4</color>
+    <color name="widget_on_primary">#111315</color>
+    <color name="widget_primary_container">#222528</color>
+    <color name="widget_on_primary_container">#F2F3F4</color>
+    <color name="widget_secondary_container">#222528</color>
+    <color name="widget_on_secondary_container">#F2F3F4</color>
+    <color name="widget_tertiary">#FF5D68</color>
+    <color name="widget_on_tertiary">#111315</color>
+    <color name="widget_tertiary_container">#2C3034</color>
+    <color name="widget_on_tertiary_container">#F2F3F4</color>
 </resources>

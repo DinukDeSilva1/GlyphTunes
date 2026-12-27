@@ -120,6 +120,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.playback_unable_to_play_queued_track
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.model.RadioQueueChip
+import com.metrolist.android.overlay.CameraGlyphOverlay
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canSwitchToAudioTrack
 import com.metrolist.shared.model.isLive
@@ -1194,7 +1195,7 @@ class MusicService :
             val wakeLock =
                 castWakeLock
                     ?: getSystemService(PowerManager::class.java)
-                        ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Metrolist:CastPlayback")
+                        ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "GlyphTunes:CastPlayback")
                         ?.apply { setReferenceCounted(false) }
                         ?.also { castWakeLock = it }
             if (wakeLock != null && !wakeLock.isHeld) {
@@ -1213,7 +1214,7 @@ class MusicService :
                                 @Suppress("DEPRECATION")
                                 WifiManager.WIFI_MODE_FULL_HIGH_PERF
                             },
-                            "Metrolist:CastPlayback",
+                            "GlyphTunes:CastPlayback",
                         )?.apply { setReferenceCounted(false) }
                         ?.also { castWifiLock = it }
             if (wifiLock != null && !wifiLock.isHeld) {
@@ -3384,7 +3385,19 @@ class MusicService :
         updateWidgetsNow()
     }
 
+    private var cameraGlyph: CameraGlyphOverlay? = null
+
     private fun startWidgetUpdates() {
+        cameraGlyph?.stop()
+        cameraGlyph =
+            CameraGlyphOverlay(
+                context = this,
+                scope = serviceScope,
+                player = { media3Player },
+                song = { player.currentSong.value },
+                isLiked = SongLikeState::isLiked,
+                onToggleLike = ::toggleFavorite,
+            ).also { it.start() }
         serviceScope.launch {
             combine(
                 combine(
@@ -4135,6 +4148,7 @@ class MusicService :
     override fun onDestroy() {
         isDestroying = true
         isRunning = false
+        cameraGlyph?.stop()
         if (!::player.isInitialized) {
             podcastWriterScope.cancel()
             serviceScope.cancel()

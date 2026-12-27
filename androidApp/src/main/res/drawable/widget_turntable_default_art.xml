@@ -5,7 +5,20 @@
             <solid android:color="@color/widget_primary_container" />
         </shape>
     </item>
-    <item
-        android:drawable="@drawable/ic_launcher_foreground"
-        android:gravity="center" />
+    <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
+        <shape android:shape="oval">
+            <stroke android:width="1dp" android:color="#40808080" />
+        </shape>
+    </item>
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
+        <shape android:shape="oval">
+            <stroke android:width="1dp" android:color="#40808080" />
+        </shape>
+    </item>
+    <item android:left="7dp" android:top="7dp" android:right="7dp" android:bottom="7dp">
+        <shape android:shape="oval">
+            <stroke android:width="1dp" android:color="#40808080" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_launcher_foreground" />
 </layer-list>

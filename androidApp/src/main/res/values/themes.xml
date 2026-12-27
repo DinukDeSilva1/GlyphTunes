@@ -5,9 +5,9 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/glyph_splash</item>
         <item name="windowSplashScreenIconBackgroundColor">@color/startup_background</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="postSplashScreenTheme">@style/Theme.Metrolist</item>
+        <item name="postSplashScreenTheme">@style/Theme.GlyphTunes</item>
     </style>
-    <style name="Theme.Metrolist" parent="android:style/Theme.Material.NoActionBar">
+    <style name="Theme.GlyphTunes" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/startup_background</item>
         <item name="android:colorBackground">@color/startup_background</item>
     </style>
