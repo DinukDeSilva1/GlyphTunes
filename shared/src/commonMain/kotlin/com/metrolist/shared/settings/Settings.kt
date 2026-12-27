@@ -5,7 +5,6 @@
 
 package com.metrolist.shared.settings
 
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.compose.runtime.SnapshotMutationPolicy
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -441,7 +440,7 @@ class Settings(
     internal val hasSavedAppIcon: Boolean
         get() = settings.hasKey(AppIconKey)
 
-    var glyphOutline by preference(booleanPreferencesKey("glyphOutline"), false)
+    var glyphOutline by preference("glyphOutline", false)
     var enableHapticFeedback by preference(EnableHapticFeedbackKey, true)
 
     var appLayout by preference(AppLayout.EXPRESS)
