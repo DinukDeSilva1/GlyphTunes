@@ -280,7 +280,7 @@ internal fun AccountMenuContent(
                         .focusOutline(tokenShape)
                         .clip(tokenShape)
                         .background(colorScheme.surfaceContainer)
-.border(1.dp, colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+.border(1.dp, colorScheme.outlineVariant, tokenShape)
                         .clickable(
                             interactionSource = tokenInteraction,
                             indication = ripple(enableFocusIndication = false),
@@ -521,7 +521,7 @@ private fun AccountMenuHero(
                 .focusOutline(heroShape)
                 .clip(heroShape)
                 .background(colorScheme.surfaceContainer)
-.border(1.dp, colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+.border(1.dp, colorScheme.outlineVariant, heroShape)
                 .tvRowActions()
                 .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)
                 .padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = if (isSignedIn) 4.dp else 16.dp),

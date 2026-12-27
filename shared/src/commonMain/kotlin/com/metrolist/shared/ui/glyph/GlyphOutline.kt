@@ -1,7 +1,7 @@
 package com.metrolist.shared.ui.glyph
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
@@ -17,12 +17,17 @@ object GlyphLevel {
 
 @Composable
 fun GlyphOutline() {
-    val level by animateFloatAsState(GlyphLevel.value, tween(90))
+    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val ink = if (light) Color(0xFF6B6B6B) else Color.White
     Canvas(Modifier.fillMaxSize()) {
-        // Wide faint strokes under a sharp core. The grey one keeps white visible on the light theme.
-        listOf(18.dp to 0.10f, 11.dp to 0.20f, 6.dp to 0.40f, 3.dp to 1f).forEachIndexed { i, (w, a) ->
-            val color = if (i == 0) Color.Gray else Color.White
-            drawRoundRect(color.copy(alpha = a * (0.35f + 0.65f * level)), cornerRadius = CornerRadius(36.dp.toPx()), style = Stroke(w.toPx()))
+        val level = GlyphLevel.value
+        val swell = 0.5f + 1.7f * level
+        listOf(22.dp to 0.10f, 13.dp to 0.22f, 7.dp to 0.45f, 3.dp to 1f).forEach { (w, a) ->
+            drawRoundRect(
+                ink.copy(alpha = a * (0.2f + 0.8f * level)),
+                cornerRadius = CornerRadius(36.dp.toPx()),
+                style = Stroke(w.toPx() * swell),
+            )
         }
     }
 }
