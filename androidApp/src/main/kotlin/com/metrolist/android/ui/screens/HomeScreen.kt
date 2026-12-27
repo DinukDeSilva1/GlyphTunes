@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.BorderStroke
 import kotlinx.coroutines.flow.StateFlow
 import com.metrolist.shared.ui.glyph.glyphNowRing
+import com.metrolist.shared.ui.glyph.glyphPress
 import com.metrolist.shared.ui.glyph.glyphInk
 import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.basicMarquee
@@ -478,7 +479,7 @@ private fun GlyphNowCard(
     val plate = RoundedCornerShape(24.dp)
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).glyphUp(plate),
+        modifier = Modifier.glyphPress().fillMaxWidth().padding(horizontal = 16.dp).glyphUp(plate),
         shape = plate,
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -557,7 +558,7 @@ private fun QuickAction(
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
-        modifier = modifier.height(56.dp).glyphUp(CircleShape),
+        modifier = modifier.glyphPress().height(56.dp).glyphUp(CircleShape),
         shape = CircleShape,
         color = if (filled) colors.onSurface else colors.surface,
         contentColor = if (filled) colors.surface else colors.onSurface,
