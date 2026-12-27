@@ -7,6 +7,7 @@
 
 package com.metrolist.android.utils
 
+import com.metrolist.shared.settings.OfflineMode
 import coil3.request.crossfade
 import android.content.Context
 import coil3.ImageLoader
@@ -52,7 +53,7 @@ fun createAppImageLoader(context: Context): ImageLoader {
             .build()
 
     // Open the cover servers' connections early, so the first covers skip DNS and TLS setup.
-    if (!Settings.shared.offlineMode) {
+    if (Settings.shared.offlineMode == OfflineMode.OFF) {
         listOf("https://lh3.googleusercontent.com", "https://yt3.googleusercontent.com", "https://i.ytimg.com").forEach { host ->
             okHttpClient
                 .newCall(okhttp3.Request.Builder().url("$host/generate_204").head().build())
