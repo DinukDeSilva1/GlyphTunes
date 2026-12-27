@@ -154,6 +154,35 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = "A light around the camera with a dot that drops a mini player. Needs display over other apps",
                     checked = settings.cameraGlyph,
                 ) { settings.cameraGlyph = it }
+                if (settings.cameraGlyph) {
+                    inlineSlider(
+                        id = "cameraGlyphSize",
+                        title = "Camera Glyph size",
+                        valueLabel = "${settings.cameraGlyphSize.roundToInt()} dp",
+                        value = settings.cameraGlyphSize,
+                        defaultValue = 0f,
+                        range = -12f..24f,
+                        steps = 35,
+                    ) { settings.cameraGlyphSize = it }
+                    inlineSlider(
+                        id = "cameraGlyphOffsetX",
+                        title = "Camera Glyph left / right",
+                        valueLabel = "${settings.cameraGlyphOffsetX.roundToInt()} dp",
+                        value = settings.cameraGlyphOffsetX,
+                        defaultValue = 0f,
+                        range = -60f..60f,
+                        steps = 119,
+                    ) { settings.cameraGlyphOffsetX = it }
+                    inlineSlider(
+                        id = "cameraGlyphOffsetY",
+                        title = "Camera Glyph up / down",
+                        valueLabel = "${settings.cameraGlyphOffsetY.roundToInt()} dp",
+                        value = settings.cameraGlyphOffsetY,
+                        defaultValue = 0f,
+                        range = -40f..40f,
+                        steps = 79,
+                    ) { settings.cameraGlyphOffsetY = it }
+                }
             }
             if (SettingsPageId.FONTS in host.availablePages) {
                 navigation(

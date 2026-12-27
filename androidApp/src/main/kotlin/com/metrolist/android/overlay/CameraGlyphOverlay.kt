@@ -44,6 +44,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Camera Glyph (beta): a lit ring around the camera cutout with a dot under it. Tapping the dot drops a small player
@@ -65,7 +67,7 @@ class CameraGlyphOverlay(
     private val font by lazy { ResourcesCompat.getFont(context, R.font.doto) }
     private val easeOut = PathInterpolator(0.2f, 0.9f, 0.2f, 1f)
     private var job: Job? = null
-    private var ring: View? = null
+    private var ring: RingView? = null
     private var dot: View? = null
     private var panel: Panel? = null
     private var shownAt: RectF? = null
@@ -82,9 +84,15 @@ class CameraGlyphOverlay(
                         wasEnabled = enabled
                     }
                 }
+                launch {
+                    // Move the ring as soon as a slider changes.
+                    snapshotFlow {
+                        listOf(Settings.shared.cameraGlyphSize, Settings.shared.cameraGlyphOffsetX, Settings.shared.cameraGlyphOffsetY)
+                    }.collect { sync() }
+                }
                 while (isActive) {
                     sync()
-                    delay(if (panel != null) 500L else 1_000L)
+                    delay(500L)
                 }
             }
     }
@@ -119,10 +127,42 @@ class CameraGlyphOverlay(
             hideAll()
             show(camera)
         }
+        ring?.fraction = songFraction()
         panel?.update()
     }
 
+    private fun songFraction(): Float {
+        val engine = player() ?: return 0f
+        val duration = engine.duration
+        return if (duration > 0) (engine.currentPosition.toFloat() / duration).coerceIn(0f, 1f) else 0f
+    }
+
+    /** The automatic camera position, with the manual corrections applied. */
     private fun cameraBounds(): RectF? {
+        val found = detectCamera() ?: return null
+        val screen = context.resources.displayMetrics.widthPixels
+        var height = found.height()
+        var width = found.width()
+        var x = found.centerX()
+        var y = found.centerY()
+        // Some phones report an area much bigger than the lens, which then sits level with the status icons.
+        val largest = dp(24).toFloat()
+        if (height > largest) {
+            width = if (width > height * 1.5f) width else largest
+            height = largest
+            y = statusBarHeight() / 2f
+        }
+        // A camera this close to the middle is a centered one reported slightly off.
+        if (abs(x - screen / 2f) < screen * 0.08f) x = screen / 2f
+        val grow = Settings.shared.cameraGlyphSize * density
+        width = maxOf(width + grow, dp(8).toFloat())
+        height = maxOf(height + grow, dp(8).toFloat())
+        x += Settings.shared.cameraGlyphOffsetX * density
+        y += Settings.shared.cameraGlyphOffsetY * density
+        return RectF(x - width / 2f, y - height / 2f, x + width / 2f, y + height / 2f)
+    }
+
+    private fun detectCamera(): RectF? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         val display = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
         val cutout = display?.cutout ?: return null
@@ -149,8 +189,9 @@ class CameraGlyphOverlay(
         val ringView = RingView(context, camera.width(), camera.height())
         windows.addView(
             ringView,
-            params(ringWidth, ringHeight, (camera.left - pad).toInt(), (camera.top - pad).toInt(), touchable = false),
+            params(ringWidth, ringHeight, (camera.centerX() - ringWidth / 2f).roundToInt(), (camera.centerY() - ringHeight / 2f).roundToInt(), touchable = false),
         )
+        ringView.fraction = songFraction()
         ring = ringView
 
         val touch = dp(32)
@@ -280,19 +321,42 @@ class CameraGlyphOverlay(
                 strokeCap = Paint.Cap.ROUND
             }
 
+        var fraction = 0f
+            set(value) {
+                if (field != value) {
+                    field = value
+                    invalidate()
+                }
+            }
+
         override fun onDraw(canvas: Canvas) {
             val gap = 3f * density
             val oval =
                 RectF((width - holeWidth) / 2f - gap, (height - holeHeight) / 2f - gap, (width + holeWidth) / 2f + gap, (height + holeHeight) / 2f + gap)
-            SEGMENTS.forEachIndexed { index, (start, sweep) ->
-                paint.color = if (index == 1) SIGNAL else Color.WHITE
-                paint.strokeWidth = 5f * density
-                paint.alpha = 60
-                canvas.drawArc(oval, start, sweep, false, paint)
-                paint.strokeWidth = 2f * density
-                paint.alpha = 255
-                canvas.drawArc(oval, start, sweep, false, paint)
+            var played = fraction * SEGMENTS.sumOf { it.second.toDouble() }.toFloat()
+            SEGMENTS.forEach { (start, sweep) ->
+                val red = played.coerceIn(0f, sweep)
+                played -= red
+                arc(canvas, oval, start + red, sweep - red, Color.WHITE)
+                arc(canvas, oval, start, red, SIGNAL)
             }
+        }
+
+        private fun arc(
+            canvas: Canvas,
+            oval: RectF,
+            start: Float,
+            sweep: Float,
+            color: Int,
+        ) {
+            if (sweep <= 0f) return
+            paint.color = color
+            paint.strokeWidth = 5f * density
+            paint.alpha = 60
+            canvas.drawArc(oval, start, sweep, false, paint)
+            paint.strokeWidth = 2f * density
+            paint.alpha = 255
+            canvas.drawArc(oval, start, sweep, false, paint)
         }
     }
 
@@ -320,7 +384,10 @@ class CameraGlyphOverlay(
                 background = circle(Color.WHITE)
                 setColorFilter(SURFACE)
             }
-        private val progress = ProgressDots(context)
+        private val progress =
+            ProgressDots(context) { fraction ->
+                player()?.let { if (it.duration > 0) it.seekTo((fraction * it.duration).toLong()) }
+            }
         private var artworkUrl: String? = null
         private var downY = 0f
 
@@ -343,23 +410,32 @@ class CameraGlyphOverlay(
                     )
                     addView(like, LinearLayout.LayoutParams(dp(44), dp(44)))
                 }
+            // Three equal columns spread the buttons evenly across the card.
             val controls =
                 LinearLayout(context).apply {
-                    gravity = Gravity.CENTER
                     addView(
-                        button(R.drawable.ic_widget_skip_previous, R.string.previous) { player()?.seekToPrevious() },
-                        LinearLayout.LayoutParams(dp(48), dp(48)),
+                        FrameLayout(context).apply {
+                            addView(button(R.drawable.ic_widget_skip_previous, R.string.previous) { player()?.seekToPrevious() }, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+                        },
+                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f),
                     )
-                    addView(play, LinearLayout.LayoutParams(dp(52), dp(52)).apply { setMargins(dp(24), 0, dp(24), 0) })
                     addView(
-                        button(R.drawable.ic_widget_skip_next, R.string.next) { player()?.seekToNext() },
-                        LinearLayout.LayoutParams(dp(48), dp(48)),
+                        FrameLayout(context).apply {
+                            addView(play, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.CENTER))
+                        },
+                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f),
+                    )
+                    addView(
+                        FrameLayout(context).apply {
+                            addView(button(R.drawable.ic_widget_skip_next, R.string.next) { player()?.seekToNext() }, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+                        },
+                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f),
                     )
                 }
             card =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(dp(16), dp(16), dp(16), dp(12))
+                    setPadding(dp(20), dp(20), dp(20), dp(16))
                     background =
                         GradientDrawable().apply {
                             setColor(SURFACE)
@@ -367,8 +443,8 @@ class CameraGlyphOverlay(
                             setStroke(dp(1), LINE)
                         }
                     addView(top)
-                    addView(progress, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(8)).apply { topMargin = dp(12) })
-                    addView(controls, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(64)))
+                    addView(progress, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(32)).apply { topMargin = dp(8) })
+                    addView(controls, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(64)).apply { topMargin = dp(4) })
                 }
             root =
                 object : FrameLayout(context) {
@@ -454,21 +530,52 @@ class CameraGlyphOverlay(
         }
     }
 
-    /** The segmented seek bar of the full player, read only. */
+    /** The segmented seek bar of the full player: tap or drag to move through the song. */
     private inner class ProgressDots(
         context: Context,
+        private val onSeek: (Float) -> Unit,
     ) : View(context) {
-        var fraction = 0f
+        private var dragging = false
+        private var shown = 0f
+        var fraction: Float
+            get() = shown
             set(value) {
-                field = value.coerceIn(0f, 1f)
-                invalidate()
+                // Playback updates must not pull the bar away from the finger.
+                if (!dragging) draw(value)
             }
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
+        private fun draw(value: Float) {
+            shown = value.coerceIn(0f, 1f)
+            invalidate()
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                    // Keeps the card's swipe-up gesture from taking over a drag.
+                    parent.requestDisallowInterceptTouchEvent(true)
+                    dragging = true
+                    draw(event.x / width)
+                }
+                MotionEvent.ACTION_UP -> {
+                    dragging = false
+                    draw(event.x / width)
+                    onSeek(shown)
+                }
+                MotionEvent.ACTION_CANCEL -> dragging = false
+            }
+            return true
+        }
+
         override fun onDraw(canvas: Canvas) {
             val count = 28
-            val step = width / count.toFloat()
-            val head = (fraction * (count - 1)).toInt()
+            val space = 3f * density
+            val segment = (width - space * (count - 1)) / count
+            val head = (shown * (count - 1)).toInt()
+            val top = height / 2f - 4f * density
+            val bottom = height / 2f + 4f * density
             for (index in 0 until count) {
                 paint.color =
                     when {
@@ -476,13 +583,15 @@ class CameraGlyphOverlay(
                         index < head -> Color.WHITE
                         else -> LINE
                     }
-                canvas.drawRoundRect(index * step, 0f, index * step + step * 0.72f, height.toFloat(), 2f * density, 2f * density, paint)
+                val left = index * (segment + space)
+                canvas.drawRoundRect(left, top, left + segment, bottom, 2f * density, 2f * density, paint)
             }
         }
     }
 
     private companion object {
-        val SEGMENTS = listOf(150f to 95f, 265f to 40f, 325f to 70f, 55f to 75f)
+        // Clockwise from the top, so the song fills them in order.
+        val SEGMENTS = listOf(-80f to 70f, 10f to 70f, 100f to 70f, 190f to 70f)
         val SIGNAL: Int get() = Settings.shared.signalColor.argb.toInt()
         val SURFACE = 0xFF111315.toInt()
         val PLATE = 0xFF25282B.toInt()

@@ -439,6 +439,11 @@ class Settings(
     var signalColor by preference("signalColor", SignalColor.RED)
     var recordArtwork by preference("recordArtwork", true)
     var cameraGlyph by preference("cameraGlyph", false)
+
+    // Manual corrections in dp, on top of the automatic camera position.
+    var cameraGlyphSize by preference("cameraGlyphSize", 0f)
+    var cameraGlyphOffsetX by preference("cameraGlyphOffsetX", 0f)
+    var cameraGlyphOffsetY by preference("cameraGlyphOffsetY", 0f)
     var enableHapticFeedback by preference(EnableHapticFeedbackKey, true)
 
     var appLayout by preference(AppLayout.EXPRESS)

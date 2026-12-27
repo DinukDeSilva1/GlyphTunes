@@ -260,10 +260,18 @@ fun HomeContent(
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
         ) {
             item(key = "glyph_headline") {
-                val now =
+                fun localNow() =
                     kotlin.time.Clock.System
                         .now()
                         .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
+                // Re-read the clock so the greeting changes while Home stays open.
+                var now by remember { androidx.compose.runtime.mutableStateOf(localNow()) }
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        kotlinx.coroutines.delay(30_000L)
+                        now = localNow()
+                    }
+                }
                 androidx.compose.foundation.layout.Column(
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
                 ) {
@@ -277,8 +285,9 @@ fun HomeContent(
                         text =
                             when (now.hour) {
                                 in 5..11 -> "Good\nmorning"
-                                in 12..17 -> "Good\nafternoon"
-                                else -> "Good\nevening"
+                                in 12..16 -> "Good\nafternoon"
+                                in 17..20 -> "Good\nevening"
+                                else -> "Good\nnight"
                             },
                         fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
