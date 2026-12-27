@@ -702,7 +702,7 @@ internal fun MiniPlayerCard(
         if (useDesktopLayout) {
             0.dp
         } else if (isModern) {
-            miniPlayerHeight / 2
+            16.dp
         } else {
             16.dp
         }
@@ -1331,8 +1331,16 @@ private fun PlayButtonWithProgress(
                 .graphicsLayer()
                 .drawWithContent {
                     drawContent()
-                    val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
                     val diameter = size.minDimension
+                    val segment = (PI.toFloat() * diameter) / 24f
+                    val stroke =
+                        Stroke(
+                            width = strokeWidth.toPx(),
+                            pathEffect =
+                                androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+                                    floatArrayOf(segment * 0.65f, segment * 0.35f),
+                                ),
+                        )
                     val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
 
                     drawArc(

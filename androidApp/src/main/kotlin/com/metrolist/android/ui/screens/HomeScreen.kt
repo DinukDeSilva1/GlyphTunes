@@ -7,6 +7,9 @@
 
 package com.metrolist.android.ui.screens
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -347,6 +350,51 @@ fun HomeScreen(
                     .then(layoutTrackModifier)
                     .focusRestorer(),
             header = { horizontalShelves ->
+                currentSong.value?.let { resume ->
+                    item(key = "glyph_resume") {
+                        androidx.compose.material3.Surface(
+                            onClick = { playerConnection?.togglePlayPause() },
+                            modifier =
+                                androidx.compose.ui.Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            border =
+                                androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        ) {
+                            androidx.compose.foundation.layout.Row(
+                                modifier = androidx.compose.ui.Modifier.padding(12.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                horizontalArrangement =
+                                    androidx.compose.foundation.layout.Arrangement
+                                        .spacedBy(14.dp),
+                            ) {
+                                coil3.compose.AsyncImage(
+                                    model = resume.song.thumbnailUrl,
+                                    contentDescription = null,
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                    modifier =
+                                        androidx.compose.ui.Modifier
+                                            .size(104.dp)
+                                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+                                )
+                                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.weight(1f)) {
+                                    androidx.compose.material3.Text(
+                                        if (isPlaying.value) "Now playing" else "Resume",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    androidx.compose.material3.Text(
+                                        resume.song.title,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        maxLines = 2,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(

@@ -239,8 +239,8 @@
     <string name="auto_load_more">비슷한 노래 자동 추가</string>
     <string name="auto_load_more_desc">라디오와 믹스 대기열이 끝나갈 때 비슷한 노래를 자동으로 추가합니다</string>
     <string name="classic_recommendations">이전 방식 추천</string>
-    <string name="classic_recommendations_desc">내 재생 기록으로 빠른 선곡을 만들고, YouTube의 개인 맞춤 다음 곡 목록을 Metrolist 13처럼 순서대로 재생합니다</string>
-    <string name="classic_recommendations_desc_desktop">YouTube의 개인 맞춤 다음 곡 목록을 Metrolist 13처럼 순서대로 재생합니다</string>
+    <string name="classic_recommendations_desc">내 재생 기록으로 빠른 선곡을 만들고, YouTube의 개인 맞춤 다음 곡 목록을 GlyphTunes 13처럼 순서대로 재생합니다</string>
+    <string name="classic_recommendations_desc_desktop">YouTube의 개인 맞춤 다음 곡 목록을 GlyphTunes 13처럼 순서대로 재생합니다</string>
     <string name="skip_silence">무음 건너뛰기</string>
     <string name="audio_normalization">오디오 음량 평준화</string>
     <string name="auto_skip_next_on_error">오류 발생 시 다음 곡으로 자동 건너뛰기</string>
@@ -425,8 +425,8 @@
     <string name="settings_application_about">앱 및 정보</string>
     <string name="settings_open_supported_links_title">지원되는 링크 열기</string>
     <string name="settings_updates_title">업데이트</string>
-    <string name="settings_updates_available_description">새 Metrolist 업데이트가 있습니다</string>
-    <string name="settings_about_title">Metrolist 정보</string>
+    <string name="settings_updates_available_description">새 GlyphTunes 업데이트가 있습니다</string>
+    <string name="settings_about_title">GlyphTunes 정보</string>
     <string name="metro_easter_egg_enabled">🚇 메트로에 오신 것을 환영합니다! 발 빠짐에 주의하세요.</string>
     <string name="metro_easter_egg_disabled">메트로 모드 꺼짐</string>
     <string name="metro_easter_egg_title">메트로 모드</string>
@@ -671,7 +671,7 @@
     <string name="backup_restore_export_desc">설정, 보관함 데이터베이스, 재생목록, 좋아요, 기록을 zip 파일로 내보냅니다</string>
     <string name="backup_share_title">백업 공유</string>
     <string name="backup_share_desc">백업을 만들어 바로 다른 앱으로 보내기</string>
-    <string name="backup_restore_import_desc">Metrolist 백업을 복원합니다. 복원이 완료되면 앱이 다시 시작됩니다.</string>
+    <string name="backup_restore_import_desc">GlyphTunes 백업을 복원합니다. 복원이 완료되면 앱이 다시 시작됩니다.</string>
     <string name="backup_restore_busy">작업 중…</string>
     <string name="automatic_backup">자동 백업</string>
     <string name="automatic_backup_description">로컬 백업을 자동으로 저장하고 최근 사본 10개를 보관합니다.</string>
@@ -683,7 +683,7 @@
     <string name="automatic_backup_restore">자동 백업 복원</string>
     <string name="automatic_backup_restore_empty">사용할 수 있는 자동 백업이 없습니다.</string>
     <string name="automatic_backup_restore_desc">복원할 자동 백업을 선택하세요.</string>
-    <string name="metrolist_merge_title">Metrolist 백업 합치기</string>
+    <string name="metrolist_merge_title">GlyphTunes 백업 합치기</string>
     <string name="metrolist_merge_desc">다른 기기의 좋아요, 재생목록, 구독한 아티스트, 저장한 앨범, 재생 기록을 추가합니다. 현재 보관함과 설정은 그대로 유지됩니다.</string>
     <string name="foreign_import_title">다른 앱에서 가져오기</string>
     <string name="foreign_import_desc">ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism 및 호환 앱의 좋아요, 재생목록, 재생 기록을 현재 보관함에 합칩니다. BitChord 및 호환 Replay JSON 백업에서는 재생 기록을 가져옵니다.</string>
@@ -864,7 +864,7 @@
     <string name="updates_checking">업데이트 확인 중…</string>
     <string name="updates_no_updates">Metrolist가 최신 버전입니다</string>
     <string name="updates_error">업데이트를 확인하지 못했습니다</string>
-    <string name="updates_status_current">업데이트 완료: Metrolist %1$s</string>
+    <string name="updates_status_current">업데이트 완료: GlyphTunes %1$s</string>
     <string name="updates_auto_check">자동으로 업데이트 확인</string>
     <string name="updates_notifications">업데이트 알림</string>
     <string name="updates_nightly_builds">Nightly 빌드</string>
@@ -882,14 +882,14 @@
     <string name="updates_install_prompt_notification_title">업데이트 설치 준비 완료</string>
     <string name="updates_install_prompt_notification_text">탭하여 Android 업데이트 확인 창에서 확인하세요</string>
     <string name="updates_install_failed_title">업데이트를 설치하지 못했습니다</string>
-    <string name="updates_install_failed_notification_title">Metrolist 업데이트 실패</string>
+    <string name="updates_install_failed_notification_title">GlyphTunes 업데이트 실패</string>
     <string name="updates_install_failed_notification_text">탭하여 업데이트 세부 정보를 보고 다시 시도하세요</string>
     <string name="updates_install_status_blocked">시스템 또는 기기 보안 설정이 설치를 차단했습니다.</string>
     <string name="updates_install_status_conflict">다운로드한 패키지가 현재 설치된 앱과 충돌합니다.</string>
     <string name="updates_install_status_incompatible">이 APK는 사용 중인 기기와 호환되지 않습니다.</string>
     <string name="updates_install_status_invalid">다운로드한 APK가 잘못되었거나 손상되었습니다.</string>
     <string name="updates_install_status_storage">업데이트를 설치할 저장공간이 부족합니다.</string>
-    <string name="updates_version">Metrolist 버전</string>
+    <string name="updates_version">GlyphTunes 버전</string>
     <string name="updates_size">업데이트 크기</string>
     <string name="updates_date">날짜</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -897,21 +897,21 @@
     <string name="updates_install">설치</string>
     <string name="updates_retry">다시 시도</string>
     <string name="updates_force_install">무시하고 설치</string>
-    <string name="updates_available_title">Metrolist %1$s 업데이트 가능</string>
+    <string name="updates_available_title">GlyphTunes %1$s 업데이트 가능</string>
     <string name="updates_available_message">‘업데이트’를 누르면 업데이트를 다운로드한 후 Android 설치 프로그램으로 이동합니다.</string>
     <string name="updates_changelog_preview">새로운 기능</string>
     <string name="updates_pending_parenthetical">(업데이트 대기 중)</string>
     <string name="update_pending">업데이트 대기 중</string>
     <string name="updates_action">업데이트</string>
-    <string name="updates_notification_title">Metrolist %1$s 준비 완료</string>
+    <string name="updates_notification_title">GlyphTunes %1$s 준비 완료</string>
     <string name="updates_notification_text">탭하여 업데이트 다운로드 및 설치</string>
     <string name="updates_channel_name">앱 업데이트</string>
-    <string name="updates_channel_description">새 Metrolist 버전 알림</string>
+    <string name="updates_channel_description">새 GlyphTunes 버전 알림</string>
     <string name="updates_download_failed">업데이트를 다운로드하지 못했습니다.</string>
     <string name="updates_digest_failed">다운로드한 업데이트가 GitHub의 체크섬과 일치하지 않습니다.</string>
     <string name="updates_installer_failed">Android 패키지 설치 프로그램을 사용할 수 없거나 이 기기에서 앱 설치가 제한되어 있습니다.</string>
     <string name="updates_release_unavailable">이 릴리스에는 호환되는 APK가 없습니다.</string>
-    <string name="updates_release_notes_title">Metrolist %1$s의 새로운 기능</string>
+    <string name="updates_release_notes_title">GlyphTunes %1$s의 새로운 기능</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">기기 연결</string>
     <string name="device_connect_summary">로컬 네트워크에서 신뢰할 수 있는 기기와 페어링합니다. 연결은 암호화됩니다.</string>
@@ -1426,7 +1426,7 @@
     <string name="token_login_show_token">토큰 표시</string>
     <string name="token_login_sensitive_warning_title">이 토큰에는 민감한 데이터가 포함되어 있습니다.</string>
     <string name="token_login_sensitive_warning_generic">토큰을 절대 공유하지 마세요.</string>
-    <string name="token_login_guide">1. 로그인된 기기에서 Metrolist 계정 메뉴를 열고 “%1$s” 항목을 선택하세요. “%2$s” 옵션을 켜고 토큰 전체를 복사하세요.\n2. 이 기기에서 “%2$s” 옵션을 켜고 모든 텍스트를 복사한 토큰으로 바꾼 다음 “%3$s” 버튼을 선택하세요.\n\n확인에 실패하면 연결 상태를 확인하고 토큰을 빠짐없이 복사했는지 확인하세요. 그래도 로그아웃 상태라면 계정 메뉴에서 “%4$s” 항목을 선택하세요.\n\n토큰을 가진 사람은 누구나 내 계정에 접근할 수 있습니다.</string>
+    <string name="token_login_guide">1. 로그인된 기기에서 GlyphTunes 계정 메뉴를 열고 “%1$s” 항목을 선택하세요. “%2$s” 옵션을 켜고 토큰 전체를 복사하세요.\n2. 이 기기에서 “%2$s” 옵션을 켜고 모든 텍스트를 복사한 토큰으로 바꾼 다음 “%3$s” 버튼을 선택하세요.\n\n확인에 실패하면 연결 상태를 확인하고 토큰을 빠짐없이 복사했는지 확인하세요. 그래도 로그아웃 상태라면 계정 메뉴에서 “%4$s” 항목을 선택하세요.\n\n토큰을 가진 사람은 누구나 내 계정에 접근할 수 있습니다.</string>
     <string name="token_login_error_missing_auth_cookie">비어 있지 않은 SAPISID, __Secure-1PAPISID 또는 __Secure-3PAPISID 쿠키를 포함하세요.</string>
     <string name="account_picker_title">YouTube 채널 선택</string>
     <string name="account_picker_subtitle">이 Google 계정에는 채널이 여러 개 있습니다. 사용할 채널을 선택하세요.</string>
@@ -1654,7 +1654,7 @@
     <string name="play_pause">재생/일시중지</string>
     <string name="next">다음</string>
     <string name="not_playing">재생 중인 노래 없음</string>
-    <string name="tap_to_play">탭하여 Metrolist 열기</string>
+    <string name="tap_to_play">탭하여 GlyphTunes 열기</string>
     <string name="widget_description">재생 컨트롤이 있는 음악 플레이어 위젯</string>
     <string name="turntable_widget_description">재생 컨트롤이 있는 원형 아트워크 위젯</string>
     <string name="widget_music_player">음악 플레이어</string>
@@ -1762,10 +1762,10 @@
     <string name="onboarding_welcome_description">첫 재생 전에 개인정보 보호 및 시스템 권한을 설정하세요.</string>
     <string name="onboarding_welcome_privacy_description">첫 재생 전에 개인정보 보호 설정을 선택하세요.</string>
     <string name="onboarding_migration_title">v13 보관함을 찾았습니다</string>
-    <string name="onboarding_migration_description">독립형 Metrolist 데이터베이스를 찾았습니다. 재생목록, 기록, 좋아요 및 보관함 데이터를 이 버전으로 이전하세요. 이전이 실패해도 원본 데이터베이스를 복구할 수 있습니다.</string>
+    <string name="onboarding_migration_description">독립형 GlyphTunes 데이터베이스를 찾았습니다. 재생목록, 기록, 좋아요 및 보관함 데이터를 이 버전으로 이전하세요. 이전이 실패해도 원본 데이터베이스를 복구할 수 있습니다.</string>
     <string name="onboarding_migration_complete_title">계정이 이전되었습니다</string>
     <string name="onboarding_migration_complete_description">이 버전의 Metrolist에서 계정, 재생목록, 기록, 좋아요 및 보관함 데이터를 사용할 준비가 되었습니다.</string>
-    <string name="onboarding_crash_reports_title">Metrolist 개선에 참여해 주세요</string>
+    <string name="onboarding_crash_reports_title">GlyphTunes 개선에 참여해 주세요</string>
     <string name="onboarding_crash_reports_description">문제를 찾고 해결하는 데 도움이 되도록 Sentry를 통해 진단 정보를 선택적으로 공유하세요. 설정에서 언제든지 변경할 수 있습니다.</string>
     <string name="onboarding_notifications_title">알림 허용</string>
     <string name="onboarding_notifications_description">재생 및 다운로드 알림을 사용 설정하세요.</string>
@@ -1946,7 +1946,7 @@
     <string name="menu_keyboard_shortcuts">키보드 단축키</string>
     <string name="menu_application_logs">앱 로그</string>
     <string name="menu_report_issue">문제 신고…</string>
-    <string name="menu_about_metrolist">Metrolist 정보</string>
+    <string name="menu_about_metrolist">GlyphTunes 정보</string>
     <string name="menu_song">노래</string>
     <string name="menu_stop">중지</string>
     <string name="menu_go_to_current_song">현재 노래로 이동</string>
@@ -2013,7 +2013,7 @@
     <string name="create_backup">백업 만들기</string>
     <string name="create_backup_desc">모든 설정, 계정, 인증 정보, 보관함 데이터 내보내기</string>
     <string name="restore_backup">백업 복원</string>
-    <string name="restore_backup_desc">Android 또는 데스크톱 Metrolist 백업을 가져오고 다시 시작</string>
+    <string name="restore_backup_desc">Android 또는 데스크톱 GlyphTunes 백업을 가져오고 다시 시작</string>
     <string name="sensitive_backup">민감한 정보가 포함된 백업</string>
     <string name="restore_backup_confirm">백업을 복원할까요?</string>
     <string name="restore">복원</string>
@@ -2029,7 +2029,7 @@
     <string name="privacy_policy">개인정보 처리방침 읽기</string>
     <string name="log_in">로그인</string>
     <string name="restore_from_backup">백업에서 복원</string>
-    <string name="onboarding_backup_picker_title">Metrolist 백업 복원</string>
+    <string name="onboarding_backup_picker_title">GlyphTunes 백업 복원</string>
     <string name="onboarding_backup_picker_error">백업 선택기를 열지 못했습니다: %1$s</string>
     <string name="onboarding_backup_restore_failed">복원 실패: %1$s</string>
     <!-- Desktop: misc -->
@@ -2141,8 +2141,8 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">앱 데이터</string>
-    <string name="backup_picker_title">Metrolist 백업 복원</string>
-    <string name="create_backup_dialog_title">Metrolist 백업 만들기</string>
+    <string name="backup_picker_title">GlyphTunes 백업 복원</string>
+    <string name="create_backup_dialog_title">GlyphTunes 백업 만들기</string>
     <string name="backup_created">백업을 생성했습니다</string>
     <string name="backup_failed">백업 실패: %1$s</string>
     <string name="could_not_open_file_picker">파일 선택기를 열지 못했습니다: %1$s</string>
@@ -2228,14 +2228,14 @@
     <string name="desktop_minimize_to_tray">트레이로 최소화</string>
     <string name="desktop_minimize_to_tray_desc">창을 닫으면 Metrolist가 종료되지 않고 트레이로 최소화됩니다</string>
     <string name="desktop_tray_toggle_on_click">트레이 클릭으로 숨기기/표시</string>
-    <string name="desktop_tray_toggle_on_click_desc">트레이 아이콘을 왼쪽 클릭하면 Metrolist 창을 열거나 닫습니다</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">트레이 아이콘을 오른쪽 클릭하면 Metrolist 창을 열거나 닫습니다</string>
+    <string name="desktop_tray_toggle_on_click_desc">트레이 아이콘을 왼쪽 클릭하면 GlyphTunes 창을 열거나 닫습니다</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">트레이 아이콘을 오른쪽 클릭하면 GlyphTunes 창을 열거나 닫습니다</string>
     <string name="desktop_show_taskbar_progress">작업 표시줄에 재생 진행 상황 표시</string>
     <string name="desktop_show_taskbar_progress_desc">작업 표시줄 아이콘에 현재 곡의 진행 상황을 표시합니다</string>
     <string name="tray_show_miniplayer">미니 플레이어 표시</string>
     <string name="tray_hide_miniplayer">미니 플레이어 숨기기</string>
     <string name="tray_settings">설정</string>
-    <string name="tray_quit_metrolist">Metrolist 종료</string>
+    <string name="tray_quit_metrolist">GlyphTunes 종료</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Discord에 로그인</string>
     <string name="discord_continue_in_browser">브라우저에서 Discord 로그인을 계속 진행하세요. 완료되면 Metrolist로 돌아오세요.</string>
@@ -2589,7 +2589,7 @@
     <string name="import_error_playlist_tracks_unavailable">%1$s에서 재생목록의 곡을 불러오지 못했습니다. 재생목록을 내보내고 곡 목록을 붙여넣으세요.</string>
     <string name="import_error_album_tracks_unavailable">%1$s에서 앨범의 곡을 불러오지 못했습니다. 앨범을 내보내고 곡 목록을 붙여넣으세요.</string>
     <string name="audio_boost">프리앰프</string>
-    <string name="equalizer_usage_warning">Metrolist 팀은 MetroEQ 사용에 대해 어떠한 책임도 지지 않습니다.</string>
+    <string name="equalizer_usage_warning">GlyphTunes 팀은 MetroEQ 사용에 대해 어떠한 책임도 지지 않습니다.</string>
     <string name="playlist_cover_updated">재생목록 커버 변경됨</string>
     <string name="login">로그인</string>
     <string name="app_version">앱 버전</string>
@@ -2936,7 +2936,7 @@
     <string name="settings_reset_download_folder_summary">다운로드한 노래에 기본 폴더 사용</string>
     <string name="settings_diagnostic_logs_summary">앱 진단 로그 읽기 및 복사</string>
     <string name="settings_log_directory_summary">파일 관리자에서 저장된 로그 파일 찾아보기</string>
-    <string name="settings_check_releases_summary">GitHub에서 새 Metrolist 버전 확인</string>
+    <string name="settings_check_releases_summary">GitHub에서 새 GlyphTunes 버전 확인</string>
     <string name="settings_share_apk_summary">설치된 앱 패키지를 파일로 공유</string>
     <string name="settings_system_font_summary">운영체제에서 제공하는 글꼴 사용</string>
     <string name="settings_thumbnail_shape_summary">확장된 플레이어에서 아트워크 모양 선택</string>
@@ -2999,7 +2999,7 @@
     <string name="discord_time_left">%1$s 남음</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">GlyphTunes Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">재생을 누른 한 해.</string>
     <string name="wrapped_time_heading">잘 보낸 시간</string>
@@ -3038,7 +3038,7 @@
     <string name="car_lights_enable">차량 조명 사용</string>
     <string name="car_lights_enable_description">블루투스로 차량 조명에 테마 색상 전송</string>
     <string name="car_lights_auto_connect">자동 연결</string>
-    <string name="car_lights_auto_connect_description">Metrolist 실행 중 범위 안의 저장된 조명에 연결</string>
+    <string name="car_lights_auto_connect_description">GlyphTunes 실행 중 범위 안의 저장된 조명에 연결</string>
     <string name="car_lights_auto_connect_description_legacy">Metrolist가 열려 있거나 재생 중일 때 연결합니다. Android 10 및 11은 백그라운드 검색을 제한합니다.</string>
     <string name="car_lights_zone_all">조명 색상</string>
     <string name="car_lights_status_off">연결 안 됨</string>
