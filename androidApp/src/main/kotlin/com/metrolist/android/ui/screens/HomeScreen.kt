@@ -371,7 +371,7 @@ fun HomeScreen(
                                         .spacedBy(14.dp),
                             ) {
                                 coil3.compose.AsyncImage(
-                                    model = resume.song.thumbnailUrl,
+                                    model = resume.thumbnail,
                                     contentDescription = null,
                                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                                     modifier =
@@ -386,7 +386,7 @@ fun HomeScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     androidx.compose.material3.Text(
-                                        resume.song.title,
+                                        resume.title,
                                         style = MaterialTheme.typography.titleLarge,
                                         maxLines = 2,
                                     )
