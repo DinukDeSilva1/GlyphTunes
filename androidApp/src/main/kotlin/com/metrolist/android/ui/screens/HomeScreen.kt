@@ -7,17 +7,27 @@
 
 package com.metrolist.android.ui.screens
 
+import coil3.compose.AsyncImage
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import kotlinx.coroutines.flow.StateFlow
+import com.metrolist.shared.ui.glyph.glyphNowRing
+import com.metrolist.shared.ui.glyph.glyphInk
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,10 +41,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -55,10 +63,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -216,25 +220,6 @@ fun HomeScreen(
 
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
     val isTv = LocalIsTv.current
-    val showFloatingActions = remember { mutableStateOf(true) }
-    val fabNestedScrollConnection =
-        remember {
-            object : NestedScrollConnection {
-                override fun onPreScroll(
-                    available: Offset,
-                    source: NestedScrollSource,
-                ): Offset {
-                    if (source == NestedScrollSource.UserInput) {
-                        when {
-                            available.y < -1f -> if (showFloatingActions.value) showFloatingActions.value = false
-                            available.y > 1f -> if (!showFloatingActions.value) showFloatingActions.value = true
-                        }
-                    }
-                    return Offset.Zero
-                }
-            }
-        }
-
     val selectedChip = uiState.selectedChip
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
@@ -354,51 +339,21 @@ fun HomeScreen(
             header = { horizontalShelves ->
                 currentSong.value?.let { resume ->
                     item(key = "glyph_resume") {
-                        androidx.compose.material3.Surface(
+                        GlyphNowCard(
+                            title = resume.title,
+                            thumbnail = resume.thumbnail,
+                            playing = isPlaying.value,
+                            progress = playerConnection?.progress,
                             onClick = { playerConnection?.togglePlayPause() },
-                            modifier =
-                                androidx.compose.ui.Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp),
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            border =
-                                androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        ) {
-                            androidx.compose.foundation.layout.Column(
-                                modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(20.dp),
-                                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-                            ) {
-                                coil3.compose.AsyncImage(
-                                    model = resume.thumbnail,
-                                    contentDescription = null,
-                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                                    modifier =
-                                        androidx.compose.ui.Modifier
-                                            .size(184.dp)
-                                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape)
-                                            .padding(10.dp)
-                                            .clip(androidx.compose.foundation.shape.CircleShape),
-                                )
-                                androidx.compose.material3.Text(
-                                    if (isPlaying.value) "\u25CF Now playing" else "\u25CF Resume",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = androidx.compose.ui.graphics.Color(0xFFD71921),
-                                    modifier = androidx.compose.ui.Modifier.padding(top = 14.dp, bottom = 4.dp),
-                                )
-                                androidx.compose.material3.Text(
-                                    resume.title,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    maxLines = 1,
-                                    modifier =
-                                        androidx.compose.ui.Modifier.basicMarquee(
-                                            iterations = Int.MAX_VALUE,
-                                            repeatDelayMillis = 5_000,
-                                            initialDelayMillis = 3_000,
-                                        ),
-                                )
-                            }
-                        }
+                        )
+                    }
+                }
+                if (!isTv) {
+                    item(key = "glyph_actions") {
+                        HomeQuickActions(
+                            onRecognizeMusic = onNavigateToRecognition,
+                            onShuffle = ::shuffleHomeContent,
+                        )
                     }
                 }
                 if (isTv) {
@@ -466,7 +421,7 @@ fun HomeScreen(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize().nestedScroll(fabNestedScrollConnection),
+        modifier = Modifier.fillMaxSize(),
     ) {
         if (enablePullToRefresh) {
             val pullToRefreshState = rememberPullToRefreshState()
@@ -491,16 +446,6 @@ fun HomeScreen(
         } else {
             homeContent()
         }
-
-        if (!isTv) {
-            HomeFloatingActions(
-                visibleState = showFloatingActions,
-                bottomInsetState = floatingActionsBottomInset,
-                onRecognizeMusic = onNavigateToRecognition,
-                onShuffle = ::shuffleHomeContent,
-                modifier = Modifier.align(Alignment.BottomEnd),
-            )
-        }
     }
 
     HomeItemMenu(
@@ -523,45 +468,123 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeFloatingActions(
-    visibleState: State<Boolean>,
-    bottomInsetState: State<Dp>,
+private fun GlyphNowCard(
+    title: String,
+    thumbnail: String?,
+    playing: Boolean,
+    progress: StateFlow<Float>?,
+    onClick: () -> Unit,
+) {
+    val position = progress?.collectAsStateWithLifecycle()
+    val ink = glyphInk()
+    val plate = RoundedCornerShape(24.dp)
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).glyphUp(plate),
+        shape = plate,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier.size(212.dp).glyphNowRing({ position?.value ?: 0f }, ink),
+                contentAlignment = Alignment.Center,
+            ) {
+                AsyncImage(
+                    model = thumbnail,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(160.dp).glyphUp(CircleShape).clip(CircleShape),
+                )
+                // Spindle hole in the middle of the record.
+                Box(
+                    Modifier
+                        .size(18.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
+                        .border(1.dp, ink, CircleShape),
+                )
+            }
+            Text(
+                if (playing) "\u25CF Now playing" else "\u25CF Resume",
+                style = MaterialTheme.typography.labelMedium,
+                color = Color(0xFFD71921),
+                modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
+            )
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                modifier =
+                    Modifier.basicMarquee(
+                        iterations = Int.MAX_VALUE,
+                        repeatDelayMillis = 5_000,
+                        initialDelayMillis = 3_000,
+                    ),
+            )
+        }
+    }
+}
+
+/** Shuffle and music recognition, in the page itself instead of floating over it. */
+@Composable
+private fun HomeQuickActions(
     onRecognizeMusic: () -> Unit,
     onShuffle: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        QuickAction(
+            icon = MetrolistIcons.Rounded.Shuffle,
+            label = stringResource(Res.string.shuffle),
+            filled = true,
+            onClick = onShuffle,
+            modifier = Modifier.weight(1f),
+        )
+        QuickAction(
+            icon = MetrolistIcons.Outlined.AudioCapture,
+            label = stringResource(Res.string.recognize_music),
+            filled = false,
+            onClick = onRecognizeMusic,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun QuickAction(
+    icon: ImageVector,
+    label: String,
+    filled: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AnimatedVisibility(
-        visible = visibleState.value,
-        enter = fadeIn() + slideInVertically { it / 2 },
-        exit = fadeOut() + slideOutVertically { it / 2 },
-        modifier = modifier.padding(bottom = bottomInsetState.value),
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(56.dp).glyphUp(CircleShape),
+        shape = CircleShape,
+        color = if (filled) colors.onSurface else colors.surface,
+        contentColor = if (filled) colors.surface else colors.onSurface,
+        border = BorderStroke(1.dp, colors.outlineVariant),
     ) {
-        // One outlined dock instead of two stacked floating buttons.
-        androidx.compose.material3.Surface(
-            modifier = Modifier.padding(16.dp),
-            shape = androidx.compose.foundation.shape.CircleShape,
-            color = MaterialTheme.colorScheme.surface,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(
-                modifier = Modifier.padding(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                androidx.compose.material3.IconButton(onClick = onRecognizeMusic) {
-                    Icon(MetrolistIcons.Outlined.AudioCapture, stringResource(Res.string.recognize_music))
-                }
-                androidx.compose.material3.FilledIconButton(
-                    onClick = onShuffle,
-                    colors =
-                        androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.onSurface,
-                            contentColor = MaterialTheme.colorScheme.surface,
-                        ),
-                ) {
-                    Icon(MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle))
-                }
-            }
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 8.dp),
+            )
         }
     }
 }

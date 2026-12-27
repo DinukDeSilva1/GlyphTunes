@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.border
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -280,6 +281,7 @@ internal fun AccountMenuContent(
                         .focusOutline(tokenShape)
                         .clip(tokenShape)
                         .background(colorScheme.surfaceContainer)
+.glyphUp(tokenShape)
 .border(1.dp, colorScheme.outlineVariant, tokenShape)
                         .clickable(
                             interactionSource = tokenInteraction,
@@ -521,6 +523,7 @@ private fun AccountMenuHero(
                 .focusOutline(heroShape)
                 .clip(heroShape)
                 .background(colorScheme.surfaceContainer)
+.glyphUp(heroShape)
 .border(1.dp, colorScheme.outlineVariant, heroShape)
                 .tvRowActions()
                 .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)

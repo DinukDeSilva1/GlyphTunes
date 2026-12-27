@@ -85,3 +85,18 @@ Library, playlists, widgets, onboarding, rest of Home.
 ## Library, playlist, onboarding and widget pass (not compiled or tested)
 - Library header plate and bordered list rows; playlist header plate with ringed round cover.
 - Onboarding centred with step dots and dot-matrix titles. Widgets: monospace titles, rounder cards (arrangement unchanged).
+
+## Glyph lights and playback fixes, 27 Dec 2026 (not compiled or tested)
+- Home: floating shuffle/recognition dock replaced by two buttons under the now-playing card.
+- Home now-playing card: record inside a ring of dots that shows song progress.
+- Queue bottom bar restyled (bordered pill, round buttons, filled when active).
+- About: creator is shown as a name only; profile link removed.
+- Outline Glyph (Beta) rebuilt: 72 segments around the player, beat-driven, dark on light themes, white on dark.
+- New setting Glyph Up (Beta): glowing outlines on discs, cards, bars and buttons.
+- Fix (untested): stream cut short no longer skips to the next song; it reloads once from the same point.
+- Fix (untested): progress bar stops at most 1.5 s after playback stops reporting progress.
+
+### To test
+- Weak network / switch Wi-Fi to mobile data mid-song: no unexpected skip, bar stops with the audio.
+- Both beta switches in Settings > Appearance, in light and dark themes.
+- If the beat lights stay still, turn off audio offload (the audio is not analysed while offloaded).

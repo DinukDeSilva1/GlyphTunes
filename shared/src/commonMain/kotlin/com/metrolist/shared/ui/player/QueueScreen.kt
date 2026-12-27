@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -1070,17 +1071,18 @@ private fun QueueBottomToolbar(
         ?: remember { mutableStateOf(SleepTimerState()) }
     val hapticManager = rememberMetrolistHaptics()
     Row(
-        modifier = modifier.width(240.dp).height(72.dp),
+        modifier = modifier.width(248.dp).height(68.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.width(176.dp).height(72.dp),
-            shape = RoundedCornerShape(36.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
+            modifier = Modifier.width(172.dp).height(68.dp).glyphUp(CircleShape),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (selectionActions != null) {
@@ -1117,13 +1119,17 @@ private fun QueueBottomToolbar(
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.ToggleShuffle)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
+                        modifier =
+                            Modifier
+                                .size(48.dp)
+                                .background(if (isShuffleOn) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
+                                .tvFocusHighlight(CircleShape, scale = 1f),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
                             imageVector = MetrolistIcons.Rounded.Shuffle,
                             contentDescription = stringResource(Res.string.shuffle),
-                            tint = if (isShuffleOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            tint = if (isShuffleOn) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     IconButton(
@@ -1131,7 +1137,11 @@ private fun QueueBottomToolbar(
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.CycleRepeat)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
+                        modifier =
+                            Modifier
+                                .size(48.dp)
+                                .background(if (repeatMode != 0) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
+                                .tvFocusHighlight(CircleShape, scale = 1f),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
@@ -1144,7 +1154,7 @@ private fun QueueBottomToolbar(
                                         else -> Res.string.repeat_mode_off
                                     },
                                 ),
-                            tint = if (repeatMode == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+                            tint = if (repeatMode == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surface,
                         )
                     }
                 }
@@ -1156,10 +1166,10 @@ private fun QueueBottomToolbar(
             Box {
                 Surface(
                     onClick = { selectionMenuOpen = true },
-                    modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f).navigationPopupSource(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
-                    contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
+                    modifier = Modifier.size(68.dp).tvFocusHighlight(CircleShape, scale = 1f).navigationPopupSource(),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    contentColor = MaterialTheme.colorScheme.surface,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -1183,10 +1193,10 @@ private fun QueueBottomToolbar(
         } else {
             Surface(
                 onClick = { onEvent(QueueEvent.Dismiss) },
-                modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
-                contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
+                modifier = Modifier.size(68.dp).tvFocusHighlight(CircleShape, scale = 1f),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.onSurface,
+                contentColor = MaterialTheme.colorScheme.surface,
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(

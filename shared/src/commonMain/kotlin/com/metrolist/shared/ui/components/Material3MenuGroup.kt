@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -65,7 +66,8 @@ internal fun Material3MenuGroupItem(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .animateContentSize(),
+                .animateContentSize()
+                .glyphUp(shape),
         shape = shape,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors =

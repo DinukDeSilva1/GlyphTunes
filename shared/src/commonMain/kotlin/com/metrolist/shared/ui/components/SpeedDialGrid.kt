@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
 import com.metrolist.shared.ui.glyph.glyphPress
 import androidx.compose.animation.AnimatedContent
@@ -590,7 +591,7 @@ fun SpeedDialGridItem(
             }
         }
 
-        Box(Modifier.matchParentSize().border(1.dp, MaterialTheme.colorScheme.outlineVariant, artworkShape))
+        Box(Modifier.matchParentSize().glyphUp(artworkShape).border(1.dp, MaterialTheme.colorScheme.outlineVariant, artworkShape))
 
         if (isPinned) {
             SpeedDialPinBadge(Modifier.align(Alignment.TopEnd).padding(6.dp))

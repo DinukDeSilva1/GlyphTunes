@@ -1,5 +1,11 @@
 package com.metrolist.shared.playback
 
+/**
+ * The longest the bar may run ahead of the last position the player reported. Without a limit, a
+ * stream that stops on a bad connection leaves the bar moving through silence.
+ */
+const val MAX_STALE_POSITION_MS = 1_500L
+
 fun interpolatePlaybackPosition(
     sampledPositionMs: Long,
     elapsedRealtimeMs: Long,

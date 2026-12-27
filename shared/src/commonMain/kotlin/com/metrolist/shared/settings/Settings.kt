@@ -441,6 +441,7 @@ class Settings(
         get() = settings.hasKey(AppIconKey)
 
     var glyphOutline by preference("glyphOutline", false)
+    var glyphUp by preference("glyphUp", false)
     var enableHapticFeedback by preference(EnableHapticFeedbackKey, true)
 
     var appLayout by preference(AppLayout.EXPRESS)

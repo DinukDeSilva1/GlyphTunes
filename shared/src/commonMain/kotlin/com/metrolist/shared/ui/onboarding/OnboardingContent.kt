@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.onboarding
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.border
 import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
@@ -241,6 +242,7 @@ private fun OnboardingPageLayout(
                                         modifier =
                                             Modifier
                                                 .size(96.dp)
+                                                .glyphUp(androidx.compose.foundation.shape.CircleShape)
                                                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape)
                                                 .padding(28.dp),
                                     )

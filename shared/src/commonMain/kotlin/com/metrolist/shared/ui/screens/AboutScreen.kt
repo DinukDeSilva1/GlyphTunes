@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -232,15 +233,30 @@ fun AboutScreen(
                 onLogoClick = ::handleLogoClick,
             )
 
-            CollaboratorsList(
-                contributors = listOf(AboutContributors.lead),
-                text = text,
-                title = text.creatorSection,
-                avatarSize = 64.dp,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
+            Surface(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .glyphUp(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                color = colorScheme.surfaceContainer,
+                border = androidx.compose.foundation.BorderStroke(1.dp, colorScheme.outlineVariant),
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        text = text.creatorSection,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = AboutContributors.lead.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colorScheme.onSurface,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
         }
     }
 

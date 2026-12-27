@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.material3.Text
 import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.lyrics
@@ -404,6 +405,7 @@ private fun GlyphDock(items: List<DockItem>) {
             Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                .glyphUp(RoundedCornerShape(28.dp))
                 .border(1.dp, content.copy(alpha = 0.16f), RoundedCornerShape(28.dp))
                 .padding(4.dp),
     ) {

@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.navigation
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import com.metrolist.shared.ui.glyph.glyphBackdrop
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -661,6 +662,7 @@ private fun <T> SlimNavigationBarContent(
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
                 .padding(horizontal = 16.dp, vertical = 6.dp)
                 .background(MaterialTheme.colorScheme.surface, plate)
+                .glyphUp(plate)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, plate)
                 .padding(5.dp),
     ) {

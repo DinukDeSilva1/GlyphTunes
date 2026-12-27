@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -242,7 +243,8 @@ fun MiniPlayer(
                             change.consume()
                         },
                     )
-                },
+                }
+                .glyphUp(androidx.compose.foundation.shape.RoundedCornerShape(18.dp)),
         onClick = onExpand,
         cornerRadius = 18.dp,
         elevation = 0.dp,

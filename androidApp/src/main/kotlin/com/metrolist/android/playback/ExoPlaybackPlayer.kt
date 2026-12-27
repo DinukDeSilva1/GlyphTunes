@@ -166,6 +166,7 @@ private const val RESTART_CURRENT_ITEM_THRESHOLD_MS = 5_000L
 private const val SWITCH_READY_BUFFER_MS = 500L
 private const val CATCH_UP_LEAD_MS = 40L
 private const val STARVED_BUFFER_MS = 1_000L
+private const val MIN_EARLY_END_MS = 15_000L
 private const val FAILED_LOAD_STALL_MS = 2_000L
 private const val STALL_DETAILS_DELAY_MS = 1_000L
 private const val SWITCH_RETARGET_THRESHOLD_MS = 100L
@@ -719,6 +720,7 @@ class ExoPlaybackPlayer(
 
     private val instanceCounter = AtomicLong()
     private var eofInstance = 0L
+    private var earlyEndRetriedVideoId: String? = null
     private var lastEofInstance = 0L
     private var currentResource: PlaybackResource? = null
 
@@ -1021,6 +1023,8 @@ class ExoPlaybackPlayer(
                     nextPlaylistIndex != C.INDEX_UNSET && newPosition.mediaItemIndex == nextPlaylistIndex
                 ) {
                     val completedInstance = currentInstance
+                    // Gapless playback moves on by itself when a stream is cut short, so step back and reload it.
+                    if (retryIfEndedEarly(oldPosition.positionMs, oldPosition.mediaItemIndex)) return
                     nextPlaylistPreviousPositionMs = oldPosition.positionMs.coerceAtLeast(0L)
                     removeFinishedPlaylistItems()
                     if (currentInstance == completedInstance) completePlaybackAtEof(oldPosition.positionMs.coerceAtLeast(0L))
@@ -1066,7 +1070,7 @@ class ExoPlaybackPlayer(
                     exo.currentPosition.coerceAtLeast(0L),
                     exo.bufferedPosition.coerceAtLeast(0L),
                 )
-                if (state == Player.STATE_ENDED) completePlaybackAtEof()
+                if (state == Player.STATE_ENDED && !retryIfEndedEarly(exo.currentPosition)) completePlaybackAtEof()
             }
 
             override fun onVideoSizeChanged(videoSize: VideoSize) {
@@ -4113,6 +4117,31 @@ class ExoPlaybackPlayer(
         }
         activeVideoSource?.closePlaybackSource()
         activeVideoSource = null
+    }
+
+    /**
+     * A dropped connection can close a stream early, which Media3 treats as the end of the song and skips on.
+     * If playback "ended" well short of the song's length, reload it from that point. Only once per song, so a
+     * wrong duration in the catalogue can never loop.
+     */
+    private fun retryIfEndedEarly(
+        positionMs: Long,
+        rewindToIndex: Int = C.INDEX_UNSET,
+    ): Boolean {
+        if (controllerClock != null || eofInstance != currentInstance || lastEofInstance == currentInstance) return false
+        val resource = currentResource ?: return false
+        val song = currentSongValue
+        if (resource.isLive || song?.isLive == true) return false
+        // exo already points at the next item after a gapless move, so only the catalogue length is usable there.
+        val streamMs = if (rewindToIndex == C.INDEX_UNSET) exo.duration.takeIf { it != C.TIME_UNSET } ?: 0L else 0L
+        val expectedMs = maxOf(streamMs, song?.duration?.times(1_000L) ?: 0L)
+        if (expectedMs - positionMs <= maxOf(MIN_EARLY_END_MS, expectedMs / 10)) return false
+        if (earlyEndRetriedVideoId == resource.videoId) return false
+        if (streamFailureState.subscriptionCount.value == 0 || playbackTransitions.recovering) return false
+        earlyEndRetriedVideoId = resource.videoId
+        if (rewindToIndex != C.INDEX_UNSET) exo.seekTo(rewindToIndex, positionMs)
+        reportPlaybackFailure(TimeoutException("Stream ended before the song did"), activeOutputFailure = false)
+        return true
     }
 
     private fun completePlaybackAtEof() = completePlaybackAtEof(exo.currentPosition.coerceAtLeast(0L))

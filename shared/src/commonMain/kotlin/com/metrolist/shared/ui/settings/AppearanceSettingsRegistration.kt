@@ -102,9 +102,15 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 switch(
                     id = "glyphOutline",
                     title = "Outline Glyph (Beta)",
-                    description = "White glow around the player that pulses with the music",
+                    description = "Glyph segments around the player that light up with the beat",
                     checked = settings.glyphOutline,
                 ) { settings.glyphOutline = it }
+                switch(
+                    id = "glyphUp",
+                    title = "Glyph Up (Beta)",
+                    description = "Glowing outlines on discs, cards, bars and buttons",
+                    checked = settings.glyphUp,
+                ) { settings.glyphUp = it }
             }
             if (host.platform == SettingsPlatform.DESKTOP) {
                 switch(

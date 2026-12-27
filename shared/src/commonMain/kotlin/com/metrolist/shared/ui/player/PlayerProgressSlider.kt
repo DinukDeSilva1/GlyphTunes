@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.playback.MAX_STALE_POSITION_MS
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
@@ -109,7 +110,7 @@ internal fun PlayerProgressSlider(
                     value =
                         interpolatePlaybackPosition(
                             sampledPositionMs = sampledPosition,
-                            elapsedRealtimeMs = sampleMark.elapsedNow().inWholeMilliseconds,
+                            elapsedRealtimeMs = sampleMark.elapsedNow().inWholeMilliseconds.coerceAtMost(MAX_STALE_POSITION_MS),
                             playbackSpeed = latestSpeed,
                             durationMs = latestDuration,
                         )

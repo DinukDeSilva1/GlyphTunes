@@ -5,6 +5,7 @@
 
 package com.metrolist.android.ui.component
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -156,6 +157,7 @@ private fun Material3SettingsItemRow(
                 .padding(horizontal = horizontalPadding)
                 .clip(shape)
                 .background(color = backgroundColor)
+                .glyphUp(shape)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                 .focusOutline(shape)
                 .then(

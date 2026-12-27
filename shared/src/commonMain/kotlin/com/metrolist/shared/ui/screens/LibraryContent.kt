@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
@@ -862,6 +863,7 @@ private fun LibraryHeader(
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface, headerPlate)
+            .glyphUp(headerPlate)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, headerPlate)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

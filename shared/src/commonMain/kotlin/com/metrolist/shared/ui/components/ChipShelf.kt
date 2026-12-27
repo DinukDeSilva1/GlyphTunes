@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -163,6 +164,7 @@ fun ExpressiveFilterChip(
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
             modifier
+                .glyphUp(androidx.compose.foundation.shape.CircleShape)
                 .heightIn(min = chipHeight)
                 .tvFocusHighlight(ToggleButtonDefaults.shape)
                 .semantics { this.selected = selected },

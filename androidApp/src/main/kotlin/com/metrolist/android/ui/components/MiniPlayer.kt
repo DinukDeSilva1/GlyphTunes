@@ -7,6 +7,7 @@
 
 package com.metrolist.android.ui.components
 
+import com.metrolist.shared.playback.MAX_STALE_POSITION_MS
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
@@ -267,7 +268,7 @@ fun MiniPlayer(
                             positionProgress(
                                 interpolatePlaybackPosition(
                                     sampledPositionMs = sampledPosition,
-                                    elapsedRealtimeMs = (nowMs - sampleAtMs).coerceAtLeast(0L),
+                                    elapsedRealtimeMs = ((nowMs - sampleAtMs).coerceAtLeast(0L)).coerceAtMost(MAX_STALE_POSITION_MS),
                                     playbackSpeed = interpolationSpeed,
                                     durationMs = duration,
                                 ),

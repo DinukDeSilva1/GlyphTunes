@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.design.expressive.components
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -225,7 +226,8 @@ fun ExpressiveMiniPlayer(
                     } else {
                         Modifier
                     },
-                ),
+                )
+                .glyphUp(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)),
         onClick = onExpand,
         cornerRadius = 20.dp,
         border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant),

@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
 import androidx.compose.foundation.border
 import com.metrolist.shared.ui.glyph.glyphRow
@@ -357,6 +358,7 @@ fun SongListItem(
                 .padding(vertical = 3.dp)
                 .clip(gridCellShape())
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .then(if (isCurrent) Modifier.glyphUp(gridCellShape()) else Modifier)
                 .glyphRow(isCurrent, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.onSurface)
                 .background(colors.container)
                 .focusOutline(gridCellShape())
@@ -1176,6 +1178,7 @@ fun GridCard(
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface, plate)
+            .glyphUp(plate)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, plate)
             .padding(7.dp),
         horizontalAlignment = if (isArtist) Alignment.CenterHorizontally else Alignment.Start,
@@ -1247,6 +1250,7 @@ fun ListCard(
             .fillMaxWidth()
             .padding(vertical = 3.dp)
             .background(MaterialTheme.colorScheme.surface, rowPlate)
+            .glyphUp(rowPlate)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, rowPlate)
             .padding(8.dp)
             .heightIn(min = 48.dp),
@@ -1333,6 +1337,7 @@ fun Artwork(
                     .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                     .clip(artworkShape)
                     .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .glyphUp(artworkShape)
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, artworkShape),
             contentAlignment = Alignment.Center,
         ) {

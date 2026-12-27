@@ -136,7 +136,8 @@ object AboutContributors {
         AboutContributor(
             name = "Dinuk De Silva",
             role = AboutContributorRole.CREATOR,
-            githubHandle = "DinukDeSilva1",
+            // Shown as a name only. No profile link.
+            customAvatarUrl = "",
             avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
         )
 

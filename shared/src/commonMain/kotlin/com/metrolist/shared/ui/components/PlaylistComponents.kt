@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedVisibility
@@ -84,6 +85,7 @@ fun PlaylistHeader(
             modifier
                 .padding(12.dp)
                 .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(32.dp))
+                .glyphUp(RoundedCornerShape(32.dp))
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(32.dp))
                 .padding(vertical = 8.dp),
         mediumArtworkSize = mediumArtworkSize,
@@ -95,6 +97,7 @@ fun PlaylistHeader(
                 fallbackIcon = fallbackIcon,
                 modifier =
                     artworkModifier
+                        .glyphUp(androidx.compose.foundation.shape.CircleShape)
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape)
                         .padding(10.dp)
                         .clip(androidx.compose.foundation.shape.CircleShape),
