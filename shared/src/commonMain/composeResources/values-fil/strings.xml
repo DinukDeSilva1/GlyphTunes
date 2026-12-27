@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="songs">Mga kanta</string>
     <string name="artists">Mga artista</string>
@@ -265,13 +265,13 @@
     <string name="about">Tungkol sa</string>
     <string name="credits_android_lead">Pangunahing Android developer</string>
     <string name="credits_desktop_lead">Pangunahing desktop developer</string>
-    <string name="credits_creator">Tagalikha ng Metrolist</string>
+    <string name="credits_creator">Tagalikha ng GlyphTunes</string>
     <string name="credits_lyrics_ui_services">Liriko at mga serbisyo</string>
     <string name="credits_android_designer">Android designer</string>
     <string name="open_website">Buksan ang website</string>
     <string name="open_github_profile">Buksan ang GitHub profile</string>
     <string name="credits_license_name">Lisensya</string>
-    <string name="credits_license_desc">Lisensyado ang Metrolist sa ilalim ng GPL-3.0</string>
+    <string name="credits_license_desc">Lisensyado ang GlyphTunes sa ilalim ng GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Devmode ay aktibo na</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">I-enable ang Discord Rich Presence</string>
@@ -280,7 +280,7 @@
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Makinig sa YouTube Music</string>
-    <string name="discord_button2_text_default">Bisitahin ang Metrolist</string>
+    <string name="discord_button2_text_default">Bisitahin ang GlyphTunes</string>
     <string name="discord_status_authorizing">Nag-a-authorize…</string>
     <string name="discord_status_not_initialized">Hindi pa nasisimulan</string>
     <string name="discord_status_authorized">Awtorisado</string>

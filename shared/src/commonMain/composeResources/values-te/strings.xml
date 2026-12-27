@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">ఇల్లు</string>
     <string name="offline_mode">ఆఫ్‌లైన్ పాషకం</string>
@@ -345,7 +345,7 @@
     <string name="about">గురించి</string>
     <string name="credits_android_lead">Android కోసం ముఖ్య డెవలపర్</string>
     <string name="credits_desktop_lead">Desktop ముఖ్య డెవలపర్</string>
-    <string name="credits_creator">Metrolist సృష్టికర్త</string>
+    <string name="credits_creator">GlyphTunes సృష్టికర్త</string>
     <string name="credits_android_developer">Android డెవలపర్</string>
     <string name="credits_desktop_developer">డెస్కటాప్ డెవలపర్</string>
     <string name="credits_multiplatform_developer">మల్టీప్లాట్‌ఫారమ్ అభివృద్ధిదారు</string>
@@ -357,11 +357,8 @@
     <string name="open_website">వెబ్‌సైట్ ని తీయండి</string>
     <string name="open_github_profile">GitHub ప్రొఫైల్‌ను తీయండి</string>
     <string name="sponsor_developer">డెవలపర్‌కి మద్దతు ఇవ్వండి</string>
-    <string name="support_prompt_title">యాప్ నచ్చుతోందా?</string>
-    <string name="support_prompt_message">Metrolist సృష్టించడానికి మద్దతుగా డెవలపర్‌లకు మద్దతు ఇవ్వండి. ఎవరికైనా మద్దతు ఇవ్వడానికి వారిపై నొక్కండి.</string>
-    <string name="support_prompt_never_show">మళ్ళీ ఇది ఎప్పుడు చూపించొద్దు</string>
     <string name="credits_license_name">అనుమతి</string>
-    <string name="credits_license_desc">GPL-3.0 Metrolist ని అనుమతించింది.</string>
+    <string name="credits_license_desc">GPL-3.0 GlyphTunes ని అనుమతించింది.</string>
     <string name="credits_collaborators_section">సహకారులు</string>
     <string name="credits_leads_section">నాయకులు</string>
     <string name="credits_creator_section">సృష్టికర్త</string>
@@ -373,7 +370,7 @@
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">స్థితి</string>
     <string name="discord_button1_text_default">Youtube Music లో వినండి</string>
-    <string name="discord_button2_text_default">Metrolist కి వెళ్ళండి</string>
+    <string name="discord_button2_text_default">GlyphTunes కి వెళ్ళండి</string>
     <string name="discord_status_authorizing">అనుమతి ఇస్తున్నాము…</string>
     <string name="discord_status_not_initialized">మొదలు అవ్వలేదు</string>
     <string name="discord_status_authorized">అనుమతించింది</string>
@@ -709,7 +706,7 @@
     <string name="foreign_import_error_generic">బ్యాకప్ దిగుమతి అవ్వలేకపోయింది</string>
     <string name="backup_sensitive_title">రహస్యమైన బ్యాకప్</string>
     <string name="backup_sensitive_message">బ్యాకప్‌లలో మీ ఎ.పి.ఐ (API) తాళాలు, ఖాతా వివరాలు, అనుమతించే కుకీలు, సెషన్ టోకేన్ లు, మరియు ఇంకా రహస్యమైన వివరాలు ఉంటాయి. ఈ ఫైల్ ఉంటే ఎవ్వరైనా మీ ఖాతాలు వాడగలరు. సురక్షితంగా దాచుకోండి. ఎవరికీ ఇవ్వవద్దు.</string>
-    <string name="restore_in_progress">మీ బ్యాకప్ పునరుద్ధరిస్తున్నాము…\nMetrolist స్వయంచాలకంగా పునఃప్రారంభిస్తుంది.</string>
+    <string name="restore_in_progress">మీ బ్యాకప్ పునరుద్ధరిస్తున్నాము…\nGlyphTunes స్వయంచాలకంగా పునఃప్రారంభిస్తుంది.</string>
     <string name="scrobble_tap_to_disconnect">జోడి తొలగించడానికి నొక్కండి</string>
     <string name="scrobble_enable">స్క్రోబ్లింగ్ (Scrobbling) మోదల పేట్టండి</string>
     <string name="scrobble_now_playing">ఇప్పుడు వింటున్న</string>

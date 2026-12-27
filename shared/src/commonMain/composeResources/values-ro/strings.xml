@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Acasă</string>
     <string name="offline_mode">Mod offline</string>
@@ -356,7 +356,7 @@
     <string name="about">Despre</string>
     <string name="credits_android_lead">Dezvoltator Android principal</string>
     <string name="credits_desktop_lead">Dezvoltator desktop principal</string>
-    <string name="credits_creator">Creatorul Metrolist</string>
+    <string name="credits_creator">Creatorul GlyphTunes</string>
     <string name="credits_android_developer">Dezvoltator Android</string>
     <string name="credits_desktop_developer">Dezvoltator desktop</string>
     <string name="credits_multiplatform_developer">Dezvoltator multiplatformă</string>
@@ -368,11 +368,8 @@
     <string name="open_website">Deschide website-ul</string>
     <string name="open_github_profile">Deschide profilul de GitHub</string>
     <string name="sponsor_developer">Sponsorizează dezvoltatorul</string>
-    <string name="support_prompt_title">Îți place aplicația?</string>
-    <string name="support_prompt_message">Susține dezvoltarea Metrolist prin sprijinirea dezvoltatorilor din spatele acesteia. Atinge pe cineva pentru a deschide pagina sa de susținere.</string>
-    <string name="support_prompt_never_show">Nu mai afișa acest mesaj</string>
     <string name="credits_license_name">Licență</string>
-    <string name="credits_license_desc">Metrolist este licențiat sub GPL-3.0</string>
+    <string name="credits_license_desc">GlyphTunes este licențiat sub GPL-3.0</string>
     <string name="credits_collaborators_section">Colaboratori</string>
     <string name="credits_leads_section">Coordonatori</string>
     <string name="credits_creator_section">Creator</string>
@@ -384,7 +381,7 @@
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stare</string>
     <string name="discord_button1_text_default">Ascultă pe YouTube Music</string>
-    <string name="discord_button2_text_default">Vizitează Metrolist</string>
+    <string name="discord_button2_text_default">Vizitează GlyphTunes</string>
     <string name="discord_status_authorizing">Se autorizează…</string>
     <string name="discord_status_not_initialized">Neinițializat</string>
     <string name="discord_status_authorized">Autorizat</string>
@@ -729,7 +726,7 @@
     <string name="foreign_import_error_generic">Copia de rezervă nu a putut fi importată</string>
     <string name="backup_sensitive_title">Backup sensibil</string>
     <string name="backup_sensitive_message">Backupul conține cheile tale API, datele de autentificare ale contului, cookie-urile de autentificare, tokenurile de sesiune și alte informații sensibile. Oricine care intră în posesia acestui fișier îți poate accesa conturile. Păstrează-l în siguranță. Nu-l partaja niciodată.</string>
-    <string name="restore_in_progress">Se restaurează backupul tău…\nMetrolist va fi repornit automat.</string>
+    <string name="restore_in_progress">Se restaurează backupul tău…\nGlyphTunes va fi repornit automat.</string>
     <string name="scrobble_tap_to_disconnect">Atinge pentru a te deconecta</string>
     <string name="scrobble_enable">Scrobbling</string>
     <string name="scrobble_now_playing">Actualizări pentru Se redă acum</string>
@@ -1980,7 +1977,7 @@
     <string name="sensitive_backup">Backup sensibil</string>
     <string name="restore_backup_confirm">Restaurezi backupul?</string>
     <string name="restore">Restaurează</string>
-    <string name="restoring_backup">Se restaurează backupul…\nMetrolist se va reporni automat.</string>
+    <string name="restoring_backup">Se restaurează backupul…\nGlyphTunes se va reporni automat.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Elemente ascunse (%1$d)</string>

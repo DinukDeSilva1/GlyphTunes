@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Avaleht</string>
     <string name="offline_mode">Võrguta režiim</string>
@@ -302,7 +302,7 @@
     <string name="about">Rakenduse teave</string>
     <string name="credits_android_lead">Pea androidi arendaja</string>
     <string name="credits_desktop_lead">Pea arvuti arendaja</string>
-    <string name="credits_creator">Metrolisti autor</string>
+    <string name="credits_creator">GlyphTunesi autor</string>
     <string name="credits_android_developer">Androidi arendaja</string>
     <string name="credits_desktop_developer">Arvuti arendaja</string>
     <string name="credits_multiplatform_developer">Multiplatformi looja</string>
@@ -315,7 +315,7 @@
     <string name="open_github_profile">Ava GitHub'i profiil</string>
     <string name="sponsor_developer">Sponsoreeri arendajat</string>
     <string name="credits_license_name">Litsents</string>
-    <string name="credits_license_desc">Metrolist on litsentsitud GPL-3.0 all</string>
+    <string name="credits_license_desc">GlyphTunes on litsentsitud GPL-3.0 all</string>
     <string name="credits_collaborators_section">Kaastöölised</string>
     <string name="devmode_already_active" translatable="true">Arendajarežiim on juba aktiivne</string>
     <!-- Discord Settings -->
@@ -324,7 +324,7 @@
     <string name="discord_login_description">Ühenda oma Discord'i konto</string>
     <string name="discord_state">Staatus</string>
     <string name="discord_button1_text_default">Kuula Youtube Music'us</string>
-    <string name="discord_button2_text_default">Külasta Metrolist'i</string>
+    <string name="discord_button2_text_default">Külasta GlyphTunes'i</string>
     <string name="discord_status_authorizing">Autoriseerimine…</string>
     <string name="discord_status_not_initialized">Pole lähtestatud</string>
     <string name="discord_status_authorized">Autoriseeritud</string>
@@ -440,10 +440,10 @@
     <string name="onboarding_welcome_description">Seadista privaatsus ja süsteemiõigused enne esimest kuulamist.</string>
     <string name="onboarding_welcome_privacy_description">Määra oma privaatsuseelistused enne esimest kuulamist.</string>
     <string name="onboarding_migration_title">Sinu v13 muusikakogu on siin</string>
-    <string name="onboarding_migration_description">Leidsime eraldiseisva Metrolisti andmebaasi. Kanna esitusloendid, kuulamisajalugu, meeldivaks märgitud lood ja muusikakogu andmed üle kohapeal. Kui ülekandmine ebaõnnestub, saad algse andmebaasi taastada.</string>
+    <string name="onboarding_migration_description">Leidsime eraldiseisva GlyphTunesi andmebaasi. Kanna esitusloendid, kuulamisajalugu, meeldivaks märgitud lood ja muusikakogu andmed üle kohapeal. Kui ülekandmine ebaõnnestub, saad algse andmebaasi taastada.</string>
     <string name="onboarding_migration_complete_title">Sinu konto on üle kantud</string>
-    <string name="onboarding_migration_complete_description">Sinu konto, esitusloendid, kuulamisajalugu, meeldivaks märgitud lood ja muusikakogu andmed on selles Metrolisti versioonis valmis.</string>
-    <string name="onboarding_crash_reports_title">Aita Metrolisti paremaks muuta</string>
+    <string name="onboarding_migration_complete_description">Sinu konto, esitusloendid, kuulamisajalugu, meeldivaks märgitud lood ja muusikakogu andmed on selles GlyphTunesi versioonis valmis.</string>
+    <string name="onboarding_crash_reports_title">Aita GlyphTunesi paremaks muuta</string>
     <string name="onboarding_crash_reports_description">Jaga soovi korral Sentry kaudu diagnostikaandmeid, et aidata meil probleeme leida ja parandada. Saad seda igal ajal seadistustes muuta.</string>
     <string name="onboarding_notifications_title">Luba teavitused</string>
     <string name="onboarding_notifications_description">Lülita sisse taasesituse ja allalaadimiste teavitused.</string>
@@ -459,7 +459,7 @@
     <string name="onboarding_finish_title">Kõik on valmis</string>
     <string name="onboarding_finish_description">Seadistamine on lõpetatud. Alusta kuulamist või too esmalt oma konto ja andmed üle.</string>
     <string name="onboarding_restore_backup">Taasta varukoopiast</string>
-    <string name="onboarding_settings_hint">Metrolisti kohandamiseks ava paremal ülal asuvast menüüst Seadistused.</string>
+    <string name="onboarding_settings_hint">GlyphTunesi kohandamiseks ava paremal ülal asuvast menüüst Seadistused.</string>
     <string name="onboarding_no_saved_accounts">Seotud kontosid ei leitud.</string>
     <string name="onboarding_account_picture">Kasutaja %1$s profiilipilt</string>
     <!-- Discord Rich Presence (Gateway) -->
@@ -480,7 +480,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Taasta Metrolisti varukoopia</string>
+    <string name="onboarding_backup_picker_title">Taasta GlyphTunesi varukoopia</string>
     <string name="onboarding_backup_picker_error">Varukoopia valijat ei saanud avada: %1$s</string>
     <string name="onboarding_backup_restore_failed">Taastamine ebaõnnestus: %1$s</string>
     <!-- Desktop: misc -->

@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Beranda</string>
     <string name="offline_mode">Mode offline</string>
@@ -314,7 +314,7 @@
     <string name="about">Tentang</string>
     <string name="credits_android_lead">Pengembang utama Android</string>
     <string name="credits_desktop_lead">Pengembang utama desktop</string>
-    <string name="credits_creator">Pencipta Metrolist</string>
+    <string name="credits_creator">Pencipta GlyphTunes</string>
     <string name="credits_android_developer">Pengembang Android</string>
     <string name="credits_desktop_developer">Pengembang desktop</string>
     <string name="credits_multiplatform_developer">Pengembang Multiplatform</string>
@@ -327,7 +327,7 @@
     <string name="open_github_profile">Buka profil GitHub</string>
     <string name="sponsor_developer">Sponsor pengembang</string>
     <string name="credits_license_name">Lisensi</string>
-    <string name="credits_license_desc">Metrolist dilisensi di bawah GPL-3.0</string>
+    <string name="credits_license_desc">GlyphTunes dilisensi di bawah GPL-3.0</string>
     <string name="credits_collaborators_section">Kolaborator</string>
     <string name="credits_leads_section">Pemimpin</string>
     <string name="credits_creator_section">Kreator</string>
@@ -337,7 +337,7 @@
     <string name="discord_login_description">Hubungkan akun Discord Anda</string>
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Dengarkan di YouTube Music</string>
-    <string name="discord_button2_text_default">Kunjungi Metrolist</string>
+    <string name="discord_button2_text_default">Kunjungi GlyphTunes</string>
     <string name="discord_status_authorizing">Mengotorisasi…</string>
     <string name="discord_status_not_initialized">Tidak terinisialisasi</string>
     <string name="discord_status_authorized">Terotorisasi</string>
@@ -573,7 +573,7 @@
     <string name="foreign_import_unsupported">File ini bukan cadangan dari aplikasi musik yang didukung</string>
     <string name="backup_sensitive_title">Cadangan sensitif</string>
     <string name="backup_sensitive_message">Cadangan berisi kunci API, kredensial akun, cookie autentikasi, token sesi, dan informasi sensitif lainnya. Siapa pun yang memiliki file ini dapat mengakses akun Anda. Simpanlah dengan aman. Jangan pernah membagikannya.</string>
-    <string name="restore_in_progress">Memulihkan cadangan Anda…\nMetrolist akan dimuat ulang secara otomatis.</string>
+    <string name="restore_in_progress">Memulihkan cadangan Anda…\nGlyphTunes akan dimuat ulang secara otomatis.</string>
     <string name="scrobble_tap_to_disconnect">Tekan untuk memutuskan sambungan</string>
     <string name="scrobble_now_playing">Pembaruan sedang diputar</string>
     <string name="scrobble_connecting">Menghubungkan…</string>
@@ -1572,7 +1572,7 @@
     <string name="sensitive_backup">Cadangan sensitif</string>
     <string name="restore_backup_confirm">Pulihkan cadangan?</string>
     <string name="restore">Pulihkan</string>
-    <string name="restoring_backup">Memulihkan cadangan Anda…\nMetrolist akan memuat ulang sendirinya.</string>
+    <string name="restoring_backup">Memulihkan cadangan Anda…\nGlyphTunes akan memuat ulang sendirinya.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Item tersembunyi (%1$d)</string>

@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Inici</string>
     <string name="offline_mode">Mode fora de línia</string>
@@ -332,7 +332,7 @@
     <string name="about">Quant a</string>
     <string name="credits_android_lead">Desenvolupador principal d’Android</string>
     <string name="credits_desktop_lead">Desenvolupador principal d’escriptori</string>
-    <string name="credits_creator">Creador de Metrolist</string>
+    <string name="credits_creator">Creador de GlyphTunes</string>
     <string name="credits_android_developer">Desenvolupador d’Android</string>
     <string name="credits_desktop_developer">Desenvolupador d’escriptori</string>
     <string name="credits_multiplatform_developer">Desenvolupador multiplataforma</string>
@@ -345,7 +345,7 @@
     <string name="open_github_profile">Obre el perfil de GitHub</string>
     <string name="sponsor_developer">Patrocina el desenvolupador</string>
     <string name="credits_license_name">Llicència</string>
-    <string name="credits_license_desc">Metrolist està sota la llicència GPL-3.0.</string>
+    <string name="credits_license_desc">GlyphTunes està sota la llicència GPL-3.0.</string>
     <string name="credits_collaborators_section">Col·laboradors</string>
     <string name="credits_leads_section">Responsables</string>
     <string name="credits_creator_section">Creador</string>
@@ -356,7 +356,7 @@
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Estat</string>
     <string name="discord_button1_text_default">Escolta a YouTube Music</string>
-    <string name="discord_button2_text_default">Visita Metrolist</string>
+    <string name="discord_button2_text_default">Visita GlyphTunes</string>
     <string name="discord_status_authorizing">Autoritzant…</string>
     <string name="discord_status_not_initialized">No inicialitzat</string>
     <string name="discord_status_authorized">Autoritzat</string>
@@ -601,7 +601,7 @@
     <string name="foreign_import_unsupported">Aquest fitxer no és una còpia de seguretat d’una aplicació de música compatible.</string>
     <string name="backup_sensitive_title">Còpia de seguretat sensible</string>
     <string name="backup_sensitive_message">Les còpies de seguretat contenen les teves claus d’API, credencials de compte, galetes d’autenticació, testimonis de sessió i altres dades sensibles. Qualsevol persona que tingui aquest fitxer pot accedir als teus comptes. Desa’l en un lloc segur. No el comparteixis mai.</string>
-    <string name="restore_in_progress">S’està restaurant la còpia de seguretat…\nMetrolist es reiniciarà automàticament.</string>
+    <string name="restore_in_progress">S’està restaurant la còpia de seguretat…\nGlyphTunes es reiniciarà automàticament.</string>
     <string name="scrobble_tap_to_disconnect">Toca per desconnectar</string>
     <string name="scrobble_enable">Registre de reproduccions (scrobbling)</string>
     <string name="scrobble_now_playing">Actualitzacions de reproducció actual</string>
@@ -1667,7 +1667,7 @@
     <string name="sensitive_backup">Còpia de seguretat sensible</string>
     <string name="restore_backup_confirm">Restaurar la còpia de seguretat?</string>
     <string name="restore">Restaura</string>
-    <string name="restoring_backup">S’està restaurant la còpia de seguretat…\nMetrolist es reiniciarà automàticament.</string>
+    <string name="restoring_backup">S’està restaurant la còpia de seguretat…\nGlyphTunes es reiniciarà automàticament.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Elements ocults (%1$d)</string>

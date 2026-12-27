@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.ui.components.SwipeArtworkPane
 import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -503,19 +504,7 @@ internal fun TabletPlayerContent(
                                         )
                                     },
                                     adjacentArtwork = { url, artworkModifier, songPreview ->
-                                        Box(
-                                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
-                                        ) {
-                                            url?.let {
-                                                AsyncImage(
-                                                    url = it,
-                                                    contentDescription = null,
-                                                    contentScale = ContentScale.Crop,
-                                                    modifier = artworkModifier.fillMaxSize(),
-                                                )
-                                            }
-                                            songPreview()
-                                        }
+                                        SwipeArtworkPane(url, artworkModifier, songPreview)
                                     },
                                 ) {
                                     if (!showVideoSurface) {
@@ -1499,25 +1488,13 @@ internal fun LandscapePlayerContent(
                                         )
                                     },
                                     adjacentArtwork = { url, artworkModifier, songPreview ->
-                                        Box(
-                                            modifier =
-                                                if (usesFullscreenThumbnail || usesCanvasThumbnail) {
-                                                    Modifier.fillMaxSize()
-                                                } else {
-                                                    Modifier
-                                                        .fillMaxSize()
-                                                        .clip(RoundedCornerShape(PlayerArtworkCornerRadius))
-                                                },
-                                        ) {
-                                            url?.let {
-                                                AsyncImage(
-                                                    url = it,
-                                                    contentDescription = null,
-                                                    contentScale = ContentScale.Crop,
-                                                    modifier = artworkModifier.fillMaxSize(),
-                                                )
+                                        if (usesFullscreenThumbnail || usesCanvasThumbnail) {
+                                            Box(Modifier.fillMaxSize()) {
+                                                url?.let { AsyncImage(url = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = artworkModifier.fillMaxSize()) }
+                                                songPreview()
                                             }
-                                            songPreview()
+                                        } else {
+                                            SwipeArtworkPane(url, artworkModifier, songPreview)
                                         }
                                     },
                                 ) {

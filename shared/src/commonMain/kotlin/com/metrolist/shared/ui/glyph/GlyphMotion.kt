@@ -19,7 +19,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 // Shrinks slightly while touched. Observes only, so clicks and long presses still work.
 fun Modifier.glyphPress(): Modifier = composed {
     var pressed by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(dampingRatio = 0.6f, stiffness = 600f))
+    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(dampingRatio = 0.7f, stiffness = 500f))
     pointerInput(Unit) {
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false)
@@ -36,7 +36,7 @@ fun Modifier.glyphPress(): Modifier = composed {
 // One-time fade and rise when a block first appears.
 fun Modifier.glyphEnter(): Modifier = composed {
     val progress = remember { Animatable(0f) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { progress.animateTo(1f, tween(320)) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { progress.animateTo(1f, tween(420, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
     graphicsLayer {
         alpha = progress.value
         translationY = (1f - progress.value) * 24f

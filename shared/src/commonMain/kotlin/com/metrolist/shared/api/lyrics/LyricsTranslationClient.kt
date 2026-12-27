@@ -151,7 +151,7 @@ class LyricsTranslationClient(
     ) {
         if (!isOpenCodeGoRequest(provider, url)) return
         header("x-opencode-session", openCodeSessionId)
-        header("User-Agent", "Metrolist")
+        header("User-Agent", "GlyphTunes")
     }
 
     suspend fun translateLyricsLines(
@@ -629,8 +629,8 @@ class LyricsTranslationClient(
             parse = ::extractOpenAiContent,
             applyHeaders = {
                 if (apiKey.isNotBlank()) header("Authorization", "Bearer ${apiKey.trim()}")
-                header("HTTP-Referer", "https://github.com/MetrolistGroup/Metrolist")
-                header("X-Title", "Metrolist")
+                header("HTTP-Referer", "https://github.com/DinukDeSilva1/GlyphTunes")
+                header("X-Title", "GlyphTunes")
                 applyOpenCodeGoHeaders(provider, url)
             },
         )

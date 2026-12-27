@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">בית</string>
     <string name="songs">שירים</string>
@@ -475,7 +475,7 @@
     <string name="video_stats_latency_value">%1$s מילישניות</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s מגה-בתים (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | עוצמה: %2$s</string>
-    <string name="download_folder_unavailable">לא ניתן להשתמש בתיקייה הזו. בחר תיקייה הניתנת לכתיבה שהמערכת או ארגז החול מאפשרים ל-Metrolist לגשת אליה.</string>
+    <string name="download_folder_unavailable">לא ניתן להשתמש בתיקייה הזו. בחר תיקייה הניתנת לכתיבה שהמערכת או ארגז החול מאפשרים ל-GlyphTunes לגשת אליה.</string>
     <string name="window_maximize">הגדל</string>
     <string name="window_restore">שחזר גודל חלון</string>
     <string name="equalizer_stream_unavailable">האקולייזר וקדם-המגבר אינם זמינים לזרם הזה. השינויים יחולו כשיתנגן שיר נתמך.</string>
@@ -539,7 +539,7 @@
     <string name="settings_appearance_overview">ערכת נושא, גופנים ומראה הנגן</string>
     <string name="settings_android_auto_overview">רשימות השמעה ברכב ויעד להוספה מהירה</string>
     <string name="settings_about_overview">תורמים, קישורי קהילה ורישיונות</string>
-    <string name="settings_supported_links_overview">בחירת קישורי YouTube שייפתחו ב-Metrolist</string>
+    <string name="settings_supported_links_overview">בחירת קישורי YouTube שייפתחו ב-GlyphTunes</string>
     <string name="settings_equalizer_overview">הגדרות צליל מוכנות, תחומי תדרים ופרופילים</string>
     <string name="settings_fonts_overview">בחירה וייבוא של גופנים</string>
     <string name="settings_artwork_overview">עטיפות מונפשות, מקורות תמונה ואיכות וידאו</string>
@@ -554,7 +554,7 @@
     <string name="settings_listen_together_overview">שרת, בקשות הצטרפות והצעות לשירים</string>
     <string name="settings_device_connect_overview">מכשירים בקרבת מקום, צימוד ונגינה מרחוק</string>
     <string name="settings_release_overview">הערות גרסה ואפשרויות התקנה</string>
-    <string name="settings_notification_access_summary">בחירת ההתראות ש-Android מאפשר ל-Metrolist</string>
+    <string name="settings_notification_access_summary">בחירת ההתראות ש-Android מאפשר ל-GlyphTunes</string>
     <string name="settings_crash_reports_summary">קריאה ושיתוף של דוחות קריסה שמורים</string>
     <string name="settings_content_language_summary">השפה לחיפוש ולהמלצות ב-YouTube Music</string>
     <string name="settings_content_country_summary">האזור למצעדים ולהמלצות ב-YouTube Music</string>

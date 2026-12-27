@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">首页</string>
     <string name="offline_mode">离线模式</string>
@@ -305,7 +305,7 @@
     <string name="about">关于</string>
     <string name="credits_android_lead">首席 Android 开发者</string>
     <string name="credits_desktop_lead">首席桌面开发者</string>
-    <string name="credits_creator">Metrolist 创建者</string>
+    <string name="credits_creator">GlyphTunes 创建者</string>
     <string name="credits_android_developer">Android 开发者</string>
     <string name="credits_desktop_developer">桌面开发者</string>
     <string name="credits_multiplatform_developer">多平台开发者</string>
@@ -318,7 +318,7 @@
     <string name="open_github_profile">打开 GitHub 个人资料</string>
     <string name="sponsor_developer">赞助开发者</string>
     <string name="credits_license_name">许可</string>
-    <string name="credits_license_desc">Metrolist 采用 GPL-3.0 许可</string>
+    <string name="credits_license_desc">GlyphTunes 采用 GPL-3.0 许可</string>
     <string name="credits_collaborators_section">协作者</string>
     <string name="devmode_already_active" translatable="true">开发者模式已经激活</string>
     <!-- Discord Settings -->
@@ -327,7 +327,7 @@
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">状态</string>
     <string name="discord_button1_text_default">在 YouTube Music 上收听</string>
-    <string name="discord_button2_text_default">访问 Metrolist</string>
+    <string name="discord_button2_text_default">访问 GlyphTunes</string>
     <string name="discord_status_authorizing">正在授权…</string>
     <string name="discord_status_not_initialized">未初始化</string>
     <string name="discord_status_authorized">已授权</string>
@@ -573,7 +573,7 @@
     <string name="foreign_import_error_generic">无法导入备份</string>
     <string name="backup_sensitive_title">敏感备份</string>
     <string name="backup_sensitive_message">备份包含您的 API 密钥、账号凭据、身份验证 Cookie、会话令牌和其他敏感信息。任何拥有此文件的人都可以访问您的账号。请将其妥善保管，切勿分享。</string>
-    <string name="restore_in_progress">正在恢复您的备份…\nMetrolist 将自动重启。</string>
+    <string name="restore_in_progress">正在恢复您的备份…\nGlyphTunes 将自动重启。</string>
     <string name="scrobble_tap_to_disconnect">点击即可断开连接</string>
     <string name="scrobble_enable">记录音乐</string>
     <string name="scrobble_now_playing">正在播放更新</string>
@@ -1390,7 +1390,7 @@
     <string name="sensitive_backup">敏感备份</string>
     <string name="restore_backup_confirm">恢复备份？</string>
     <string name="restore">恢复</string>
-    <string name="restoring_backup">正在恢复您的备份…\nMetrolist 将自动重启。</string>
+    <string name="restoring_backup">正在恢复您的备份…\nGlyphTunes 将自动重启。</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">隐藏的项目（%1$d）</string>

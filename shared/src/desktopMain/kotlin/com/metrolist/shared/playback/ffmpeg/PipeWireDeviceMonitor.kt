@@ -94,7 +94,7 @@ internal class PipeWireDeviceMonitor(
     private val coreHook = Memory(48).apply { clear() }
     private val registryHook = Memory(48).apply { clear() }
 
-    private val loop = api.pw_thread_loop_new("Metrolist devices", null) ?: unavailable("Cannot create PipeWire loop")
+    private val loop = api.pw_thread_loop_new("GlyphTunes devices", null) ?: unavailable("Cannot create PipeWire loop")
     private var context: Pointer? = null
     private var core: Pointer? = null
 

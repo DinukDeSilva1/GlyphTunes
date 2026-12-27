@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Startsida</string>
     <string name="offline_mode">Offline-läge</string>
@@ -346,7 +346,7 @@
     <string name="about">Om</string>
     <string name="credits_android_lead">Ledande Android-utvecklare</string>
     <string name="credits_desktop_lead">Ledande skrivbordsutvecklare</string>
-    <string name="credits_creator">Skapare av Metrolist</string>
+    <string name="credits_creator">Skapare av GlyphTunes</string>
     <string name="credits_android_developer">Android-utvecklare</string>
     <string name="credits_desktop_developer">Skrivbordsutvecklare</string>
     <string name="credits_multiplatform_developer">Multiplatform Utvecklare</string>
@@ -358,11 +358,8 @@
     <string name="open_website">Öppna hemsida</string>
     <string name="open_github_profile">Öppna GitHub-profil</string>
     <string name="sponsor_developer">Stöd utvecklaren</string>
-    <string name="support_prompt_title">Gillar du appen?</string>
-    <string name="support_prompt_message">Stöd Metrolists utveckling genom att stötta utvecklarna bakom tjänsten. Tryck på någon för att öppna den personens stödsida.</string>
-    <string name="support_prompt_never_show">Visa aldrig detta igen</string>
     <string name="credits_license_name">Licens</string>
-    <string name="credits_license_desc">Metrolist är licensierad under GPL-3.0-licensen.</string>
+    <string name="credits_license_desc">GlyphTunes är licensierad under GPL-3.0-licensen.</string>
     <string name="credits_collaborators_section">Samarbetspartner</string>
     <string name="credits_leads_section">Projektledare</string>
     <string name="credits_creator_section">Skapare</string>
@@ -374,7 +371,7 @@
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Läge</string>
     <string name="discord_button1_text_default">Lyssna på YouTube Music</string>
-    <string name="discord_button2_text_default">Besök Metrolist</string>
+    <string name="discord_button2_text_default">Besök GlyphTunes</string>
     <string name="discord_status_authorizing">Auktoriserar…</string>
     <string name="discord_status_not_initialized">Inte initierad</string>
     <string name="discord_status_authorized">Auktoriserad</string>
@@ -713,7 +710,7 @@
     <string name="foreign_import_error_generic">Säkerhetskopian kunde inte importeras</string>
     <string name="backup_sensitive_title">Känslig säkerhetskopia</string>
     <string name="backup_sensitive_message">Säkerhetskopior innehåller dina API-nycklar, kontouppgifter, autentiseringscookies, sessionstoken och annan känslig information. Den som kommer över denna fil kommer att kunna få åtkomst till dina konton. Förvara den säkert och DELA DEN ALDRIG MED NÅGON.</string>
-    <string name="restore_in_progress">Återställer din säkerhetskopia…\nMetrolist startar om automatiskt.</string>
+    <string name="restore_in_progress">Återställer din säkerhetskopia…\nGlyphTunes startar om automatiskt.</string>
     <string name="scrobble_tap_to_disconnect">Tryck för att koppla från</string>
     <string name="scrobble_enable">Aktivera scrobbling</string>
     <string name="scrobble_now_playing">Spelar nu uppdateringar</string>
@@ -1428,7 +1425,7 @@
     <string name="onboarding_finish_description">Installationen är klar. Börja lyssna, eller ta med ditt konto och dina data först.</string>
     <string name="finish">Slutför</string>
     <string name="onboarding_restore_backup">Återställ från säkerhetskopiering</string>
-    <string name="onboarding_settings_hint">Ändra Metrolists inställningar i menyn uppe till höger.</string>
+    <string name="onboarding_settings_hint">Ändra GlyphTuness inställningar i menyn uppe till höger.</string>
     <string name="onboarding_no_saved_accounts">Inga länkade konton hittades.</string>
     <string name="onboarding_account_picture">%1$s profilbild</string>
     <string name="migrated">Flyttad</string>
@@ -1651,7 +1648,7 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Appdata</string>
-    <string name="create_backup_dialog_title">Skapa Metrolistsäkerhetskopia</string>
+    <string name="create_backup_dialog_title">Skapa GlyphTunessäkerhetskopia</string>
     <string name="backup_created">Säkerhetskopia skapad</string>
     <string name="backup_failed">Säkerhetskopiering misslyckades: %1$s</string>
     <string name="could_not_open_file_picker">Kunde inte öppna filväljare: %1$s</string>

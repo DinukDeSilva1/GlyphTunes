@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">الرئيسية</string>
     <string name="offline_mode">وضع عدم الاتصال</string>
@@ -378,7 +378,7 @@
     <string name="about">حول</string>
     <string name="credits_android_lead">مطوّر أندرويد الرئيسي</string>
     <string name="credits_desktop_lead">مطوّر سطح المكتب الرئيسي</string>
-    <string name="credits_creator">مُنشئ Metrolist</string>
+    <string name="credits_creator">مُنشئ GlyphTunes</string>
     <string name="credits_android_developer">مطوّر أندرويد</string>
     <string name="credits_desktop_developer">مطوّر سطح المكتب</string>
     <string name="credits_multiplatform_developer">مطوّر متعدّد المنصّات</string>
@@ -390,11 +390,8 @@
     <string name="open_website">فتح الموقع</string>
     <string name="open_github_profile">فتح ملف GitHub</string>
     <string name="sponsor_developer">دعم المطوّر</string>
-    <string name="support_prompt_title">هل تستمتع بالتطبيق؟</string>
-    <string name="support_prompt_message">ادعم تطوير Metrolist بدعم المطوّرين القائمين عليه. اضغط على أحدهم لفتح صفحة دعمه.</string>
-    <string name="support_prompt_never_show">لا تُظهر هذا مرة أخرى</string>
     <string name="credits_license_name">الرخصة</string>
-    <string name="credits_license_desc">Metrolist مرخّص بموجب GPL-3.0</string>
+    <string name="credits_license_desc">GlyphTunes مرخّص بموجب GPL-3.0</string>
     <string name="credits_collaborators_section">المتعاونون</string>
     <string name="credits_leads_section">القادة</string>
     <string name="credits_creator_section">المُنشئ</string>
@@ -406,7 +403,7 @@
     <string name="discord_rich_presence">الحضور الغنيّ</string>
     <string name="discord_state">الحالة</string>
     <string name="discord_button1_text_default">استمع على YouTube Music</string>
-    <string name="discord_button2_text_default">زيارة Metrolist</string>
+    <string name="discord_button2_text_default">زيارة GlyphTunes</string>
     <string name="discord_status_authorizing">جارٍ التصريح…</string>
     <string name="discord_status_not_initialized">غير مهيّأ</string>
     <string name="discord_status_authorized">مصرّح به</string>

@@ -18,6 +18,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import com.metrolist.shared.ui.player.PlayerArtworkShape
+import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.settings.Settings
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toPath
@@ -88,7 +96,7 @@ fun CrossfadeArtwork(
     val crossfadeProgress = { if (nextUrl == null) 0f else progress().coerceIn(0f, 1f) }
     val plate = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh
     val line = glyphInk().copy(alpha = 0.18f)
-    Box(modifier.glyphUp(androidx.compose.foundation.shape.CircleShape).glyphDisc(plate, line), contentAlignment = Alignment.Center) {
+    Box(modifier.artworkFrame(plate, line), contentAlignment = Alignment.Center) {
         LoadingArtwork(
             url = currentUrl,
             shareMiniPlayerArtwork = true,
@@ -111,6 +119,42 @@ fun CrossfadeArtwork(
                         if (covers == null) alpha = crossfadeProgress() else covers.place(this, incoming = true)
                     },
             )
+        }
+    }
+}
+
+/** The frame every cover sits in: a record, or a rounded square when the record look is off. */
+@Composable
+private fun Modifier.artworkFrame(
+    plate: Color,
+    line: Color,
+): Modifier =
+    if (Settings.shared.recordArtwork) {
+        glyphUp(CircleShape).glyphDisc(plate, line)
+    } else {
+        glyphUp(PlayerArtworkShape).clip(PlayerArtworkShape)
+    }
+
+/**
+ * The neighbouring cover seen while swiping. It uses the same frame as the playing cover, so nothing changes shape
+ * when it takes over.
+ */
+@Composable
+internal fun SwipeArtworkPane(
+    url: String?,
+    artworkModifier: Modifier,
+    overlay: @Composable BoxScope.() -> Unit,
+) {
+    val plate = MaterialTheme.colorScheme.surfaceContainerHigh
+    val line = glyphInk().copy(alpha = 0.18f)
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(Modifier.aspectRatio(1f)) {
+            Box(artworkModifier.matchParentSize().artworkFrame(plate, line)) {
+                url?.let {
+                    AsyncImage(url = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                }
+            }
+            overlay()
         }
     }
 }

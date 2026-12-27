@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Hoem</string>
     <string name="offline_mode">Offline moed</string>
@@ -346,7 +346,7 @@
     <string name="about">Abowt</string>
     <string name="credits_android_lead">Lead Android dev</string>
     <string name="credits_desktop_lead">Lead desktop dev</string>
-    <string name="credits_creator">Maker of Metrolist</string>
+    <string name="credits_creator">Maker of GlyphTunes</string>
     <string name="credits_android_developer">Android dev</string>
     <string name="credits_desktop_developer">Desktop dev</string>
     <string name="credits_multiplatform_developer">Multiplatform dev</string>
@@ -358,11 +358,8 @@
     <string name="open_website">Opun website</string>
     <string name="open_github_profile">Opun GitHub profile</string>
     <string name="sponsor_developer">Sponsor dev</string>
-    <string name="support_prompt_title">U liek teh app?</string>
-    <string name="support_prompt_message">Halp Metrolist grow by supportin teh devz who maek it. Boop sumone to opun deir support page.</string>
-    <string name="support_prompt_never_show">Nevr show dis agin</string>
     <string name="credits_license_name">License</string>
-    <string name="credits_license_desc">Metrolist iz licensed under GPL-3.0</string>
+    <string name="credits_license_desc">GlyphTunes iz licensed under GPL-3.0</string>
     <string name="credits_collaborators_section">Collaboratorz</string>
     <string name="credits_leads_section">Leadz</string>
     <string name="credits_creator_section">Creator</string>
@@ -374,7 +371,7 @@
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">State</string>
     <string name="discord_button1_text_default">Lissen on YouTube Music</string>
-    <string name="discord_button2_text_default">Visit Metrolist</string>
+    <string name="discord_button2_text_default">Visit GlyphTunes</string>
     <string name="discord_status_authorizing">Authorizin…</string>
     <string name="discord_status_not_initialized">Not set up yet</string>
     <string name="discord_status_authorized">Authorized</string>
@@ -707,7 +704,7 @@
     <string name="foreign_import_error_generic">Cant import teh bakup</string>
     <string name="backup_sensitive_title">Bakup haz sensitive data</string>
     <string name="backup_sensitive_message">Bakupz contain ur API keyz, akkount credentialz, authentication cookiez, session tokenz an othr sensitive info. Anyone wif dis file can access ur akkountz. Store it securely. Nevr shair it.</string>
-    <string name="restore_in_progress">Restorin ur bakup…\nMetrolist will restart on its own.</string>
+    <string name="restore_in_progress">Restorin ur bakup…\nGlyphTunes will restart on its own.</string>
     <string name="scrobble_tap_to_disconnect">Boop to disconnekt</string>
     <string name="scrobble_enable">Scrobblin</string>
     <string name="scrobble_now_playing">Playin nao updaetz</string>
@@ -1912,7 +1909,7 @@
     <string name="sensitive_backup">Bakup haz sensitive data</string>
     <string name="restore_backup_confirm">Restore bakup?</string>
     <string name="restore">Restore</string>
-    <string name="restoring_backup">Restorin ur bakup…\nMetrolist will restart on its own.</string>
+    <string name="restoring_backup">Restorin ur bakup…\nGlyphTunes will restart on its own.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Hidden itemz (%1$d)</string>

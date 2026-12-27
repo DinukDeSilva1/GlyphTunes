@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">首頁</string>
     <string name="offline_mode">離線模式</string>
@@ -337,7 +337,7 @@
     <string name="about">關於</string>
     <string name="credits_android_lead">Android 開發主管</string>
     <string name="credits_desktop_lead">桌面開發主管</string>
-    <string name="credits_creator">Metrolist 創作者</string>
+    <string name="credits_creator">GlyphTunes 創作者</string>
     <string name="credits_android_developer">Android 開發人員</string>
     <string name="credits_desktop_developer">桌面開發人員</string>
     <string name="credits_multiplatform_developer">跨平台開發人員</string>
@@ -349,11 +349,8 @@
     <string name="open_website">開啟網站</string>
     <string name="open_github_profile">開啟GitHub個人資料</string>
     <string name="sponsor_developer">贊助開發者</string>
-    <string name="support_prompt_title">喜歡這個 App 嗎？</string>
-    <string name="support_prompt_message">贊助開發人員來支持 Metrolist 的開發。</string>
-    <string name="support_prompt_never_show">永遠不再顯示</string>
     <string name="credits_license_name">授權</string>
-    <string name="credits_license_desc">Metrolist 依據 GPL-3.0 授權</string>
+    <string name="credits_license_desc">GlyphTunes 依據 GPL-3.0 授權</string>
     <string name="credits_collaborators_section">合作者</string>
     <string name="credits_leads_section">領頭開發人員</string>
     <string name="credits_creator_section">創作者</string>
@@ -365,13 +362,13 @@
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">狀態</string>
     <string name="discord_button1_text_default">在YouTube Music上收聽</string>
-    <string name="discord_button2_text_default">造訪 Metrolist</string>
+    <string name="discord_button2_text_default">造訪 GlyphTunes</string>
     <string name="discord_status_authorizing">授權中…</string>
     <string name="discord_status_not_initialized">未啟動</string>
     <string name="discord_status_authorized">已授權</string>
     <string name="discord_activity_sharing_hint">若別人看不見你的音樂，請在 Discord 帳戶設定中檢查 「分享我的活動」的項目。</string>
     <string name="discord_error_denied">Discord拒絕授權。</string>
-    <string name="discord_error_connection_failed">無法連結Discord。Metrolist即將自動重試。</string>
+    <string name="discord_error_connection_failed">無法連結Discord。GlyphTunes即將自動重試。</string>
     <string name="discord_error_no_browser">沒有可用應用程式來開啟 Discord 授權。</string>
     <string name="discord_browsing">瀏覽</string>
     <string name="discord_error_token_exchange_failed">Token 交換失敗。請再試一次。</string>

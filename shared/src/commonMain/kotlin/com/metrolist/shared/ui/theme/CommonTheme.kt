@@ -103,13 +103,16 @@ fun MetrolistTheme(
         playerDarkColorScheme
             ?: if (darkTheme && colorScheme == null) baseColorScheme else rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
 
+    val signal = Color(Settings.shared.signalColor.argb)
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
-            } else {
-                baseColorScheme
-            }
+        remember(baseColorScheme, pureBlack, darkTheme, signal) {
+            val surfaces =
+                when {
+                    darkTheme && pureBlack -> baseColorScheme.pureBlack().glyphBlackLift()
+                    darkTheme -> baseColorScheme.glyphCharcoal()
+                    else -> baseColorScheme
+                }
+            surfaces.copy(tertiary = signal)
         }
 
     val motionScheme = remember { MotionScheme.expressive() }
@@ -337,3 +340,27 @@ fun rememberArtworkSeedColor(url: String?): Color? {
     }
     return color
 }
+
+/** Neutral charcoal steps, so cards stay distinct in dark mode whatever the accent is. */
+private fun ColorScheme.glyphCharcoal() =
+    copy(
+        surface = Color(0xFF0F1012),
+        background = Color(0xFF0F1012),
+        surfaceDim = Color(0xFF0F1012),
+        surfaceContainerLowest = Color(0xFF0B0C0D),
+        surfaceContainerLow = Color(0xFF151719),
+        surfaceContainer = Color(0xFF1A1C1F),
+        surfaceContainerHigh = Color(0xFF222528),
+        surfaceContainerHighest = Color(0xFF2C3034),
+        surfaceBright = Color(0xFF34383C),
+        outlineVariant = Color(0xFF393D42),
+    )
+
+/** Keeps the pure black background but lifts cards and menus just enough to see their edges. */
+private fun ColorScheme.glyphBlackLift() =
+    copy(
+        surfaceContainer = Color(0xFF0C0D0E),
+        surfaceContainerHigh = Color(0xFF131416),
+        surfaceContainerHighest = Color(0xFF1B1D20),
+        outlineVariant = Color(0xFF2C2F33),
+    )

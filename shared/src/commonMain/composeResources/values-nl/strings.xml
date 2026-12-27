@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Thuis</string>
     <string name="offline_mode">Offline modus</string>
@@ -334,7 +334,7 @@
     <string name="about">Over</string>
     <string name="credits_android_lead">Hoofd Android ontwikkelaar</string>
     <string name="credits_desktop_lead">Hoofd desktop ontwikkelaar</string>
-    <string name="credits_creator">Maker van Metrolist</string>
+    <string name="credits_creator">Maker van GlyphTunes</string>
     <string name="credits_android_developer">Android-ontwikkelaar</string>
     <string name="credits_desktop_developer">Desktop ontwikkelaar</string>
     <string name="credits_multiplatform_developer">Verscheidende platformen ontwikkelaar</string>
@@ -346,10 +346,8 @@
     <string name="open_website">Open website</string>
     <string name="open_github_profile">Open GitHub profiel</string>
     <string name="sponsor_developer">Sponsor ontwikkelaar</string>
-    <string name="support_prompt_title">Genietje van de app?</string>
-    <string name="support_prompt_message">Ondersteun Metrolist's ontwikkeling door het ondersteunen van de ontwikkelaars. Druk op een plaatje om hun support pagina te openen.</string>
     <string name="credits_license_name">Licentie</string>
-    <string name="credits_license_desc">Metrolist valt onder de GPL-3.0-licentie.</string>
+    <string name="credits_license_desc">GlyphTunes valt onder de GPL-3.0-licentie.</string>
     <string name="devmode_already_active" translatable="true">Devmode is al actief</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Zet Discord Rich Presence aan</string>
@@ -357,7 +355,7 @@
     <string name="discord_login_description">Connecteer je Discord account</string>
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Luister op Youtube Music</string>
-    <string name="discord_button2_text_default">Bezoek Metrolist</string>
+    <string name="discord_button2_text_default">Bezoek GlyphTunes</string>
     <string name="discord_status_authorizing">Goedkeuren…</string>
     <string name="discord_status_not_initialized">Niet geïnitialiseerd</string>
     <string name="discord_status_authorized">Goedgekeurd</string>
@@ -529,7 +527,7 @@
     <string name="backup_restore_busy">Laden…</string>
     <string name="backup_sensitive_title">Gevoelige backup</string>
     <string name="backup_sensitive_message">Reservekopieën bevatten je API-sleutels, inloggegevens, authenticatiecookies, sessietokens en andere gevoelige informatie. Iedereen met dit bestand kan toegang krijgen tot je accounts. Bewaar het veilig en deel het nooit.</string>
-    <string name="restore_in_progress">Je backup aan het herstellen…\nMetrolist zal automatisch herstarten.</string>
+    <string name="restore_in_progress">Je backup aan het herstellen…\nGlyphTunes zal automatisch herstarten.</string>
     <string name="scrobble_tap_to_disconnect">Tik om de verbinding te verbreken</string>
     <!-- Settings: Content Filters -->
     <!-- Settings: Listen Together -->

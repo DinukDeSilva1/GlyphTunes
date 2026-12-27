@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Startseite</string>
     <string name="offline_mode">Offline-Modus</string>
@@ -362,7 +362,7 @@
     <string name="about">Über</string>
     <string name="credits_android_lead">Lead Android-Entwickler</string>
     <string name="credits_desktop_lead">Lead Desktop-Entwickler</string>
-    <string name="credits_creator">Ersteller von Metrolist</string>
+    <string name="credits_creator">Ersteller von GlyphTunes</string>
     <string name="credits_android_developer">Android-Entwickler</string>
     <string name="credits_desktop_developer">Desktop-Entwickler</string>
     <string name="credits_multiplatform_developer">Multiplattform-Entwickler</string>
@@ -374,11 +374,8 @@
     <string name="open_website">Website öffnen</string>
     <string name="open_github_profile">GitHub-Profil öffnen</string>
     <string name="sponsor_developer">Entwickler unterstützen</string>
-    <string name="support_prompt_title">Gefällt dir die App?</string>
-    <string name="support_prompt_message">Unterstützen Sie die Weiterentwicklung von Metrolist, indem Sie die Entwickler hinter dem Projekt unterstützen. Tippen Sie auf einen Namen, um dessen Unterstützungsseite zu öffnen.</string>
-    <string name="support_prompt_never_show">Dies nicht mehr anzeigen</string>
     <string name="credits_license_name">Lizenz</string>
-    <string name="credits_license_desc">Metrolist ist unter GPL-3.0 lizenziert</string>
+    <string name="credits_license_desc">GlyphTunes ist unter GPL-3.0 lizenziert</string>
     <string name="credits_collaborators_section">Mitwirkende</string>
     <string name="credits_leads_section">Projektleitung</string>
     <string name="credits_creator_section">Schöpfer</string>
@@ -390,7 +387,7 @@
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Auf YouTube Music hören</string>
-    <string name="discord_button2_text_default">Metrolist besuchen</string>
+    <string name="discord_button2_text_default">GlyphTunes besuchen</string>
     <string name="discord_status_authorizing">Autorisieren…</string>
     <string name="discord_status_not_initialized">Nicht initialisiert</string>
     <string name="discord_status_authorized">Autorisiert</string>
@@ -734,7 +731,7 @@
     <string name="foreign_import_error_generic">Die Sicherung konnte nicht importiert werden</string>
     <string name="backup_sensitive_title">Sensibles Backup</string>
     <string name="backup_sensitive_message">Backups enthalten API-Schlüssel, Anmeldedaten, Authentifizierungs-Cookies, Sitzungs-Tokens und andere sensible Informationen. Jeder mit Zugriff auf diese Datei kann auf deine Konten zugreifen. Bewahre sie sicher auf. Teile sie mit niemandem.</string>
-    <string name="restore_in_progress">Backup wird wiederhergestellt…\nMetrolist startet automatisch neu.</string>
+    <string name="restore_in_progress">Backup wird wiederhergestellt…\nGlyphTunes startet automatisch neu.</string>
     <string name="scrobble_tap_to_disconnect">Tippen zum Trennen</string>
     <string name="scrobble_enable">Scrobbeln</string>
     <string name="scrobble_now_playing">"Aktuelle Wiedergabe"-Updates</string>
@@ -1962,11 +1959,11 @@
     <string name="create_backup">Sicherung erstellen</string>
     <string name="create_backup_desc">Alle Einstellungen, Konten, Zugangsdaten und Bibliotheksdaten exportieren</string>
     <string name="restore_backup">Sicherung wiederherstellen</string>
-    <string name="restore_backup_desc">Importiere eine Android- oder Desktop-Metrolist-Sicherung und starte neu</string>
+    <string name="restore_backup_desc">Importiere eine Android- oder Desktop-GlyphTunes-Sicherung und starte neu</string>
     <string name="sensitive_backup">Sensibles Backup</string>
     <string name="restore_backup_confirm">Sicherung wiederherstellen?</string>
     <string name="restore">Wiederherstellen</string>
-    <string name="restoring_backup">Sicherung wird wiederhergestellt…\nMetrolist startet automatisch neu.</string>
+    <string name="restoring_backup">Sicherung wird wiederhergestellt…\nGlyphTunes startet automatisch neu.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Ausgeblendete Elemente (%1$d)</string>

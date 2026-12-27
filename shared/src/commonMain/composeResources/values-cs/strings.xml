@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Domů</string>
     <string name="offline_mode">Offline režim</string>
@@ -149,7 +149,7 @@
     <string name="save">Uložit</string>
     <string name="edit_playlist">Upravit playlist</string>
     <string name="edit_playlist_cover">Upravit obal playlistu</string>
-    <string name="playlist_cover_local">Pouze v Metrolistu</string>
+    <string name="playlist_cover_local">Pouze v GlyphTunesu</string>
     <string name="playlist_cover_local_description">Změnit obal na tomto zařízení bez změny na YouTube Music.</string>
     <string name="playlist_cover_youtube">Synchronizovat s YouTube Music</string>
     <string name="edit_playlist_cover_note">Synchronizace obalu playlistu s YouTube Music vyžaduje účet Google ověřený telefonním číslem.</string>
@@ -254,8 +254,8 @@
     <string name="auto_load_more">Automaticky přidat podobné skladby</string>
     <string name="auto_load_more_desc">Ke konci fronty rádia nebo mixu automaticky přidávat podobné skladby</string>
     <string name="classic_recommendations">Klasická doporučení</string>
-    <string name="classic_recommendations_desc">Vytvoří rychlé výběry z vaší historie poslechu a popořadě přehraje vaši frontu z YouTube, stejně jako v Metrolistu 13</string>
-    <string name="classic_recommendations_desc_desktop">Popořadě přehraje vaši frontu z YouTube, stejně jako v Metrolistu 13</string>
+    <string name="classic_recommendations_desc">Vytvoří rychlé výběry z vaší historie poslechu a popořadě přehraje vaši frontu z YouTube, stejně jako v GlyphTunesu 13</string>
+    <string name="classic_recommendations_desc_desktop">Popořadě přehraje vaši frontu z YouTube, stejně jako v GlyphTunesu 13</string>
     <string name="skip_silence">Přeskakovat ticho</string>
     <string name="audio_normalization">Normalizace zvuku</string>
     <string name="auto_skip_next_on_error">Přeskočit na další skladbu v případě výskytu chyby</string>
@@ -366,7 +366,7 @@
     <string name="about">O aplikaci</string>
     <string name="credits_android_lead">Hlavní Android vývojář</string>
     <string name="credits_desktop_lead">Hlavní vývojář desktopové verze</string>
-    <string name="credits_creator">Tvůrce Metrolistu</string>
+    <string name="credits_creator">Tvůrce GlyphTunesu</string>
     <string name="credits_android_developer">Vývojář pro Android</string>
     <string name="credits_desktop_developer">Vývojář desktopové verze</string>
     <string name="credits_multiplatform_developer">Multiplatformní vývojář</string>
@@ -378,11 +378,8 @@
     <string name="open_website">Otevřít stránku</string>
     <string name="open_github_profile">Otevřít GitHub profil</string>
     <string name="sponsor_developer">Podpořit vývojáře</string>
-    <string name="support_prompt_title">Užíváte si aplikaci?</string>
-    <string name="support_prompt_message">Podpořte vývoj aplikace Metrolist tím, že podpoříte její vývojáře. Klepnutím na někoho otevřete jeho stránku podpory.</string>
-    <string name="support_prompt_never_show">Už znovu nezobrazovat</string>
     <string name="credits_license_name">Licence</string>
-    <string name="credits_license_desc">Metrolist je licencován pod GPL-3.0</string>
+    <string name="credits_license_desc">GlyphTunes je licencován pod GPL-3.0</string>
     <string name="credits_collaborators_section">Přispěvatelé</string>
     <string name="credits_leads_section">Hlavní vývojáři</string>
     <string name="credits_creator_section">Autor</string>
@@ -394,7 +391,7 @@
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stav</string>
     <string name="discord_button1_text_default">Poslouchejte na YouTube Music</string>
-    <string name="discord_button2_text_default">Navštivte Metrolist</string>
+    <string name="discord_button2_text_default">Navštivte GlyphTunes</string>
     <string name="discord_status_authorizing">Probíhá autorizace…</string>
     <string name="discord_status_not_initialized">Neinicializováno</string>
     <string name="discord_status_authorized">Autorizováno</string>
@@ -442,7 +439,7 @@
     <string name="settings_application_about">Aplikace a informace</string>
     <string name="settings_open_supported_links_title">Otevřít podporované odkazy</string>
     <string name="settings_updates_title">Aktualizace</string>
-    <string name="settings_updates_available_description">Je dostupná nová aktualizace Metrolistu</string>
+    <string name="settings_updates_available_description">Je dostupná nová aktualizace GlyphTunesu</string>
     <string name="settings_about_title">O aplikaci GlyphTunes</string>
     <string name="metro_easter_egg_enabled">🚇 Vítejte v metru! Ukončete výstup a nástup, dveře se zavírají.</string>
     <string name="metro_easter_egg_disabled">Režim metro vypnut</string>
@@ -682,7 +679,7 @@
     <string name="backup_restore_title">Záloha a obnovení</string>
     <string name="spotify_sign_in">Přihlásit se do Spotify</string>
     <string name="spotify_sign_in_again">Přihlásit se znovu</string>
-    <string name="spotify_choose_playlists_supporting">Vybrat playlisty, které chcete přenést do Metrolistu.</string>
+    <string name="spotify_choose_playlists_supporting">Vybrat playlisty, které chcete přenést do GlyphTunesu.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist vybrán</item>
         <item quantity="few">%1$d playlisty vybrány</item>
@@ -741,7 +738,7 @@
     <string name="foreign_import_error_generic">Zálohu se nepodařilo importovat</string>
     <string name="backup_sensitive_title">Citlivá záloha</string>
     <string name="backup_sensitive_message">Zálohy obsahují vaše klíče API, přihlašovací údaje, ověřovací cookies, relační tokeny a další citlivé informace. Kdokoliv s tímto souborem bude mít přístup k vašim účtům. Uložte ho bezpečně a nikdy ho nesdílejte.</string>
-    <string name="restore_in_progress">Obnovování vaší zálohy...\nMetrolist se automaticky restartuje.</string>
+    <string name="restore_in_progress">Obnovování vaší zálohy...\nGlyphTunes se automaticky restartuje.</string>
     <string name="scrobble_tap_to_disconnect">Klepněte pro odpojení</string>
     <string name="scrobble_enable">Povolit scrobbling</string>
     <string name="scrobble_now_playing">Aktualizace Právě hraje</string>
@@ -910,7 +907,7 @@
     <string name="updates_title">Aktualizace aplikace</string>
     <string name="updates_check">Zkontrolovat aktualizace</string>
     <string name="updates_checking">Vyhledávaní aktualizací…</string>
-    <string name="updates_no_updates">Verze Metrolistu je aktuální</string>
+    <string name="updates_no_updates">Verze GlyphTunesu je aktuální</string>
     <string name="updates_error">Nepodařilo se zkontrolovat aktualizace</string>
     <string name="updates_status_current">Aktualizováno na GlyphTunes %1$s</string>
     <string name="updates_auto_check">Automaticky kontrolovat aktualizace</string>
@@ -930,14 +927,14 @@
     <string name="updates_install_prompt_notification_title">Aktualizace připravena k instalaci</string>
     <string name="updates_install_prompt_notification_text">Klepnutím potvrdíte výzvu k aktualizaci systému Android</string>
     <string name="updates_install_failed_title">Nepodařilo se nainstalovat aktualizaci</string>
-    <string name="updates_install_failed_notification_title">Aktualizace Metrolistu selhala</string>
+    <string name="updates_install_failed_notification_title">Aktualizace GlyphTunesu selhala</string>
     <string name="updates_install_failed_notification_text">Klepnutím zobrazíte podrobnosti a zkusíte aktualizaci znovu</string>
     <string name="updates_install_status_blocked">Instalace byla zablokována systémem nebo nastavením zabezpečení zařízení.</string>
     <string name="updates_install_status_conflict">Stažený balíček je v konfliktu s aktuálně nainstalovanou aplikací.</string>
     <string name="updates_install_status_incompatible">Tento soubor APK není kompatibilní s tímto zařízením.</string>
     <string name="updates_install_status_invalid">Stažený soubor APK je neplatný nebo poškozený.</string>
     <string name="updates_install_status_storage">Nedostatek úložiště pro instalaci aktualizace.</string>
-    <string name="updates_version">Verze Metrolistu</string>
+    <string name="updates_version">Verze GlyphTunesu</string>
     <string name="updates_size">Velikost aktualizace</string>
     <string name="updates_date">Datum</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -959,7 +956,7 @@
     <string name="updates_digest_failed">Stažená aktualizace neodpovídá kontrolnímu součtu z GitHubu.</string>
     <string name="updates_installer_failed">Instalátor balíčků Android není k dispozici nebo je instalace aplikací na tomto zařízení omezena.</string>
     <string name="updates_release_unavailable">Tato verze neobsahuje kompatibilní balíček APK.</string>
-    <string name="updates_release_notes_title">Co je nového v Metrolistu %1$s</string>
+    <string name="updates_release_notes_title">Co je nového v GlyphTunesu %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Připojení zařízení</string>
     <string name="device_connect_summary">Spárujte důvěryhodná zařízení v místní síti. Připojení jsou šifrovaná.</string>
@@ -1651,7 +1648,7 @@
     <string name="play_pause">Přehrát/pozastavit</string>
     <string name="next">Další</string>
     <string name="not_playing">Nehraje žádná skladba</string>
-    <string name="tap_to_play">Klepněte pro otevření Metrolistu</string>
+    <string name="tap_to_play">Klepněte pro otevření GlyphTunesu</string>
     <string name="widget_description">Widget hudebního přehrávače s ovládáním přehrávání</string>
     <string name="turntable_widget_description">Widget kulatého obalu skladby s ovládáním přehrávaní</string>
     <string name="widget_music_player">Hudební přehrávač</string>
@@ -1764,7 +1761,7 @@
     <string name="onboarding_migration_title">Vaše knihovna v13 je zde</string>
     <string name="onboarding_migration_description">Byla nalezena samostatná databáze GlyphTunes. Migrujte playlisty, historii, oblíbené skladby a data knihovny. Původní data zůstanou obnovitelná, pokud migrace selže.</string>
     <string name="onboarding_migration_complete_title">Váš účet byl přenesen</string>
-    <string name="onboarding_migration_complete_description">Váš účet, playlisty, historie, oblíbené a data knihovny jsou připraveny v této verzi Metrolistu.</string>
+    <string name="onboarding_migration_complete_description">Váš účet, playlisty, historie, oblíbené a data knihovny jsou připraveny v této verzi GlyphTunesu.</string>
     <string name="onboarding_crash_reports_title">Pomozte vylepšit GlyphTunes</string>
     <string name="onboarding_crash_reports_description">Sdílejte volitelnou diagnostiku přes Sentry a pomozte nám tak vyhledávat a opravovat problémy. Tuto volbu můžete kdykoli změnit v nastavení.</string>
     <string name="onboarding_notifications_title">Povolit oznámení</string>
@@ -2019,11 +2016,11 @@
     <string name="create_backup">Vytvořit zálohu</string>
     <string name="create_backup_desc">Exportovat všechna nastavení, účty, přihlašovací údaje a data knihovny</string>
     <string name="restore_backup">Obnovit zálohu</string>
-    <string name="restore_backup_desc">Importovat Android nebo desktop zálohu Metrolistu a restartovat</string>
+    <string name="restore_backup_desc">Importovat Android nebo desktop zálohu GlyphTunesu a restartovat</string>
     <string name="sensitive_backup">Citlivá záloha</string>
     <string name="restore_backup_confirm">Obnovit zálohu?</string>
     <string name="restore">Obnovit</string>
-    <string name="restoring_backup">Obnovování zálohy...\nMetrolist se automaticky restartuje.</string>
+    <string name="restoring_backup">Obnovování zálohy...\nGlyphTunes se automaticky restartuje.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Skryté položky (%1$d)</string>
@@ -2256,7 +2253,7 @@
     <string name="tray_quit_metrolist">Ukončit GlyphTunes</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Přihlásit se k Discordu</string>
-    <string name="discord_continue_in_browser">Pokračujte v přihlašování k Discordu v prohlížeči. Po dokončení se vraťte do Metrolistu.</string>
+    <string name="discord_continue_in_browser">Pokračujte v přihlašování k Discordu v prohlížeči. Po dokončení se vraťte do GlyphTunesu.</string>
     <string name="discord_open_browser_again">Otevřít znovu</string>
     <string name="discord_browser_open_failed">Prohlížeč se nepodařilo otevřít. Zkuste jej otevřít znovu.</string>
     <string name="discord_sign_in_unavailable">Přihlášení přes Discord není dostupné</string>
@@ -2536,7 +2533,7 @@
     <string name="no_match_found">Nebyly nalezeny žádné výsledky</string>
     <string name="recognition_error">Chyba rozpoznávání</string>
     <string name="try_again">Zkusit znovu</string>
-    <string name="play_on_app">Přehrát v Metrolistu</string>
+    <string name="play_on_app">Přehrát v GlyphTunesu</string>
     <string name="re_listen">Poslechnout znovu</string>
     <!-- About screen -->
     <string name="stands_with_palestine">Tento projekt podporuje Palestinu</string>
@@ -2558,7 +2555,7 @@
     <string name="recognition_match_found">Nalezena shoda</string>
     <string name="recognition_resolving_youtube">Hledání na YouTube Music…</string>
     <string name="recognition_not_on_youtube">Nenalezena žádná shoda na YouTube Music</string>
-    <string name="search_in_app">Vyhledat v Metrolistu</string>
+    <string name="search_in_app">Vyhledat v GlyphTunesu</string>
     <string name="recognition_listening_hint">Držte telefon blízko hudby</string>
     <string name="recognition_listening_internal_hint">Poslouchám zvuk zařízení</string>
     <string name="no_recognized_songs_hint">Zde se zobrazí identifikované skladby.</string>
@@ -2911,7 +2908,7 @@
     <string name="settings_appearance_overview">Motiv, písma a vzhled přehrávače</string>
     <string name="settings_android_auto_overview">Playlisty při řízení a cíl rychlého přidávání</string>
     <string name="settings_about_overview">Přispěvatelé, odkazy komunity a licence</string>
-    <string name="settings_supported_links_overview">Vyberte, které odkazy YouTube se mají otevírat v Metrolistu</string>
+    <string name="settings_supported_links_overview">Vyberte, které odkazy YouTube se mají otevírat v GlyphTunesu</string>
     <string name="settings_equalizer_overview">Zvukové předvolby, frekvenční pásma a profily</string>
     <string name="settings_fonts_overview">Výběr a import písem</string>
     <string name="settings_artwork_overview">Animované obaly, zdroje obalů alb a kvalita videa</string>
@@ -2964,7 +2961,7 @@
     <string name="settings_reset_download_folder_summary">Použít výchozí složku pro stažené skladby</string>
     <string name="settings_diagnostic_logs_summary">Zobrazit a zkopírovat diagnostický záznam aplikace</string>
     <string name="settings_log_directory_summary">Procházet uložené záznamy ve správci souborů</string>
-    <string name="settings_check_releases_summary">Vyhledat novější verzi Metrolistu na GitHubu</string>
+    <string name="settings_check_releases_summary">Vyhledat novější verzi GlyphTunesu na GitHubu</string>
     <string name="settings_share_apk_summary">Sdílet balíček nainstalované aplikace jako soubor</string>
     <string name="settings_system_font_summary">Použít písmo dodané operačním systémem</string>
     <string name="settings_thumbnail_shape_summary">Vyberte tvar obalů v rozbaleném přehrávači</string>
@@ -2996,7 +2993,7 @@
     <string name="ai_setup_checking">Ověřování funkčnosti…</string>
     <string name="ai_setup_use_openrouter">Použít raději OpenRouter účet</string>
     <string name="ai_setup_use_free">Použít bezplatnou službu bez účtu</string>
-    <string name="ai_setup_openrouter_intro">OpenRouter je webová stránka, která aplikacím poskytuje přístup k AI. Pro propojení s Metrolistem:</string>
+    <string name="ai_setup_openrouter_intro">OpenRouter je webová stránka, která aplikacím poskytuje přístup k AI. Pro propojení s GlyphTunesem:</string>
     <string name="ai_setup_openrouter_step_open">1. Otevřete OpenRouter v prohlížeči a přihlaste se, nebo si vytvořte bezplatný účet.</string>
     <string name="ai_setup_openrouter_step_copy">2. Povolte přístup pro aplikaci GlyphTunes. OpenRouter vám poté zobrazí kód. Zkopírujte ho.</string>
     <string name="ai_setup_openrouter_step_paste">3. Vraťte se sem a vložte kód.</string>

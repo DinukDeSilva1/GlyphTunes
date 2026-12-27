@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Utama</string>
     <string name="offline_mode">Mod luar talian</string>
@@ -288,7 +288,7 @@
     <string name="about">Tentang</string>
     <string name="credits_android_lead">Pembangun Android utama</string>
     <string name="credits_desktop_lead">Pembangun desktop utama</string>
-    <string name="credits_creator">Pencipta Metrolist</string>
+    <string name="credits_creator">Pencipta GlyphTunes</string>
     <string name="credits_android_developer">Pembangun Android</string>
     <string name="credits_desktop_developer">Pembangun aplikasi desktop</string>
     <string name="credits_macos_developer">Pembangun macOS</string>
@@ -300,7 +300,7 @@
     <string name="open_github_profile">Buka profil GitHub</string>
     <string name="sponsor_developer">Taja pembangun</string>
     <string name="credits_license_name">Lesen</string>
-    <string name="credits_license_desc">Metrolist dilesenkan di bawah GPL-3.0</string>
+    <string name="credits_license_desc">GlyphTunes dilesenkan di bawah GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Mod pembangun sudah aktif</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Aktifkan Discord Rich Presence</string>
@@ -308,7 +308,7 @@
     <string name="discord_login_description">Sambungkan akaun Discord anda</string>
     <string name="discord_state">Keadaan</string>
     <string name="discord_button1_text_default">Dengar di YouTube Music</string>
-    <string name="discord_button2_text_default">Lawati Metrolist</string>
+    <string name="discord_button2_text_default">Lawati GlyphTunes</string>
     <string name="discord_status_authorizing">Memberi kebenaran…</string>
     <string name="discord_status_not_initialized">Tidak dimulakan</string>
     <string name="discord_status_authorized">Dibenarkan</string>
@@ -500,7 +500,7 @@
     <string name="backup_restore_busy">Sedang diproses…</string>
     <string name="backup_sensitive_title">Sandaran sensitif</string>
     <string name="backup_sensitive_message">Fail sandaran mengandungi kunci API, kelayakan akaun, kuki pengesahan, token sesi dan maklumat sensitif anda yang lain. Sesiapa sahaja yang memiliki fail ini PASTI boleh mengakses akaun anda. Simpan fail tersebut dengan selamat dan JANGAN SEKALI-KALI MENGKONGSIKANNYA.</string>
-    <string name="restore_in_progress">Memulihkan sandaran anda…\nMetrolist akan dimulakan semula secara automatik.</string>
+    <string name="restore_in_progress">Memulihkan sandaran anda…\nGlyphTunes akan dimulakan semula secara automatik.</string>
     <string name="scrobble_tap_to_disconnect">Ketik untuk memutuskan sambungan</string>
     <string name="scrobble_enable">Aktifkan scrobbling</string>
     <string name="scrobble_now_playing">Kemas kini sedang dimainkan</string>

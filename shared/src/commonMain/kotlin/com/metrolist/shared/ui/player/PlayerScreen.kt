@@ -246,6 +246,7 @@ import com.metrolist.shared.ui.components.VintageClassicControlsText
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.adaptivePlayerControlContainerColor
 import com.metrolist.shared.ui.components.adaptivePlayerControlContentColor
+import com.metrolist.shared.ui.components.SwipeArtworkPane
 import com.metrolist.shared.ui.components.adjacentArtworkUrls
 import com.metrolist.shared.ui.components.classicPlayerControlContainerColor
 import com.metrolist.shared.ui.components.classicPlayerControlContentColor
@@ -2845,25 +2846,13 @@ fun PlayerScreen(
                                                         )
                                                     },
                                                     adjacentArtwork = { url, artworkModifier, songPreview ->
-                                                        Box(
-                                                            modifier =
-                                                                if (usesFullscreenThumbnail || usesCanvasThumbnail) {
-                                                                    Modifier.fillMaxSize()
-                                                                } else {
-                                                                    Modifier
-                                                                        .aspectRatio(1f)
-                                                                        .clip(albumArtShape)
-                                                                },
-                                                        ) {
-                                                            url?.let {
-                                                                AsyncImage(
-                                                                    url = it,
-                                                                    contentDescription = null,
-                                                                    contentScale = ContentScale.Crop,
-                                                                    modifier = artworkModifier.fillMaxSize(),
-                                                                )
+                                                        if (usesFullscreenThumbnail || usesCanvasThumbnail) {
+                                                            Box(Modifier.fillMaxSize()) {
+                                                                url?.let { AsyncImage(url = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = artworkModifier.fillMaxSize()) }
+                                                                songPreview()
                                                             }
-                                                            songPreview()
+                                                        } else {
+                                                            SwipeArtworkPane(url, artworkModifier, songPreview)
                                                         }
                                                     },
                                                 ) {

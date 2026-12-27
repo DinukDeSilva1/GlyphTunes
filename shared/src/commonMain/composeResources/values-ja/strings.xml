@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">ホーム</string>
     <string name="offline_mode">オフラインモード</string>
@@ -137,7 +137,7 @@
     <string name="save">保存</string>
     <string name="edit_playlist">このプレイリストを編集します</string>
     <string name="edit_playlist_cover">プレイリストカバーを編集</string>
-    <string name="playlist_cover_local">Metrolist専用</string>
+    <string name="playlist_cover_local">GlyphTunes専用</string>
     <string name="playlist_cover_local_description">YouTube Music側は変更せず、この端末上のカバー画像だけを変更します。</string>
     <string name="playlist_cover_youtube">YouTube Musicと同期</string>
     <string name="edit_playlist_cover_note">プレイリストのカバーを変更するには、アカウントが電話番号にリンクされ、YouTube Musicで認証されている必要があります</string>
@@ -336,7 +336,7 @@
     <string name="about">アプリについて</string>
     <string name="credits_android_lead">リードAndroid版開発者</string>
     <string name="credits_desktop_lead">リードデスクトップ版開発者</string>
-    <string name="credits_creator">Metrolistの作成者</string>
+    <string name="credits_creator">GlyphTunesの作成者</string>
     <string name="credits_android_developer">Android版開発者</string>
     <string name="credits_desktop_developer">デスクトップ版開発者</string>
     <string name="credits_multiplatform_developer">マルチプラットフォーム開発者</string>
@@ -348,29 +348,26 @@
     <string name="open_website">Webサイトを開く</string>
     <string name="open_github_profile">GitHubプロフィールを開く</string>
     <string name="sponsor_developer">スポンサー開発者</string>
-    <string name="support_prompt_title">アプリをお楽しみいただけていますか？</string>
-    <string name="support_prompt_message">開発者を支援してMetrolistの開発を応援しましょう。メンバーをタップすると支援ページが開きます。</string>
-    <string name="support_prompt_never_show">二度と表示しない</string>
     <string name="credits_license_name">ライセンス</string>
-    <string name="credits_license_desc">MetrolistはGPL-3.0ライセンスの下で提供されています</string>
+    <string name="credits_license_desc">GlyphTunesはGPL-3.0ライセンスの下で提供されています</string>
     <string name="credits_collaborators_section">コラボレーター</string>
     <string name="credits_leads_section">リード</string>
     <string name="credits_creator_section">クリエイター</string>
     <string name="devmode_already_active" translatable="true">開発者モードはすでに有効です</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Discord リッチプレゼンス</string>
-    <string name="discord_listen_to_metrolist">Metrolistで再生中</string>
+    <string name="discord_listen_to_metrolist">GlyphTunesで再生中</string>
     <string name="discord_login_description">Discordアカウントを接続します</string>
     <string name="discord_rich_presence">リッチプレゼンス</string>
     <string name="discord_state">状態</string>
     <string name="discord_button1_text_default">YouTube Musicで再生中</string>
-    <string name="discord_button2_text_default">Metrolistを開く</string>
+    <string name="discord_button2_text_default">GlyphTunesを開く</string>
     <string name="discord_status_authorizing">認証中…</string>
     <string name="discord_status_not_initialized">未初期化</string>
     <string name="discord_status_authorized">認証済み</string>
     <string name="discord_activity_sharing_hint">他の人に再生中の曲が表示されない場合は、このアカウントのDiscord設定で「アクティビティを共有」を確認してください。</string>
     <string name="discord_error_denied">認証がDiscordによって拒否されました。</string>
-    <string name="discord_error_connection_failed">Discordに接続できませんでした。Metrolistは自動的に再試行します。</string>
+    <string name="discord_error_connection_failed">Discordに接続できませんでした。GlyphTunesは自動的に再試行します。</string>
     <string name="discord_error_no_browser">Discordの認証を開けるアプリが見つかりません。</string>
     <string name="discord_browsing">ブラウズ</string>
     <string name="discord_error_token_exchange_failed">トークンの交換に失敗しました。もう一度お試しください。</string>

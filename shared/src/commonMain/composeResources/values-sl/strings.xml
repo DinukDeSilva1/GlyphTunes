@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Dom</string>
     <string name="offline_mode">Način brez povezave</string>
@@ -291,7 +291,7 @@
     <string name="about">O aplikaciji</string>
     <string name="credits_android_lead">Glavni razvijalec za Android</string>
     <string name="credits_desktop_lead">Glavni razvijalec za računalnik</string>
-    <string name="credits_creator">Ustvarjalec Metrolista</string>
+    <string name="credits_creator">Ustvarjalec GlyphTunesa</string>
     <string name="credits_android_developer">Razvijalec za Android</string>
     <string name="credits_desktop_developer">Razvijalec za računalnik</string>
     <string name="credits_macos_developer">macOS razvijalec</string>
@@ -303,7 +303,7 @@
     <string name="open_github_profile">Odpri GitHub profil</string>
     <string name="sponsor_developer">Sponzoriraj razvijalca</string>
     <string name="credits_license_name">Licenca</string>
-    <string name="credits_license_desc">Metrolist je licenciran pod licenco GPL-3.0.</string>
+    <string name="credits_license_desc">GlyphTunes je licenciran pod licenco GPL-3.0.</string>
     <string name="devmode_already_active" translatable="true">Način za razvijalce je že aktiven</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Omogoči Discord Rich Presence</string>
@@ -311,7 +311,7 @@
     <string name="discord_login_description">Povežite svoj Discord račun</string>
     <string name="discord_state">Stanje</string>
     <string name="discord_button1_text_default">Poslušajte na YouTube Music</string>
-    <string name="discord_button2_text_default">Obiščite Metrolist</string>
+    <string name="discord_button2_text_default">Obiščite GlyphTunes</string>
     <string name="discord_status_authorizing">Povezovanje…</string>
     <string name="discord_status_not_initialized">Ni inicializirano</string>
     <string name="discord_status_authorized">Povezano</string>

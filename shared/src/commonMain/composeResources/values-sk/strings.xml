@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Domov</string>
     <string name="offline_mode">Režim offline</string>
@@ -285,7 +285,7 @@
     <string name="about">Informácie</string>
     <string name="credits_android_lead">Hlavný vývojár pre Android</string>
     <string name="credits_desktop_lead">Hlavný vývojár pre desktop</string>
-    <string name="credits_creator">Tvorca Metrolistu</string>
+    <string name="credits_creator">Tvorca GlyphTunesu</string>
     <string name="credits_android_developer">Vývojár pre Android</string>
     <string name="credits_desktop_developer">Vývojár desktopovej verzie</string>
     <string name="credits_macos_developer">Vývojár pre macOS</string>
@@ -297,7 +297,7 @@
     <string name="open_github_profile">Otvoriť profil na GitHube</string>
     <string name="sponsor_developer">Podporiť vývojára</string>
     <string name="credits_license_name">Licencia</string>
-    <string name="credits_license_desc">Metrolist je licencovaný pod licenciou GPL-3.0</string>
+    <string name="credits_license_desc">GlyphTunes je licencovaný pod licenciou GPL-3.0</string>
     <string name="credits_collaborators_section">Spolupracovníci</string>
     <string name="devmode_already_active" translatable="true">Režim vývojára je už aktívny</string>
     <!-- Discord Settings -->
@@ -307,7 +307,7 @@
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Stav</string>
     <string name="discord_button1_text_default">Počúvajte na YouTube Music</string>
-    <string name="discord_button2_text_default">Navštívte Metrolist</string>
+    <string name="discord_button2_text_default">Navštívte GlyphTunes</string>
     <string name="discord_status_authorizing">Prebieha autorizácia…</string>
     <string name="discord_status_not_initialized">Neinicializované</string>
     <string name="discord_status_authorized">Autorizované</string>
@@ -496,7 +496,7 @@
     <string name="foreign_import_unsupported">Tento súbor nie je zálohou z podporovanej hudobnej aplikácie</string>
     <string name="backup_sensitive_title">Citlivá záloha</string>
     <string name="backup_sensitive_message">Zálohy obsahujú vaše kľúče API, prihlasovacie údaje k účtu, overovacie súbory cookie, tokeny relácie a ďalšie citlivé informácie. Ktokoľvek s týmto súborom bude mať prístup k vašim účtom. Uschovajte si ho bezpečne a nikdy ho nezdieľajte.</string>
-    <string name="restore_in_progress">Obnovovanie zálohy…\nMetrolist sa automaticky reštartuje.</string>
+    <string name="restore_in_progress">Obnovovanie zálohy…\nGlyphTunes sa automaticky reštartuje.</string>
     <string name="scrobble_enable">Skrobblovanie</string>
     <string name="scrobble_connecting">Pripájanie…</string>
     <string name="scrobble_connection_failed">Pripojenie zlyhalo</string>
@@ -615,10 +615,10 @@
     <string name="updates_notification_title">GlyphTunes %1$s je pripravený</string>
     <string name="updates_notification_text">Kliknutím stiahnete a nainštalujete aktualizáciu</string>
     <string name="updates_channel_name">Aktualizácie aplikácie</string>
-    <string name="updates_channel_description">Oznámenia o nových verziách Metrolistu</string>
+    <string name="updates_channel_description">Oznámenia o nových verziách GlyphTunesu</string>
     <string name="updates_download_failed">Aktualizáciu sa nepodarilo stiahnuť.</string>
     <string name="updates_release_unavailable">Toto vydanie neobsahuje kompatibilný súbor APK.</string>
-    <string name="updates_release_notes_title">Čo je nové v Metroliste %1$s</string>
+    <string name="updates_release_notes_title">Čo je nové v GlyphTunese %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Pripojenie zariadenia</string>
     <string name="device_connect_summary">Spárujte dôveryhodné zariadenia vo svojej lokálnej sieti. Pripojenia sú šifrované.</string>
@@ -977,7 +977,7 @@
     <string name="artist_play_all">Prehrať všetko</string>
     <!-- Music Recognition screen -->
     <string name="try_again">Skúste to znova</string>
-    <string name="play_on_app">Hrať na Metroliste</string>
+    <string name="play_on_app">Hrať na GlyphTunese</string>
     <!-- About screen -->
     <string name="mini_player_subscribe_artist">Odoberať interpreta</string>
     <string name="mini_player_unsubscribe_artist">Zrušiť odber interpreta</string>

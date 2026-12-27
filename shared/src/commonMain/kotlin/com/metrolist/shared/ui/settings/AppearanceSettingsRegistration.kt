@@ -29,9 +29,9 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.SignalColor
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.settings.ThemeMode
-import com.metrolist.shared.settings.ThemePaletteStyle
 import com.metrolist.shared.settings.desktopDefaultOpenTab
 import com.metrolist.shared.settings.desktopDefaultOpenTabs
 import com.metrolist.shared.settings.isDesktopMac
@@ -68,19 +68,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             ),
         )
     val selectedThemeMode = settings.themeMode
-    val paletteChoices =
-        listOf(
-            SettingsChoice(ThemePaletteStyle.DYNAMIC.name, stringResource(Res.string.theme_palette_dynamic)),
-            SettingsChoice(ThemePaletteStyle.TONAL_SPOT.name, stringResource(Res.string.theme_palette_tonal_spot)),
-            SettingsChoice(ThemePaletteStyle.VIBRANT.name, stringResource(Res.string.theme_palette_vibrant)),
-            SettingsChoice(ThemePaletteStyle.EXPRESSIVE.name, stringResource(Res.string.expressive_style)),
-            SettingsChoice(ThemePaletteStyle.RAINBOW.name, stringResource(Res.string.theme_palette_rainbow)),
-            SettingsChoice(ThemePaletteStyle.FRUIT_SALAD.name, stringResource(Res.string.theme_palette_fruit_salad)),
-            SettingsChoice(ThemePaletteStyle.MONOCHROME.name, stringResource(Res.string.theme_palette_monochrome)),
-            SettingsChoice(ThemePaletteStyle.NEUTRAL.name, stringResource(Res.string.theme_palette_neutral)),
-            SettingsChoice(ThemePaletteStyle.CONTENT.name, stringResource(Res.string.theme_palette_content)),
-        )
-    val selectedPalette = paletteChoices.first { it.id == settings.themePaletteStyle.name }.label
     page(
         id = SettingsPageId.APPEARANCE,
         title = stringResource(Res.string.appearance_title),
@@ -145,22 +132,29 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     )
                 }
             }
-            switch(
-                id = "dynamicTheme",
-                title = stringResource(Res.string.song_artwork_colors),
-                description = stringResource(Res.string.song_artwork_colors_description),
-                checked = settings.dynamicTheme,
-                enabled = settings.materialYouEnabled && !matugenActive,
-            ) { settings.dynamicTheme = it }
             choice(
-                id = "paletteStyle",
-                title = stringResource(Res.string.theme_palette_style),
-                valueLabel = selectedPalette,
-                choices = paletteChoices,
-                selectedChoiceId = settings.themePaletteStyle.name,
-                description = stringResource(Res.string.settings_palette_style_summary),
+                id = "signalColor",
+                title = "Signal color",
+                valueLabel = settings.signalColor.label,
+                choices = SignalColor.entries.map { SettingsChoice(it.name, it.label) },
+                selectedChoiceId = settings.signalColor.name,
+                description = "The accent dot on the logo, progress bar and camera glyph",
                 enabled = !matugenActive,
-            ) { settings.themePaletteStyle = ThemePaletteStyle.valueOf(it) }
+            ) { settings.signalColor = SignalColor.valueOf(it) }
+            switch(
+                id = "recordArtwork",
+                title = "Record artwork",
+                description = "Show covers as a grooved record. Turn off for square covers",
+                checked = settings.recordArtwork,
+            ) { settings.recordArtwork = it }
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    id = "cameraGlyph",
+                    title = "Camera Glyph (Beta)",
+                    description = "A light around the camera with a dot that drops a mini player. Needs display over other apps",
+                    checked = settings.cameraGlyph,
+                ) { settings.cameraGlyph = it }
+            }
             if (SettingsPageId.FONTS in host.availablePages) {
                 navigation(
                     id = "fonts",

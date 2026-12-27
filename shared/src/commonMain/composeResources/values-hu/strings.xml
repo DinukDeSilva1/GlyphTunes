@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Kezdőlap</string>
     <string name="songs">Dalok</string>
@@ -534,7 +534,7 @@
     <string name="settings_listen_together_overview">Kiszolgáló, csatlakozási kérelmek és daljavaslatok</string>
     <string name="settings_device_connect_overview">Közeli eszközök, párosítás és távoli lejátszás</string>
     <string name="settings_release_overview">Kiadási megjegyzések és telepítési lehetőségek</string>
-    <string name="settings_notification_access_summary">Válaszd ki, mely értesítéseket engedélyezze az Android a Metrolistnek</string>
+    <string name="settings_notification_access_summary">Válaszd ki, mely értesítéseket engedélyezze az Android a GlyphTunesnek</string>
     <string name="settings_crash_reports_summary">Olvasd el és oszd meg a mentett összeomlási jelentéseket</string>
     <string name="settings_content_language_summary">A YouTube Music keresésének és ajánlásainak nyelve</string>
     <string name="settings_content_country_summary">A YouTube Music slágerlistáinak és ajánlásainak régiója</string>
@@ -553,7 +553,7 @@
     <string name="settings_mini_player_progress_summary">Jelenjen meg a lejátszás állása a minilejátszó borítója körül</string>
     <string name="settings_normalization_summary">Egyenlítsd ki a dalok hangerejét a nagy eltérések elkerüléséhez</string>
     <string name="settings_loudness_target_summary">Állítsd be a célhangerőt bekapcsolt hangnormalizálás mellett</string>
-    <string name="settings_stop_on_close_summary">Álljon le a lejátszás, ha a Metrolistet eltávolítod a legutóbbi alkalmazások közül</string>
+    <string name="settings_stop_on_close_summary">Álljon le a lejátszás, ha a GlyphTuneset eltávolítod a legutóbbi alkalmazások közül</string>
     <string name="settings_screen_awake_summary">Válaszd ki, hogy a lejátszó vagy a dalszöveg tartsa-e ébren a kijelzőt</string>
     <string name="settings_translation_mode_summary">A szavak fordítása vagy a kiejtés átírása a célnyelv írásrendszerébe</string>
     <string name="settings_translation_provider_summary">Válaszd ki a dalszövegeket fordító szolgáltatást</string>

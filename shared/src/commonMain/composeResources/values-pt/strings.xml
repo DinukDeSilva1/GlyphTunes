@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Início</string>
     <string name="offline_mode">Modo offline</string>
@@ -325,7 +325,7 @@
     <string name="about">Sobre</string>
     <string name="credits_android_lead">Desenvolvedor líder do Android</string>
     <string name="credits_desktop_lead">Desenvolvedor líder do desktop</string>
-    <string name="credits_creator">Criador do Metrolist</string>
+    <string name="credits_creator">Criador do GlyphTunes</string>
     <string name="credits_android_developer">Desenvolvedor do Android</string>
     <string name="credits_desktop_developer">Desenvolvedor do desktop</string>
     <string name="credits_multiplatform_developer">Desenvolvedor Multiplataforma</string>
@@ -338,7 +338,7 @@
     <string name="open_github_profile">Abrir perfil do GitHub</string>
     <string name="sponsor_developer">Patrocinar o desenvolvedor</string>
     <string name="credits_license_name">Licença</string>
-    <string name="credits_license_desc">O Metrolist está licenciado sobre a licença GPL-3.0.</string>
+    <string name="credits_license_desc">O GlyphTunes está licenciado sobre a licença GPL-3.0.</string>
     <string name="credits_collaborators_section">Colaboradores</string>
     <string name="credits_leads_section">Desenvolvedores Principiais</string>
     <string name="credits_creator_section">Criador do projeto</string>
@@ -350,7 +350,7 @@
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Estado</string>
     <string name="discord_button1_text_default">Ouvir no YouTube Music</string>
-    <string name="discord_button2_text_default">Visitar o Metrolist</string>
+    <string name="discord_button2_text_default">Visitar o GlyphTunes</string>
     <string name="discord_status_authorizing">Autorizando…</string>
     <string name="discord_status_not_initialized">Não inicializado</string>
     <string name="discord_status_authorized">Autorizado</string>

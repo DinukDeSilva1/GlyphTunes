@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Trang chủ</string>
     <string name="offline_mode">Chế độ ngoại tuyến</string>
@@ -330,7 +330,7 @@
     <string name="about">Giới thiệu</string>
     <string name="credits_android_lead">Lập trình viên Android chính</string>
     <string name="credits_desktop_lead">Lập trình viên desktop chính</string>
-    <string name="credits_creator">Người tạo ra Metrolist</string>
+    <string name="credits_creator">Người tạo ra GlyphTunes</string>
     <string name="credits_android_developer">Lập trình viên Android</string>
     <string name="credits_desktop_developer">Lập trình viên desktop</string>
     <string name="credits_multiplatform_developer">Lập trình viên đa nền tảng</string>
@@ -342,11 +342,8 @@
     <string name="open_website">Mở trang web</string>
     <string name="open_github_profile">Mở trang GitHub</string>
     <string name="sponsor_developer">Tài trợ cho lập trình viên</string>
-    <string name="support_prompt_title">Bạn có thích ứng dụng này không?</string>
-    <string name="support_prompt_message">Ủng hộ sự phát triển của Metrolist bằng cách ủng hộ những người tạo ra nó. Nhấp vào một người để mở trang ủng hộ của họ.</string>
-    <string name="support_prompt_never_show">Tôi không muốn ủng hộ</string>
     <string name="credits_license_name">Giấy phép</string>
-    <string name="credits_license_desc">Metrolist được cấp phép theo GPL-3.0</string>
+    <string name="credits_license_desc">GlyphTunes được cấp phép theo GPL-3.0</string>
     <string name="credits_collaborators_section">Cộng tác viên</string>
     <string name="credits_leads_section">Trưởng nhóm</string>
     <string name="credits_creator_section">Người tạo</string>
@@ -358,7 +355,7 @@
     <string name="discord_rich_presence">Trạng thái hoạt động</string>
     <string name="discord_state">Trạng thái</string>
     <string name="discord_button1_text_default">Nghe trên YouTube Music</string>
-    <string name="discord_button2_text_default">Truy cập Metrolist</string>
+    <string name="discord_button2_text_default">Truy cập GlyphTunes</string>
     <string name="discord_status_authorizing">Đang ủy quyền…</string>
     <string name="discord_status_not_initialized">Chưa khởi tạo</string>
     <string name="discord_status_authorized">Đã ủy quyền</string>
@@ -642,7 +639,7 @@
     <string name="foreign_import_error_generic">Không thể nhập bản sao lưu</string>
     <string name="backup_sensitive_title">Bản sao lưu nhạy cảm</string>
     <string name="backup_sensitive_message">Bản sao lưu chứa khóa API, thông tin xác thực tài khoản, cookie xác thực, mã thông báo phiên và các thông tin nhạy cảm khác. Bất kỳ ai có tệp này đều có thể truy cập tài khoản của bạn. Hãy lưu trữ an toàn và tuyệt đối không chia sẻ.</string>
-    <string name="restore_in_progress">Đang khôi phục bản sao lưu của bạn…\nMetrolist sẽ tự động khởi động lại.</string>
+    <string name="restore_in_progress">Đang khôi phục bản sao lưu của bạn…\nGlyphTunes sẽ tự động khởi động lại.</string>
     <string name="scrobble_tap_to_disconnect">Chạm để ngắt kết nối</string>
     <string name="scrobble_enable">Scrobble</string>
     <string name="scrobble_now_playing">Cập nhật “Đang phát”</string>
@@ -1775,7 +1772,7 @@
     <string name="sensitive_backup">Bản sao lưu nhạy cảm</string>
     <string name="restore_backup_confirm">Khôi phục bản sao lưu?</string>
     <string name="restore">Khôi phục</string>
-    <string name="restoring_backup">Đang khôi phục bản sao lưu của bạn…\nMetrolist sẽ tự động khởi động lại.</string>
+    <string name="restoring_backup">Đang khôi phục bản sao lưu của bạn…\nGlyphTunes sẽ tự động khởi động lại.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Mục đã ẩn (%1$d)</string>

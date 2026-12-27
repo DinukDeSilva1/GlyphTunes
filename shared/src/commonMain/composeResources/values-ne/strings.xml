@@ -2,8 +2,8 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
-<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+<!-- "InnerTune" is replaced with "GlyphTunes" -->
+<!-- Imported from the official GlyphTunes Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">होम</string>
     <string name="offline_mode">अफलाइन मोड</string>
@@ -308,7 +308,7 @@
     <string name="about">बारेमा</string>
     <string name="credits_android_lead">मुख्य Android विकासकर्ता</string>
     <string name="credits_desktop_lead">मुख्य desktop विकासकर्ता</string>
-    <string name="credits_creator">Metrolist को सिर्जनाकर्ता</string>
+    <string name="credits_creator">GlyphTunes को सिर्जनाकर्ता</string>
     <string name="credits_android_developer">Android विकासकर्ता</string>
     <string name="credits_desktop_developer">Desktop विकसकर्ता</string>
     <string name="credits_multiplatform_developer">बहु प्लेटफार्म विकासकर्ता</string>
@@ -333,12 +333,12 @@
     <string name="discord_rich_presence">रिच प्रेजेन्स</string>
     <string name="discord_state">स्थिति</string>
     <string name="discord_button1_text_default">YouTube Music मा सुन्नुहोस्</string>
-    <string name="discord_button2_text_default">Metrolist हेर्नुहोस्</string>
+    <string name="discord_button2_text_default">GlyphTunes हेर्नुहोस्</string>
     <string name="discord_status_authorizing">अनुमति दिँदै…</string>
     <string name="discord_status_not_initialized">प्रारम्भ नभएको</string>
     <string name="discord_status_authorized">अनुमति दिइएको</string>
     <string name="discord_error_denied">डिस्कोर्ड द्वारा अनुमति अस्वीकृत गरियो।</string>
-    <string name="discord_error_connection_failed">डिसकर्डसँग कनेक्ट गर्न सकिएन। Metrolistले स्वतः पुनः प्रयास गर्नेछ।</string>
+    <string name="discord_error_connection_failed">डिसकर्डसँग कनेक्ट गर्न सकिएन। GlyphTunesले स्वतः पुनः प्रयास गर्नेछ।</string>
     <string name="discord_error_no_browser">डिस्कर्ड अनुमति खोल्न कुनै एप उपलब्ध छैन।</string>
     <string name="discord_error_token_exchange_failed">टोकन विनिमय विफल भयो। फेरि प्रयास गर्नुहोस्।</string>
     <string name="discord_error_token_refresh_failed">टोकन रिफ्रेश असफल भयो। फेरि लग इन गर्नुहोस्।</string>
