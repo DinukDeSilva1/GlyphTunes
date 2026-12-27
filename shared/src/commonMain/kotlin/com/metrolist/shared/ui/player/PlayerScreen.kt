@@ -3696,6 +3696,9 @@ fun PlayerScreen(
             }
         }
     }
+    if (com.metrolist.shared.settings.Settings.shared.glyphOutline && bottomSheetState.isExpanded && isScreenVisible) {
+        com.metrolist.shared.ui.glyph.GlyphOutline()
+    }
 }
 
 @Composable

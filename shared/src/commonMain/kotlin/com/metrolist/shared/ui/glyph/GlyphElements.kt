@@ -85,7 +85,7 @@ fun GlyphProgressBar(
             val lit = if (head) accent else color
             drawRoundRect(color.copy(alpha = 0.18f), Offset(left, top), Size(width, height), radius)
             if (amount > 0f || head) {
-                val strength = if (head) 1f else amount
+                val strength = amount
                 for (ring in 1..3) {
                     val spread = (ring * 1.5f).dp.toPx()
                     drawRoundRect(
@@ -95,7 +95,8 @@ fun GlyphProgressBar(
                         CornerRadius(radius.x + spread),
                     )
                 }
-                drawRoundRect(lit.copy(alpha = strength), Offset(left, top), Size(width, height), radius)
+                val fill = width * amount
+                drawRoundRect(lit, Offset(if (rtl) left + width - fill else left, top), Size(fill, height), radius)
             }
         }
     }

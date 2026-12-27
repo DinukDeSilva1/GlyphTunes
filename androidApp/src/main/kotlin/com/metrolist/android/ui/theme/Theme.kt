@@ -239,4 +239,5 @@ private fun androidx.compose.material3.Typography.withGlyphHeadings(
     headlineMedium = headlineMedium.copy(fontFamily = font),
     headlineSmall = headlineSmall.copy(fontFamily = font),
     titleLarge = titleLarge.copy(fontFamily = font),
+    titleMedium = titleMedium.copy(fontFamily = font),
 )

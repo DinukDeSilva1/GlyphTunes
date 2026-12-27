@@ -33,9 +33,9 @@ private class PlaybackLoadControl(
     bufferForPlaybackAfterRebufferMs: Int,
 ) : DefaultLoadControl(
         DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+        50_000,
         10_000,
-        10_000,
-        20_000,
+        90_000,
         20_000,
         bufferForPlaybackMs,
         bufferForPlaybackMs,

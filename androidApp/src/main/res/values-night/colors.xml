@@ -3,4 +3,6 @@
     <color name="startup_background">#FFF6F6F4</color>
     <color name="widget_text_primary">@color/widget_on_surface</color>
     <color name="widget_text_secondary">@color/widget_on_surface_variant</color>
+    <color name="ic_launcher_background">#FF111315</color>
+    <color name="ic_note">#FFFFFFFF</color>
 </resources>

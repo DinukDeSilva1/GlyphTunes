@@ -1,5 +1,6 @@
 package com.metrolist.android.playback
 
+import androidx.media3.exoplayer.audio.TeeAudioProcessor
 import android.content.Context
 import android.os.Handler
 import androidx.compose.runtime.snapshotFlow
@@ -97,6 +98,7 @@ internal class SilenceSkippingSupport(
                             musicAudioProcessorChain(
                                 *listOfNotNull(splice, splice?.resampler, equalizer).toTypedArray(),
                                 *extraProcessors,
+                                TeeAudioProcessor(GlyphLevelSink()),
                                 detector,
                             ),
                         ),

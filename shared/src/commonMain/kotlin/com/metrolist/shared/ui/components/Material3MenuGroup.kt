@@ -67,6 +67,7 @@ internal fun Material3MenuGroupItem(
                 .fillMaxWidth()
                 .animateContentSize(),
         shape = shape,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors =
             item.cardColors ?: CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,

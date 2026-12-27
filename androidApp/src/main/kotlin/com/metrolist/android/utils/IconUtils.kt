@@ -29,7 +29,7 @@ private val AppIcon.aliasName: String
 
 object IconUtils {
     @Synchronized
-    fun syncWithPreference(context: Context) = setIcon(context, AppIcon.fromPreference(Settings.shared.appIcon))
+    fun syncWithPreference(context: Context) = setIcon(context, AppIcon.ORIGINAL)
 
     @Synchronized
     fun setIcon(

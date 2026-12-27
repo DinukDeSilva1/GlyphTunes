@@ -5,6 +5,7 @@
 
 package com.metrolist.android.ui.component
 
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -76,8 +77,8 @@ fun Material3SettingsGroup(
     ) {
         title?.let {
             Text(
-                text = it,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                text = it.uppercase(),
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Start,
                 modifier =
@@ -155,6 +156,7 @@ private fun Material3SettingsItemRow(
                 .padding(horizontal = horizontalPadding)
                 .clip(shape)
                 .background(color = backgroundColor)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                 .focusOutline(shape)
                 .then(
                     if (item.checked != null) {
