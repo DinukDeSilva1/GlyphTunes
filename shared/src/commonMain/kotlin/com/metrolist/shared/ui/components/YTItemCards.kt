@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphRow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -351,9 +352,10 @@ fun SongListItem(
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .alpha(if (enabled) 1f else 0.38f)
-                .clip(if (isCurrent) CircleShape else gridCellShape())
+                .clip(gridCellShape())
+                .glyphRow(isCurrent, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.onSurface)
                 .background(colors.container)
-                .focusOutline(if (isCurrent) CircleShape else gridCellShape())
+                .focusOutline(gridCellShape())
                 .currentSongSemantics(isCurrent, isPlaying)
                 .tvRowActions()
                 .combinedClickable(

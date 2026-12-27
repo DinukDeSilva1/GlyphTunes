@@ -5,6 +5,10 @@
 
 package com.metrolist.shared.ui.player
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
+import com.metrolist.shared.ui.glyph.GlyphProgressBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -158,9 +162,40 @@ internal fun PlayerProgressSlider(
     val metroTransitionState = remember { MetroProgressTransitionState() }
     val occurrenceId by viewModel.currentTrackOccurrenceId.collectWhilePlayerActive(positionActive)
     key(songId, isLive) {
-        PlaybackProgressSlider(
-            songId = occurrenceId,
-            metroTransitionState = metroTransitionState,
+        GlyphProgressBar(
+            progress = {
+                if (isLive) {
+                    1f
+                } else if (isDraggingSliderState.value) {
+                    sliderValueState.floatValue
+                } else {
+                    pendingSeek?.let { it.targetMs.toFloat() / duration } ?: progress()
+                }
+            },
+            onSeek = { newValue ->
+                if (canSeek && !isLive && duration > 0L) {
+                    pendingSeek = null
+                    isDraggingSliderState.value = true
+                    sliderValueState.floatValue = newValue
+                }
+            },
+            onSeekFinished = {
+                if (isDraggingSliderState.value && canSeek && !isLive && duration > 0L) {
+                    val value = sliderValueState.floatValue
+                    Logger.d("Haptics", "Trigger PlayerScreen slider release value=$value")
+                    hapticManager.perform(HapticEvent.CONFIRM)
+                    val seek =
+                        PendingSeekPosition(
+                            targetMs = (value.coerceIn(0f, 1f).toDouble() * duration).toLong(),
+                            previousPositionMs = viewModel.currentPosition.value,
+                        )
+                    if (viewModel.seekTo(value, duration, songId)) pendingSeek = seek
+                }
+                isDraggingSliderState.value = false
+            },
+            enabled = canSeek && !isLive && duration > 0L,
+            color = textBackgroundColor,
+            accent = MaterialTheme.colorScheme.tertiary,
             modifier =
                 Modifier
                     .onSizeChanged { trackWidthPx = it.width }
@@ -178,67 +213,6 @@ internal fun PlayerProgressSlider(
                                 .replace(ELAPSED_TIME_TOKEN, elapsed)
                                 .replace(END_TIME_TOKEN, if (isLive) liveLabel else durationText)
                     },
-            // Only seed in composition; subsequent samples update SliderState through the provider.
-            value = if (isLive) 1f else remember { progress() },
-            valueProvider = {
-                if (isLive) {
-                    1f
-                } else if (isDraggingSliderState.value) {
-                    sliderValueState.floatValue
-                } else {
-                    pendingSeek?.let { it.targetMs.toFloat() / duration } ?: progress()
-                }
-            },
-            onValueChange = { newValue ->
-                if (canSeek && !isLive && duration > 0L) {
-                    pendingSeek = null
-                    isDraggingSliderState.value = true
-                    sliderValueState.floatValue = newValue
-                }
-            },
-            onValueChangeFinished = {
-                if (isDraggingSliderState.value && canSeek && !isLive && duration > 0L) {
-                    val value = sliderValueState.floatValue
-                    Logger.d("Haptics", "Trigger PlayerScreen slider release value=$value")
-                    hapticManager.perform(HapticEvent.CONFIRM)
-                    val seek =
-                        PendingSeekPosition(
-                            targetMs = (value.coerceIn(0f, 1f).toDouble() * duration).toLong(),
-                            previousPositionMs = viewModel.currentPosition.value,
-                        )
-                    if (viewModel.seekTo(value, duration, songId)) pendingSeek = seek
-                }
-                isDraggingSliderState.value = false
-            },
-            enabled = canSeek && !isLive && duration > 0L,
-            showThumb = true,
-            isPlaying = isPlaying && !isPlaybackLoading,
-            bufferedFractionProvider = { if (isLive) 1f else bufferedProgressState.value },
-            animate = active,
-            colors =
-                if (isLive) {
-                    val activeColor = MaterialTheme.colorScheme.primary
-                    val inactiveColor = activeColor.copy(alpha = 0.24f)
-                    SliderDefaults.colors(
-                        thumbColor = activeColor,
-                        activeTrackColor = activeColor,
-                        inactiveTrackColor = inactiveColor,
-                        disabledThumbColor = activeColor,
-                        disabledActiveTrackColor = activeColor,
-                        disabledInactiveTrackColor = inactiveColor,
-                    )
-                } else {
-                    val activeColor = MaterialTheme.colorScheme.primary
-                    val inactive = activeColor.copy(alpha = activeColor.alpha * (77f / 255f))
-                    SliderDefaults.colors(
-                        thumbColor = activeColor,
-                        activeTrackColor = activeColor,
-                        inactiveTrackColor = inactive,
-                        disabledThumbColor = activeColor,
-                        disabledActiveTrackColor = activeColor,
-                        disabledInactiveTrackColor = inactive,
-                    )
-                },
         )
     }
 
@@ -288,18 +262,18 @@ private fun PlayerProgressTimers(
             LiveBadge()
             Text(
                 text = elapsedText,
-                style = timerTextStyle,
+                style = timerTextStyle.copy(fontFamily = LocalGlyphDisplayFont.current ?: timerTextStyle.fontFamily, fontWeight = FontWeight.Black, fontSize = 18.sp),
                 color = textBackgroundColor.copy(alpha = 0.75f),
             )
         } else {
             Text(
                 text = elapsedText,
-                style = timerTextStyle,
+                style = timerTextStyle.copy(fontFamily = LocalGlyphDisplayFont.current ?: timerTextStyle.fontFamily, fontWeight = FontWeight.Black, fontSize = 18.sp),
                 color = textBackgroundColor.copy(alpha = 0.75f),
             )
             Text(
                 text = durationText,
-                style = timerTextStyle,
+                style = timerTextStyle.copy(fontFamily = LocalGlyphDisplayFont.current ?: timerTextStyle.fontFamily, fontWeight = FontWeight.Black, fontSize = 18.sp),
                 color = textBackgroundColor.copy(alpha = 0.75f),
             )
         }

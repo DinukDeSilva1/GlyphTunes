@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import com.metrolist.shared.ui.glyph.glyphRow
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -2280,7 +2281,8 @@ private fun ArtistSongListItem(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .clip(if (isCurrent) CircleShape else RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .glyphRow(isCurrent, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.onSurface)
                 .background(colors.container)
                 .currentSongSemantics(isCurrent, isPlaying)
                 .tvRowActions()

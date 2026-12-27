@@ -2,6 +2,8 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -369,259 +371,50 @@ fun PlayerPrimaryControls(
     labelStyle: TextStyle = if (buttonHeight < 52.dp) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge,
 ) {
     val haptics = rememberMetrolistHaptics()
-    val prevInteractionSource = remember { MutableInteractionSource() }
-    val nextInteractionSource = remember { MutableInteractionSource() }
-    val playPauseInteractionSource = remember { MutableInteractionSource() }
+    val play = buttonHeight.coerceIn(48.dp, 80.dp)
+    val side = (play * 0.75f).coerceAtLeast(44.dp)
 
-    val isPrevPressed by prevInteractionSource.collectIsPressedAsState()
-    val isNextPressed by nextInteractionSource.collectIsPressedAsState()
-    val isPlayPausePressed by playPauseInteractionSource.collectIsPressedAsState()
-
-    val compactFactor = if (buttonHeight < 48.dp) 0.55f else 1f
-    val restingPlayWeight = 1.9f * compactFactor
-    val restingSideWeight = 0.6f
-    // Read only during layout and drawing so the press animation does not recompose the buttons every frame.
-    val playPauseWeight =
-        animateFloatAsState(
-            targetValue =
-                when {
-                    isPlayPausePressed -> 2.2f * compactFactor
-                    isPrevPressed || isNextPressed -> 1.3f * compactFactor
-                    else -> restingPlayWeight
-                },
-            animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
-            label = "playPauseWeight",
-        )
-    val backButtonWeight =
-        animateFloatAsState(
-            targetValue =
-                if (isPrevPressed) {
-                    0.9f
-                } else if (isPlayPausePressed) {
-                    0.4f
-                } else if (isNextPressed) {
-                    0.5f
-                } else {
-                    restingSideWeight
-                },
-            animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
-            label = "backButtonWeight",
-        )
-    val nextButtonWeight =
-        animateFloatAsState(
-            targetValue =
-                if (isNextPressed) {
-                    0.9f
-                } else if (isPlayPausePressed) {
-                    0.4f
-                } else if (isPrevPressed) {
-                    0.5f
-                } else {
-                    restingSideWeight
-                },
-            animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
-            label = "nextButtonWeight",
-        )
-
-    val effectiveSideButtonHeight = sideButtonHeight ?: buttonHeight
-    val isCompact = buttonHeight < 52.dp
-    val minPlayWidth =
-        if (buttonHeight < 40.dp) {
-            44.dp
-        } else if (buttonHeight < 48.dp) {
-            80.dp
-        } else if (isCompact) {
-            100.dp
-        } else {
-            160.dp
+    @Composable
+    fun Dot(
+        size: Dp,
+        container: Color,
+        content: Color,
+        icon: androidx.compose.ui.graphics.vector.ImageVector,
+        label: String,
+        focus: Modifier,
+        onClick: (() -> Unit)?,
+    ) {
+        androidx.compose.foundation.layout.Box(
+            modifier =
+                focus
+                    .size(size)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(container)
+                    .clickable(enabled = onClick != null) { onClick?.invoke() },
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Icon(icon, label, Modifier.size(size * 0.42f), content)
         }
-    val sideShape = RoundedCornerShape(effectiveSideButtonHeight / 2)
-    // ButtonDefaults.shapes snaps instead of morphing when its shape changes, so play/pause animates the corner here.
-    val playCorner =
-        animateDpAsState(
-            targetValue =
-                when {
-                    isPlayPausePressed -> 8.dp
-                    useRoundedRect && Settings.shared.playerType == PlayerType.MODERN -> 16.dp
-                    isCompact -> if (isPlaying) 14.dp else 28.dp
-                    else -> if (isPlaying) 20.dp else 48.dp
-                },
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            label = "playPauseCorner",
-        )
-    val playShape = remember(playCorner) { AnimatedCornerShape(playCorner) }
-    val loadingText = stringResource(Res.string.loading)
+    }
 
-    val gap = if (isCompact) 6.dp else 8.dp
-    val buttons: @Composable (Int) -> Unit =
-        { restingPlayWidth ->
-            PlayerPrimaryControlButton(
-                onClick = { onSkipPrevious?.invoke() },
-                enabled = onSkipPrevious != null,
-                shapes = ButtonDefaults.shapes(shape = sideShape),
-                interactionSource = prevInteractionSource,
-                colors =
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor =
-                            if (usesSolidMonochromePlayerControls() ||
-                                usesAdaptiveMonochromePlayerControls()
-                            ) {
-                                sideButtonContainerColor
-                            } else {
-                                sideButtonContainerColor.copy(alpha = 0.8f)
-                            },
-                        contentColor = sideButtonContentColor,
-                    ),
-                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-                modifier =
-                    Modifier
-                        .height(effectiveSideButtonHeight)
-                        .pointerHoverIcon(PointerIcon.Hand)
-                        .tvFocusHighlight(sideShape, scale = 1f)
-                        .playerControlBlend()
-                        .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
-            ) {
-                Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
-            }
-
-            PlayerPrimaryControlButton(
-                onClick = {
-                    haptics.toggle(!isPlaying)
-                    onTogglePlay()
-                },
-                shapes = ButtonShapes(playShape, playShape),
-                interactionSource = playPauseInteractionSource,
-                colors =
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor =
-                            if (usesAdaptiveMonochromePlayerControls()) {
-                                playerAccentContainerColor()
-                            } else {
-                                centerButtonContainerColor
-                            },
-                        contentColor =
-                            if (usesAdaptiveMonochromePlayerControls()) {
-                                playerOnAccentContentColor()
-                            } else {
-                                centerButtonContentColor
-                            },
-                    ),
-                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-                modifier =
-                    Modifier
-                        .height(buttonHeight)
-                        .pointerHoverIcon(PointerIcon.Hand)
-                        .playerControlAlpha()
-                        .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
-                        .then(
-                            if (playPauseFocusRequester != null) {
-                                Modifier.focusRequester(playPauseFocusRequester)
-                            } else {
-                                Modifier
-                            },
-                        ),
-            ) {
-                if (isLoading && showLoadingIndicator) {
-                    LoadingIndicator(
-                        modifier =
-                            Modifier.size(if (isCompact) iconSize else iconSize + 4.dp).semantics {
-                                contentDescription = loadingText
-                            },
-                        color = LocalContentColor.current,
-                    )
-                } else if (showLabels) {
-                    PlayPauseLabel(
-                        isPlaying = isPlaying,
-                        playText = playText,
-                        pauseText = pauseText,
-                        isCompact = isCompact,
-                        iconSize = iconSize,
-                        labelStyle = labelStyle,
-                        restingWidth = restingPlayWidth,
-                    )
-                } else {
-                    Icon(
-                        if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                        if (isPlaying) pauseText else playText,
-                        modifier =
-                            Modifier
-                                .padding(horizontal = if (isCompact) 0.dp else 8.dp)
-                                .size(if (isCompact) 20.dp else IconButtonDefaults.largeIconSize),
-                    )
-                }
-            }
-
-            PlayerPrimaryControlButton(
-                onClick = { onSkipNext?.invoke() },
-                enabled = onSkipNext != null,
-                shapes = ButtonDefaults.shapes(shape = sideShape),
-                interactionSource = nextInteractionSource,
-                colors =
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor =
-                            if (usesSolidMonochromePlayerControls() ||
-                                usesAdaptiveMonochromePlayerControls()
-                            ) {
-                                sideButtonContainerColor
-                            } else {
-                                sideButtonContainerColor.copy(alpha = 0.85f)
-                            },
-                        contentColor = sideButtonContentColor,
-                    ),
-                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-                modifier =
-                    Modifier
-                        .height(effectiveSideButtonHeight)
-                        .pointerHoverIcon(PointerIcon.Hand)
-                        .tvFocusHighlight(sideShape, scale = 1f)
-                        .playerControlBlend()
-                        .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
-            ) {
-                Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
-            }
+    androidx.compose.foundation.layout.Row(
+        modifier = modifier,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Dot(side, sideButtonContainerColor, sideButtonContentColor, MetrolistIcons.Rounded.SkipPrevious, previousText, Modifier, onSkipPrevious)
+        Dot(
+            play,
+            centerButtonContainerColor,
+            centerButtonContentColor,
+            if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+            if (isPlaying) pauseText else playText,
+            playPauseFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier,
+        ) {
+            haptics.toggle(!isPlaying)
+            onTogglePlay()
         }
-
-    BoxWithConstraints(modifier.wrapContentWidth(Alignment.CenterHorizontally)) {
-        val density = LocalDensity.current
-        val gapPx = with(density) { gap.roundToPx() }
-        val restingPlayWidth =
-            if (constraints.hasBoundedWidth) {
-                val available = (constraints.maxWidth - gapPx * 2).coerceAtLeast(0)
-                val side = (available * restingSideWeight / (restingPlayWeight + 2 * restingSideWeight)).roundToInt()
-                available - 2 * side
-            } else {
-                with(density) { minPlayWidth.roundToPx() }
-            }
-        Layout(content = { buttons(restingPlayWidth) }) { measurables, bounds ->
-            val backWeight = backButtonWeight.value
-            val playWeight = playPauseWeight.value
-            val nextWeight = nextButtonWeight.value
-            val total = backWeight + playWeight + nextWeight
-            val spacing = minOf(gapPx, bounds.maxWidth / 2)
-            val space =
-                if (bounds.hasBoundedWidth) {
-                    bounds.maxWidth - 2 * spacing
-                } else {
-                    (minPlayWidth.toPx() * total / playWeight).roundToInt()
-                }
-            val back = (space * backWeight / total).roundToInt()
-            val next = (space * nextWeight / total).roundToInt()
-            // The play button takes the rounding remainder so the row never exceeds its width.
-            val widths = intArrayOf(back, space - back - next, next)
-            val placeables =
-                measurables.mapIndexed { index, measurable ->
-                    measurable.measure(Constraints(minWidth = widths[index], maxWidth = widths[index], maxHeight = bounds.maxHeight))
-                }
-            val height = placeables.maxOf { it.height }
-            layout(space + spacing * 2, height) {
-                var x = 0
-                placeables.forEach {
-                    // Transport buttons keep their left-to-right order in RTL languages.
-                    it.place(x, (height - it.height) / 2)
-                    x += it.width + spacing
-                }
-            }
-        }
+        Dot(side, sideButtonContainerColor, sideButtonContentColor, MetrolistIcons.Rounded.SkipNext, nextText, Modifier, onSkipNext)
     }
 }
 

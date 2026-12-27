@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import kotlinx.datetime.toLocalDateTime
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.expandVertically
@@ -259,6 +260,25 @@ fun HomeContent(
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
         ) {
+            item(key = "glyph_headline") {
+                androidx.compose.material3.Text(
+                    text =
+                        when (
+                            kotlin.time.Clock.System
+                                .now()
+                                .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
+                                .hour
+                        ) {
+                            in 5..11 -> "Good morning"
+                            in 12..17 -> "Good afternoon"
+                            else -> "Good evening"
+                        },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                    fontSize = 40.sp,
+                )
+            }
             header?.invoke(this, horizontalShelves)
 
             renderHomeShelves(

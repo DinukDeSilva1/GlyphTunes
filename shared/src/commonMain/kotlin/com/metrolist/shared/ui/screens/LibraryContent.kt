@@ -603,6 +603,14 @@ fun LibraryContent(
                         horizontalArrangement = Arrangement.spacedBy(layout.horizontalGap),
                         verticalArrangement = Arrangement.spacedBy(layout.verticalGap),
                     ) {
+                        item(key = "glyph_library_title", span = { GridItemSpan(maxLineSpan) }) {
+                            androidx.compose.material3.Text(
+                                text = "Library",
+                                fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                                style = androidx.compose.material3.MaterialTheme.typography.displayMedium,
+                            )
+                        }
                         item(key = "library_header", contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
                             LibraryHeader(
                                 text = text,

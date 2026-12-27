@@ -38,7 +38,7 @@ fun GroupedListItem(
             container {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = if (isCurrent) CircleShape else shape,
+                    shape = shape,
                     color = colors.container,
                     content = content,
                 )

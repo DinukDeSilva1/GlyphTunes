@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.navigation
 
+import com.metrolist.shared.ui.glyph.glyphStrip
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -325,6 +326,7 @@ fun <T> AdaptiveNavigationScaffold(
                         Icon(
                             imageVector = if (isSelected) item.selectedIcon else item.icon,
                             contentDescription = null,
+                            modifier = Modifier.glyphStrip(isSelected, MaterialTheme.colorScheme.onSurface),
                         )
                     }
                 },
