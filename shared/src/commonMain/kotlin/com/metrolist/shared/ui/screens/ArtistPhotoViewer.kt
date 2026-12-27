@@ -670,7 +670,7 @@ private fun PhotoDetailsSheet(
                         }
                     }
                 }
-                if (loading) ContainedLoadingIndicator(Modifier.size(24.dp))
+                if (loading) com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(24.dp))
                 photo.pageUrl?.let { pageUrl ->
                     IconButton(onClick = { val _ = runCatching { uriHandler.openUri(pageUrl) } }, shapes = IconButtonDefaults.shapes()) {
                         Icon(MetrolistIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.artist_photo_view_on_lastfm))
@@ -725,7 +725,7 @@ private fun PhotoDetailsSheet(
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     if (saving) {
-                        ContainedLoadingIndicator(Modifier.size(ButtonDefaults.IconSize))
+                        com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(ButtonDefaults.IconSize))
                     } else {
                         Icon(MetrolistIcons.Outlined.Download, null, Modifier.size(ButtonDefaults.IconSize))
                     }

@@ -863,7 +863,7 @@ fun AutoPlaylistScreen(
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
                                 if (currentType == "uploaded" && isUploading) {
-                                    LoadingIndicator(
+                                    com.metrolist.shared.ui.glyph.GlyphLoader(
                                         modifier =
                                             Modifier
                                                 .size(24.dp)
@@ -1198,7 +1198,7 @@ fun AutoPlaylistScreen(
                                 .align(Alignment.TopCenter)
                                 .padding(top = paddingValues.calculateTopPadding()),
                     ) {
-                        ContainedLoadingIndicator()
+                        com.metrolist.shared.ui.glyph.GlyphLoader()
                     }
                 }
             }

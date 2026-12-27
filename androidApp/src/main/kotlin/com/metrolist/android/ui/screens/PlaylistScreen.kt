@@ -845,7 +845,7 @@ fun PlaylistScreen(
                             {
                                 Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                                     if (isLoadingMore) {
-                                        ContainedLoadingIndicator()
+                                        com.metrolist.shared.ui.glyph.GlyphLoader()
                                     } else if (errorMessage != null) {
                                         TextButton(
                                             onClick = {
@@ -1059,7 +1059,7 @@ fun PlaylistScreen(
                             .align(Alignment.TopCenter)
                             .padding(top = paddingValues.calculateTopPadding()),
                 ) {
-                    ContainedLoadingIndicator()
+                    com.metrolist.shared.ui.glyph.GlyphLoader()
                 }
             }
             if (operationState.inProgressSongIds.isNotEmpty()) {

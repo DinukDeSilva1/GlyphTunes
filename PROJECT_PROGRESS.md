@@ -32,3 +32,32 @@ Redesign of Metrolist (GPL-3.0) in the Glyph Day / Nothing phone style. UI chang
 
 ## Next step
 Upload Update 6, build, fix `e:` errors, then device test before more changes.
+
+## Reskin pass, 27 Dec 2026 (not compiled or tested)
+- White Glyph Day theme by default.
+- Dot-matrix headings; new dot logo with red signal dot; holiday hat, snow and fireworks removed.
+- Dot-ring loader replaces simple loading spinners; flower and scalloped shapes are now circles.
+- Dot-style notification icon.
+
+### Not done yet
+- Layout redesign of Home, player (disc artwork), Library, playlists, navigation bar.
+- Spinners with custom options, home-screen widgets, onboarding layout.
+
+### Next
+Build, fix `e:` errors, then redesign the player and Home layouts from the Glyph Day web app.
+
+## Shapes and search pass (not compiled or tested)
+- Artist pictures and current-song artwork no longer use wavy shapes.
+- Large headings on all screens use the dot-matrix font.
+- Search top-result card: blurred artwork removed, flat plate with hairline border.
+
+## Player and navigation pass (not compiled or tested)
+- Player artwork sits in a grooved round disc.
+- Bottom navigation is a rounded plate with a hairline border.
+
+### Still the old layouts
+Home, Library, playlists, player controls arrangement, widgets, onboarding.
+
+## Rows and covers pass (not compiled or tested)
+- Song rows are separate bordered plates; covers have hairline frames.
+- Home, Library and playlist screen structure is unchanged.

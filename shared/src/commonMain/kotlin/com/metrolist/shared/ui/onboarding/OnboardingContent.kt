@@ -406,7 +406,7 @@ private fun WelcomeBackdrop(
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val motionEnabled = !paused && lifecycleState == Lifecycle.State.RESUMED
     val motion = remember { Animatable(0f) }
-    val morph = remember { Morph(MaterialShapes.Cookie7Sided, MaterialShapes.Cookie9Sided) }
+    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
     val path = remember { Path() }
     val outline = MaterialTheme.colorScheme.outlineVariant
     val accent = MaterialTheme.colorScheme.primary

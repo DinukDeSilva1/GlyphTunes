@@ -620,7 +620,7 @@ private fun Dice(
                 remember(diceWidthPx, cornerPx) {
                     // The rectangle spans 2 units before normalizing, so the rounding is the corner's share of half the width.
                     val rounding = if (diceWidthPx > 0) (cornerPx * 2f / diceWidthPx).coerceAtMost(1f) else 0f
-                    Morph(RoundedPolygon.rectangle(rounding = CornerRounding(rounding)).normalized(), MaterialShapes.Cookie4Sided)
+                    Morph(RoundedPolygon.rectangle(rounding = CornerRounding(rounding)).normalized(), MaterialShapes.Circle)
                 }
             remember(morph, rollFrame.morph) {
                 GenericShape { size, _ ->

@@ -981,14 +981,14 @@ fun MobileApp(
                                         MobileRoute.Library -> {
                                             Text(
                                                 text = stringResource(Res.string.filter_library),
-                                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                                style = MaterialTheme.typography.titleLarge,
                                             )
                                         }
 
                                         MobileRoute.EasterEgg -> {
                                             Text(
                                                 text = stringResource(Res.string.mysterious_fourth_tab),
-                                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                                style = MaterialTheme.typography.titleLarge,
                                             )
                                         }
 

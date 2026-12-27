@@ -1249,7 +1249,7 @@ private fun ScrobbleLoginDialog(
                 shapes = ButtonDefaults.shapes(),
             ) {
                 if (connecting) {
-                    LoadingIndicator(Modifier.size(18.dp))
+                    com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                 }
                 Text(stringResource(Res.string.connect))

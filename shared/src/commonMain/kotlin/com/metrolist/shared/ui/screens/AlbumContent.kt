@@ -432,7 +432,7 @@ fun AlbumContent(
                                                 item(key = "other_versions_title") {
                                                     Text(
                                                         text = text.otherVersions,
-                                                        style = MaterialTheme.typography.titleLargeEmphasized,
+                                                        style = MaterialTheme.typography.titleLarge,
                                                         modifier = Modifier.padding(16.dp),
                                                     )
                                                 }
@@ -600,7 +600,7 @@ fun AlbumContent(
                                     Box(itemModifier) {
                                         Text(
                                             text = text.otherVersions,
-                                            style = MaterialTheme.typography.titleLargeEmphasized,
+                                            style = MaterialTheme.typography.titleLarge,
                                             modifier = Modifier.padding(16.dp),
                                         )
                                     }

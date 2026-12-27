@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.border
 import com.metrolist.shared.ui.glyph.glyphRow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -352,7 +353,9 @@ fun SongListItem(
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .alpha(if (enabled) 1f else 0.38f)
+                .padding(vertical = 3.dp)
                 .clip(gridCellShape())
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .glyphRow(isCurrent, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.onSurface)
                 .background(colors.container)
                 .focusOutline(gridCellShape())
@@ -1315,7 +1318,8 @@ fun Artwork(
                     .fillMaxSize()
                     .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                     .clip(artworkShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, artworkShape),
             contentAlignment = Alignment.Center,
         ) {
             Box(

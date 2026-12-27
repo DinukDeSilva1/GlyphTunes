@@ -93,7 +93,7 @@ fun PlaylistHeader(
     ) {
         PlaylistTitleAndDescription(
             playlist,
-            MaterialTheme.typography.headlineMediumEmphasized,
+            MaterialTheme.typography.headlineMedium,
             onEdit,
             songCountLabel,
             onAuthorClick,

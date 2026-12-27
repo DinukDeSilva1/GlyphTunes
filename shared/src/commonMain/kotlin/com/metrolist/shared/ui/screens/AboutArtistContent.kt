@@ -436,7 +436,7 @@ fun AboutArtistContent(
             if (!data?.tags.isNullOrEmpty()) {
                 item(key = "tags", contentType = "tags") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp)) {
-                        Text(stringResource(Res.string.genres), style = MaterialTheme.typography.titleLargeEmphasized)
+                        Text(stringResource(Res.string.genres), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(12.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(data.tags) { tag ->
@@ -457,7 +457,7 @@ fun AboutArtistContent(
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp)) {
                         Text(
                             stringResource(Res.string.artist_lastfm_biography),
-                            style = MaterialTheme.typography.titleLargeEmphasized,
+                            style = MaterialTheme.typography.titleLarge,
                         )
                         Spacer(Modifier.height(12.dp))
                         ExpandableText(
@@ -475,7 +475,7 @@ fun AboutArtistContent(
             if (!info?.description.isNullOrBlank()) {
                 item(key = "description", contentType = "description") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp)) {
-                        Text(stringResource(Res.string.artist_about_title), style = MaterialTheme.typography.titleLargeEmphasized)
+                        Text(stringResource(Res.string.artist_about_title), style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(12.dp))
                         ExpandableText(
                             text = info.description,
@@ -491,7 +491,7 @@ fun AboutArtistContent(
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp)) {
                         Text(
                             stringResource(Res.string.artist_similar_artists),
-                            style = MaterialTheme.typography.titleLargeEmphasized,
+                            style = MaterialTheme.typography.titleLarge,
                         )
                         Spacer(Modifier.height(12.dp))
                         data.similarArtists.forEach { name ->
@@ -505,7 +505,7 @@ fun AboutArtistContent(
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp)) {
                         Text(
                             stringResource(Res.string.total_views),
-                            style = MaterialTheme.typography.titleLargeEmphasized,
+                            style = MaterialTheme.typography.titleLarge,
                         )
                         Spacer(Modifier.height(12.dp))
                         Text(info.viewCount, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

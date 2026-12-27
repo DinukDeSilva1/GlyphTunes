@@ -140,9 +140,9 @@ fun BrowseContent(
                         title.orEmpty().ifBlank { stringResource(Res.string.browse) },
                         style =
                             if (expanded) {
-                                MaterialTheme.typography.headlineMediumEmphasized
+                                MaterialTheme.typography.headlineMedium
                             } else {
-                                MaterialTheme.typography.titleLargeEmphasized
+                                MaterialTheme.typography.titleLarge
                             },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -300,7 +300,7 @@ fun BrowseContent(
                                 item(key = "section_${sectionIndex}_title", span = { GridItemSpan(maxLineSpan) }) {
                                     Text(
                                         section.title,
-                                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                                        style = MaterialTheme.typography.headlineSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier =
                                             Modifier
@@ -444,7 +444,7 @@ private fun LoadMore(
     if (hasMore && !isLoadingMore && error == null) LaunchedEffect(Unit) { onLoadMore() }
     Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
         when {
-            isLoadingMore -> ContainedLoadingIndicator()
+            isLoadingMore -> com.metrolist.shared.ui.glyph.GlyphLoader()
             error != null -> Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
         }
     }

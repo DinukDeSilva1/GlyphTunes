@@ -853,7 +853,7 @@ internal fun MobilePlaylistScreen(
                                 Text(stringResource(Res.string.retry))
                             }
                         } else {
-                            ContainedLoadingIndicator()
+                            com.metrolist.shared.ui.glyph.GlyphLoader()
                             LaunchedEffect(page) {
                                 try {
                                     withContext(Dispatchers.Default) { loader.loadMore() }

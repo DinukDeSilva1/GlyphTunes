@@ -106,7 +106,6 @@ import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.LocalIsTv
-import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.GenreCard
 import com.metrolist.shared.ui.components.SectionTitle
@@ -312,7 +311,7 @@ fun HomeContent(
             if (uiState.isContentLoading || uiState.isLoadingMore) {
                 item(key = "home_content_loading") {
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        ContainedLoadingIndicator(Modifier.semantics { contentDescription = text.loading })
+                        com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.semantics { contentDescription = text.loading })
                     }
                 }
             }
@@ -424,7 +423,7 @@ private fun HomeRevalidationIndicator(
         enter = fadeIn(effects) + expandVertically(spatial, expandFrom = Alignment.Top),
         exit = fadeOut(effects) + shrinkVertically(spatial, shrinkTowards = Alignment.Top),
     ) {
-        ContainedLoadingIndicator(
+        com.metrolist.shared.ui.glyph.GlyphLoader(
             modifier =
                 Modifier
                     .padding(8.dp)

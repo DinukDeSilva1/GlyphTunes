@@ -82,7 +82,7 @@ internal fun StatisticsShareDialog(
     val direction = LocalLayoutDirection.current
     val appName = stringResource(Res.string.app_name)
     val imageTitle = title ?: stringResource(Res.string.statistics)
-    val logoShape = if (logo != null) MaterialShapes.Cookie9Sided.toPolygonShape() else null
+    val logoShape = if (logo != null) MaterialShapes.Circle.toPolygonShape() else null
     val sections =
         listOf(
             stringResource(Res.string.statistics_top_tracks) to state.tracks,
@@ -205,7 +205,7 @@ internal fun StatisticsShareDialog(
                 bitmap?.let { image ->
                     Image(image, stringResource(Res.string.preview), Modifier.fillMaxWidth().heightIn(max = 480.dp))
                 }
-                if ((bitmap == null && !failed) || busy) ContainedLoadingIndicator()
+                if ((bitmap == null && !failed) || busy) com.metrolist.shared.ui.glyph.GlyphLoader()
                 if (failed) Text(stringResource(Res.string.statistics_share_failed), color = MaterialTheme.colorScheme.error)
             }
         },

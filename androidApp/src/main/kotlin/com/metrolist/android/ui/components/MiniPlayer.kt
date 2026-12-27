@@ -1397,7 +1397,7 @@ private fun PlayButtonWithProgress(
                 Box(
                     modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f), CircleShape),
                 )
-                ContainedLoadingIndicator(Modifier.size(32.dp))
+                com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(32.dp))
             } else if (isListenTogetherGuest || !isPlaying) {
                 Box(
                     modifier =

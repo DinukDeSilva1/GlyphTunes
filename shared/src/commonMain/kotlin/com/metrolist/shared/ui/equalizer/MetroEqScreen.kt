@@ -1287,7 +1287,7 @@ private fun AutoEqRow(
         trailingContent =
             when {
                 loading -> {
-                    { ContainedLoadingIndicator(Modifier.size(24.dp)) }
+                    { com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(24.dp)) }
                 }
 
                 showChevron -> {

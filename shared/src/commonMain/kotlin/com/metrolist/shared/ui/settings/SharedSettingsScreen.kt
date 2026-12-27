@@ -288,7 +288,7 @@ internal fun SharedSettingsRegistryScreen(
                             ) { pageId ->
                                 Text(
                                     text = pageId?.let(registry::get)?.title.orEmpty(),
-                                    style = MaterialTheme.typography.headlineMediumEmphasized,
+                                    style = MaterialTheme.typography.headlineMedium,
                                     maxLines = 1,
                                     modifier = Modifier.singleLineMarquee(),
                                 )

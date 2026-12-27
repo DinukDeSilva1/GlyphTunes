@@ -358,7 +358,7 @@ fun AlbumScreen(
                                 } else {
                                     Box(Modifier.padding(16.dp), contentAlignment = Alignment.Center) {
                                         if (isLoadingMore) {
-                                            ContainedLoadingIndicator()
+                                            com.metrolist.shared.ui.glyph.GlyphLoader()
                                         } else if (error != null) {
                                             TextButton(
                                                 onClick = {
@@ -454,7 +454,7 @@ fun AlbumScreen(
                             .align(Alignment.TopCenter)
                             .padding(top = paddingValues.calculateTopPadding()),
                 ) {
-                    ContainedLoadingIndicator()
+                    com.metrolist.shared.ui.glyph.GlyphLoader()
                 }
             }
         }

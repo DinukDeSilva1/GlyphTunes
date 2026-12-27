@@ -442,7 +442,7 @@ private fun ChartDetail(
         )
         Text(
             formatter.number(count.toLong()),
-            style = MaterialTheme.typography.titleLargeEmphasized,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(

@@ -337,7 +337,7 @@ fun PodcastContent(
                     } else if (page.continuation != null && onLoadMore != null) {
                         item(key = "podcast_load_more") {
                             Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                                if (isLoading) ContainedLoadingIndicator()
+                                if (isLoading) com.metrolist.shared.ui.glyph.GlyphLoader()
                             }
                         }
                     }
@@ -454,7 +454,7 @@ private fun PodcastHeader(
                 Box(contentAlignment = Alignment.Center) {
                     Text(saveLabel, modifier = Modifier.alpha(if (isSaving) 0f else 1f))
                     if (isSaving) {
-                        ContainedLoadingIndicator(
+                        com.metrolist.shared.ui.glyph.GlyphLoader(
                             Modifier.size(18.dp),
                         )
                     }

@@ -2,6 +2,8 @@
 
 package com.metrolist.shared.ui.navigation
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
 import com.metrolist.shared.ui.glyph.glyphStrip
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -647,8 +649,14 @@ private fun <T> SlimNavigationBarContent(
             Modifier
                 .background(containerColor)
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .height(56.dp),
-        containerColor = containerColor,
+                .padding(horizontal = 12.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant,
+                    androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                ).height(56.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         windowInsets = WindowInsets(0),
         arrangement =
             if (isCompact) {

@@ -1004,9 +1004,9 @@ internal fun statisticsArtworkShape(
 ): Shape =
     if (item.circularArtwork) {
         when (index % 3) {
-            0 -> MaterialShapes.Cookie9Sided
+            0 -> MaterialShapes.Circle
             1 -> MaterialShapes.Circle
-            else -> MaterialShapes.Cookie12Sided
+            else -> MaterialShapes.Circle
         }.toPolygonShape()
     } else {
         RoundedCornerShape(CarouselItemCornerRadius)

@@ -217,7 +217,7 @@ internal fun SettingsConfirmDialog(
             modifier = Modifier.padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.headlineSmallEmphasized)
+            Text(title, style = MaterialTheme.typography.headlineSmall)
             message?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MaterialTheme.typography.bodyLarge)
             }

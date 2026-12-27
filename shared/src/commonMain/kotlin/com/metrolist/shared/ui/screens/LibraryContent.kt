@@ -494,7 +494,7 @@ fun LibraryContent(
     Box(modifier.fillMaxSize()) {
         val prepared = preparedItems
         if (prepared == null) {
-            ContainedLoadingIndicator(Modifier.align(Alignment.Center))
+            com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.align(Alignment.Center))
             return@Box
         }
         val searchedItems =

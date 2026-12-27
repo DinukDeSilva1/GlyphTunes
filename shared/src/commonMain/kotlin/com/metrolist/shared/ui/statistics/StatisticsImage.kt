@@ -119,12 +119,12 @@ internal fun renderStatisticsImage(
     )
 
     // With a logo, the app name becomes a large lockup beside it instead of a small label.
-    val branding = measure(appName, if (logo != null) typography.headlineMediumEmphasized else typography.labelLarge, colors.accent)
+    val branding = measure(appName, if (logo != null) typography.headlineMedium else typography.labelLarge, colors.accent)
     val logoContainerHeight = if (logo != null) (branding.size.height * 1.6f).roundToInt() else 0
     val logoContainerWidth = logoContainerHeight
     val logoSize = if (logo != null) (logoContainerHeight * 0.72f).roundToInt() else 0
     val brandingHeight = maxOf(branding.size.height, logoContainerHeight)
-    val heading = measure(title, typography.headlineLargeEmphasized, lines = 2)
+    val heading = measure(title, typography.headlineLarge, lines = 2)
     val range = measure(period, typography.titleMedium, colors.accent, lines = 2)
     val description = summary.takeIf { it.isNotBlank() }?.let { measure(it, typography.bodyMedium, colors.muted, lines = Int.MAX_VALUE) }
     val footerText = footer.takeIf { it.isNotBlank() }?.let { measure(it, typography.bodySmall, colors.muted, lines = Int.MAX_VALUE) }
@@ -140,14 +140,14 @@ internal fun renderStatisticsImage(
     val valueHeight = metrics.maxOf { (value, _) -> value.size.height }
     val metricHeight = valueHeight + metrics.maxOf { (_, label) -> label.size.height } + inset * 2
     val sectionColors = sections.indices.map { colors.sections[it % colors.sections.size] }
-    val labels = sections.mapIndexed { index, (label, _) -> measure(label, typography.titleLargeEmphasized, sectionColors[index].accent) }
+    val labels = sections.mapIndexed { index, (label, _) -> measure(label, typography.titleLarge, sectionColors[index].accent) }
     val rankings =
         sections.mapIndexed { sectionIndex, (_, items) ->
             val section = sectionColors[sectionIndex]
             items.take(3).mapIndexed { index, item ->
                 Triple(
-                    measure((index + 1).toString(), typography.headlineSmallEmphasized, section.accent, rankWidth),
-                    measure(item.title, typography.titleLargeEmphasized, section.content, textWidth, 2),
+                    measure((index + 1).toString(), typography.headlineSmall, section.accent, rankWidth),
+                    measure(item.title, typography.titleLarge, section.content, textWidth, 2),
                     measure(item.subtitle, typography.bodyMedium, section.muted, textWidth),
                 )
             }

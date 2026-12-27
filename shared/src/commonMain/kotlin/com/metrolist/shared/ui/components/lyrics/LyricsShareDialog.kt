@@ -302,7 +302,7 @@ fun LyricsShareDialog(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     bitmap?.let { Image(it, stringResource(Res.string.preview), Modifier.fillMaxWidth()) }
-                                    if (bitmap == null && !failed) ContainedLoadingIndicator()
+                                    if (bitmap == null && !failed) com.metrolist.shared.ui.glyph.GlyphLoader()
                                 }
                             }
                         }
@@ -410,7 +410,7 @@ fun LyricsShareDialog(
                     LazyListScrollbar(scrollState, Modifier.align(Alignment.CenterEnd))
                 }
                 if (failed) Text(stringResource(Res.string.lyrics_share_failed), color = MaterialTheme.colorScheme.error)
-                if (busy) LoadingIndicator(Modifier.size(24.dp))
+                if (busy) com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(24.dp))
                 FlowRow(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),

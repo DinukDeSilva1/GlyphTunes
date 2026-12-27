@@ -197,7 +197,7 @@ fun ArtistScreenHost(
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.retry)) }
             } else {
-                ContainedLoadingIndicator()
+                com.metrolist.shared.ui.glyph.GlyphLoader()
             }
         },
         isLoading = uiState.isLoading,

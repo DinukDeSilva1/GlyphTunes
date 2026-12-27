@@ -814,7 +814,7 @@ internal fun WrappedRankBadge(
 ) {
     val reveal = rememberWrappedReveal(visible, motionEnabled, 520, Spring.StiffnessMedium, 0.4f)
     val turn = rememberDecorativeAnimationPhase(cycleMillis = 14_000, running = visible && motionEnabled)
-    val morph = remember { Morph(MaterialShapes.SoftBurst, MaterialShapes.SoftBurst) }
+    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
     Box(
         modifier
             .graphicsLayer {

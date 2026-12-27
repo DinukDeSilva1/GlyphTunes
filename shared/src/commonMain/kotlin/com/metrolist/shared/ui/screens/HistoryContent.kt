@@ -299,7 +299,7 @@ fun HistoryContent(
 
                 isLoading && showFullScreenState -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        ContainedLoadingIndicator()
+                        com.metrolist.shared.ui.glyph.GlyphLoader()
                     }
                 }
 
@@ -350,7 +350,7 @@ fun HistoryContent(
                                 )
                                 if (isLoading && entries.isEmpty()) {
                                     Box(Modifier.fillMaxWidth().padding(MdSpacing.sm), contentAlignment = Alignment.Center) {
-                                        ContainedLoadingIndicator()
+                                        com.metrolist.shared.ui.glyph.GlyphLoader()
                                     }
                                 } else if (displayedEntries.isEmpty() && error == null) {
                                     Text(
@@ -420,7 +420,7 @@ fun HistoryContent(
                                 item(key = "history_load_more", contentType = "load_more") {
                                     LaunchedEffect(displayedEntries.size) { onLoadMore() }
                                     Box(Modifier.fillMaxWidth().padding(MdSpacing.sm), contentAlignment = Alignment.Center) {
-                                        ContainedLoadingIndicator()
+                                        com.metrolist.shared.ui.glyph.GlyphLoader()
                                     }
                                 }
                             }
@@ -524,7 +524,7 @@ fun HistoryContent(
                 title = { Text(stringResource(Res.string.history_deleting_title)) },
                 text = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        ContainedLoadingIndicator(Modifier.size(MdSpacing.lg))
+                        com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(MdSpacing.lg))
                         Spacer(Modifier.width(MdSpacing.sm))
                         Text(stringResource(Res.string.history_deleting_message))
                     }

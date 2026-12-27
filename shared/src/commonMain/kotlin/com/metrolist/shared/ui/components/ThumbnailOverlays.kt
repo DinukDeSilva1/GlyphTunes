@@ -67,72 +67,14 @@ private val ZeroFloatState: State<Float> = mutableFloatStateOf(0f)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun currentSongArtworkShape(): Shape = MaterialShapes.Cookie9Sided.toPolygonShape()
+fun currentSongArtworkShape(): Shape = MaterialShapes.Circle.toPolygonShape()
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun animatedCurrentSongArtworkShape(
     isCurrent: Boolean,
     inactiveShape: Shape,
-): Shape {
-    val initialCurrent = remember { isCurrent }
-    var hasBeenCurrent by remember { mutableStateOf(initialCurrent) }
-    if (isCurrent) hasBeenCurrent = true
-    if (!hasBeenCurrent) return inactiveShape
-    val reducedMotion = rememberReducedMotion()
-    val spec = if (reducedMotion) snap() else MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val progressState = remember { Animatable(if (initialCurrent) 1f else 0f) }
-    LaunchedEffect(isCurrent, spec) {
-        val target = if (isCurrent) 1f else 0f
-        if (progressState.value != target) {
-            progressState.animateTo(target, spec)
-        }
-    }
-    val currentShape = currentSongArtworkShape()
-    return remember(progressState, inactiveShape, currentShape) {
-        object : Shape {
-            private var cachedMinDim = Float.NaN
-            private var cachedRadius = Float.NaN
-            private var cachedMorph: Morph? = null
-            private val matrix = Matrix()
-
-            override fun createOutline(
-                size: Size,
-                layoutDirection: LayoutDirection,
-                density: Density,
-            ): Outline {
-                val progress = progressState.value
-                if (progress <= 0f || size.minDimension <= 0f) {
-                    return inactiveShape.createOutline(size, layoutDirection, density)
-                }
-                if (progress >= 1f) return currentShape.createOutline(size, layoutDirection, density)
-                val inactiveOutline = inactiveShape.createOutline(size, layoutDirection, density)
-                val radius = (inactiveOutline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
-                val morph =
-                    if (cachedMorph != null && cachedMinDim == size.minDimension && cachedRadius == radius) {
-                        cachedMorph!!
-                    } else {
-                        Morph(
-                            RoundedPolygon
-                                .rectangle(
-                                    rounding = CornerRounding((radius * 2f / size.minDimension).coerceIn(0f, 1f)),
-                                ).normalized(),
-                            MaterialShapes.Cookie9Sided,
-                        ).also {
-                            cachedMinDim = size.minDimension
-                            cachedRadius = radius
-                            cachedMorph = it
-                        }
-                    }
-                matrix.reset()
-                matrix.scale(size.width, size.height)
-                return Outline.Generic(
-                    morph.toPath(progress).apply { transform(matrix) }.settled(),
-                )
-            }
-        }
-    }
-}
+): Shape = inactiveShape
 
 internal const val CURRENT_SONG_ARTWORK_ROTATION_CYCLE_MILLIS = 20_000L
 private const val ARTWORK_SHAPE_SYMMETRY_DEGREES = 40f

@@ -541,7 +541,7 @@ private fun EditorHeader(
     ) {
         Text(
             text = stringResource(Res.string.mixing_transition_title),
-            style = MaterialTheme.typography.titleLargeEmphasized,
+            style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),

@@ -2450,7 +2450,7 @@ private fun ArtistAboutCardText(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             artist.displayTitle,
-            style = MaterialTheme.typography.headlineMediumEmphasized,
+            style = MaterialTheme.typography.headlineMedium,
             fontSize = 30.sp,
             lineHeight = 33.sp,
             color = MaterialTheme.colorScheme.onSurface,

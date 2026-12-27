@@ -303,7 +303,7 @@ fun PlayerMenuActionIcon(
     modifier: Modifier = Modifier,
 ) {
     if (action.isLoading) {
-        ContainedLoadingIndicator(modifier)
+        com.metrolist.shared.ui.glyph.GlyphLoader(modifier)
     } else {
         Icon(action.icon, contentDescription = null, modifier = modifier)
     }

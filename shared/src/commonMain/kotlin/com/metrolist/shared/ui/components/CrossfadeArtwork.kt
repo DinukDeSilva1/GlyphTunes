@@ -2,6 +2,8 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.glyphDisc
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -82,7 +84,9 @@ fun CrossfadeArtwork(
 ) {
     val covers = if (mix && nextUrl != null) rememberMixCovers(progress) else null
     val crossfadeProgress = { if (nextUrl == null) 0f else progress().coerceIn(0f, 1f) }
-    Box(modifier, contentAlignment = Alignment.Center) {
+    val plate = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh
+    val line = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+    Box(modifier.glyphDisc(plate, line), contentAlignment = Alignment.Center) {
         LoadingArtwork(
             url = currentUrl,
             shareMiniPlayerArtwork = true,
@@ -120,7 +124,7 @@ private class MixCovers(
     private val morph =
         Morph(
             RoundedPolygon.rectangle(width = 1f, height = 1f, rounding = CornerRounding(0.06f)).normalized(),
-            MaterialShapes.Cookie12Sided,
+            MaterialShapes.Circle,
         )
 
     fun place(
@@ -263,6 +267,6 @@ private fun LoadingArtwork(
                 modifier = Modifier.size(28.dp),
             )
         }
-        if (!loaded && animate) ContainedLoadingIndicator(Modifier.size(32.dp).alpha(1f - imageAlpha))
+        if (!loaded && animate) com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(32.dp).alpha(1f - imageAlpha))
     }
 }

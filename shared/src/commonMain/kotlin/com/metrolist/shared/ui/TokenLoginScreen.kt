@@ -615,7 +615,7 @@ fun TokenLoginScreen(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                if (isSaving) LoadingIndicator(Modifier.size(24.dp))
+                                if (isSaving) com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(24.dp))
                                 Text(
                                     stringResource(if (isSaving) Res.string.token_login_saving else Res.string.save_changes),
                                     style = MaterialTheme.typography.titleMedium,

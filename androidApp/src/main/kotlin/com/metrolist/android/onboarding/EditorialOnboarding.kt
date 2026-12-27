@@ -104,7 +104,7 @@ internal fun OnboardingContent(
             if (page == OnboardingPage.LANGUAGE_LYRICS || page == OnboardingPage.PLAYBACK) preferences(page)
             EditorialFeature(page, accounts, onLogin, onRestore)
             if (content.isWorking) {
-                ContainedLoadingIndicator(Modifier.padding(top = 28.dp).size(48.dp))
+                com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.padding(top = 28.dp).size(48.dp))
             }
         },
     )

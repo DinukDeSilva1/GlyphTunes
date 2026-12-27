@@ -99,7 +99,7 @@ fun LyricsTranslationIcon(
     Crossfade(isTranslating, modifier, label = "lyricsTranslationIcon") { translating ->
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             if (translating) {
-                LoadingIndicator(Modifier.size(size))
+                com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(size))
             } else {
                 Icon(MetrolistIcons.Outlined.Translate, contentDescription = null, tint = tint, modifier = Modifier.size(size))
             }

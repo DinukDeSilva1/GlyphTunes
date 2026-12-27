@@ -129,7 +129,7 @@ fun AddSongSheetContent(
                             .padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    ContainedLoadingIndicator()
+                    com.metrolist.shared.ui.glyph.GlyphLoader()
                 }
             }
         }

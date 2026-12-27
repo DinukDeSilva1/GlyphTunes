@@ -173,7 +173,7 @@ private fun CollapsingTopAppBarTitle(
         text = title,
         color = color,
         style = lerp(MaterialTheme.typography.displaySmall, MaterialTheme.typography.titleLarge, fraction),
-        fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight,
+        fontWeight = MaterialTheme.typography.titleLarge.fontWeight,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.semantics { heading() },

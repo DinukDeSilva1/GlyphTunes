@@ -65,19 +65,7 @@ private val artistArtworkShapeCache = arrayOfNulls<Shape>(artistArtworkPolygons.
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun artistArtworkShape(seed: String): Shape {
-    val hash = seed.hashCode() and Int.MAX_VALUE
-    val polygonIndex = hash % artistArtworkPolygons.size
-    val rotationStep = (hash / artistArtworkPolygons.size) % 8
-    val cacheIndex = polygonIndex * 8 + rotationStep
-    return artistArtworkShapeCache[cacheIndex] ?: run {
-        val polygon = artistArtworkPolygons[polygonIndex]
-        val sourcePath = polygon.toPath(startAngle = rotationStep * 45)
-        FittedPolygonShape(Path().apply { addPath(sourcePath) }.settled()).also {
-            artistArtworkShapeCache[cacheIndex] = it
-        }
-    }
-}
+fun artistArtworkShape(seed: String): Shape = androidx.compose.foundation.shape.CircleShape
 
 // Material's toShape() returns one reused Path per shape; Skiko frees it under another layer sharing the shape (#1205).
 private val polygonShapeLock = SynchronizedObject()

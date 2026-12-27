@@ -440,7 +440,7 @@ fun WrappedScreen(
                                         lastFmLoading || (lastFmLoaded && appliedLastFm !== lastFm)
                                 )
                             ) -> {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ContainedLoadingIndicator() }
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { com.metrolist.shared.ui.glyph.GlyphLoader() }
                         }
 
                         loadFailed -> {
@@ -1169,7 +1169,7 @@ private fun WrappedCover(
         items.getOrNull(1)?.let {
             WrappedShapedArtwork(
                 it,
-                MaterialShapes.Clover4Leaf,
+                MaterialShapes.Circle,
                 visible,
                 motionEnabled,
                 Modifier.size(side * 0.32f).align(Alignment.TopStart),
@@ -1181,7 +1181,7 @@ private fun WrappedCover(
         items.getOrNull(2)?.let {
             WrappedShapedArtwork(
                 it,
-                MaterialShapes.Cookie6Sided,
+                MaterialShapes.Circle,
                 visible,
                 motionEnabled,
                 Modifier.size(side * 0.28f).align(Alignment.BottomEnd),
@@ -1191,7 +1191,7 @@ private fun WrappedCover(
             )
         }
         items.firstOrNull()?.let {
-            WrappedShapedArtwork(it, MaterialShapes.Sunny, visible, motionEnabled, Modifier.size(side * 0.6f), turnMillis = 30_000)
+            WrappedShapedArtwork(it, MaterialShapes.Circle, visible, motionEnabled, Modifier.size(side * 0.6f), turnMillis = 30_000)
         }
     }
     WrappedSticker(stringResource(Res.string.wrapped_cover_heading), palette, visible, motionEnabled)
@@ -1616,7 +1616,7 @@ private fun WrappedLeaders(
             WrappedChapter.TRACKS -> {
                 WrappedShapedArtwork(
                     lead,
-                    MaterialShapes.Cookie12Sided,
+                    MaterialShapes.Circle,
                     visible,
                     motionEnabled,
                     Modifier.size(side * 0.46f),
@@ -1627,7 +1627,7 @@ private fun WrappedLeaders(
             WrappedChapter.ARTISTS -> {
                 WrappedShapedArtwork(
                     lead,
-                    MaterialShapes.Cookie9Sided,
+                    MaterialShapes.Circle,
                     visible,
                     motionEnabled,
                     Modifier.size(side * 0.66f),
@@ -1720,17 +1720,17 @@ private fun BoxScope.WrappedRecordSleeve(
 
 private val WrappedMixShapes =
     listOf(
-        MaterialShapes.Cookie9Sided,
-        MaterialShapes.Sunny,
-        MaterialShapes.Clover4Leaf,
-        MaterialShapes.Cookie6Sided,
-        MaterialShapes.Puffy,
-        MaterialShapes.Cookie4Sided,
-        MaterialShapes.Clover8Leaf,
-        MaterialShapes.Cookie12Sided,
-        MaterialShapes.Bun,
-        MaterialShapes.Cookie7Sided,
-        MaterialShapes.SoftBurst,
+        MaterialShapes.Circle,
+        MaterialShapes.Circle,
+        MaterialShapes.Circle,
+        MaterialShapes.Circle,
+        MaterialShapes.Circle,
+        MaterialShapes.Circle,
+        MaterialShapes.Circle,
+        MaterialShapes.Circle,
+        MaterialShapes.Circle,
+        MaterialShapes.Circle,
+        MaterialShapes.Circle,
         MaterialShapes.Circle,
     )
 
@@ -1851,9 +1851,9 @@ private fun WrappedSummary(
     val formatter = rememberStatisticsFormatter()
     val trio =
         listOfNotNull(
-            state.artists.firstOrNull()?.to(MaterialShapes.Cookie9Sided),
-            state.tracks.firstOrNull()?.to(MaterialShapes.Sunny),
-            state.albums.firstOrNull()?.to(MaterialShapes.Cookie4Sided),
+            state.artists.firstOrNull()?.to(MaterialShapes.Circle),
+            state.tracks.firstOrNull()?.to(MaterialShapes.Circle),
+            state.albums.firstOrNull()?.to(MaterialShapes.Circle),
         )
     WrappedStage(WrappedPattern.WAVES, palette, motionEnabled, spin, bottomBleed = 0.dp) { side ->
         BoxWithConstraints(Modifier.fillMaxSize()) {

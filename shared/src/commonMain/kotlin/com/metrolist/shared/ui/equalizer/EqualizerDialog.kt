@@ -192,7 +192,7 @@ private fun EqualizerProfileDialog(
                                 Box(
                                     Modifier.size(120.dp).background(
                                         MaterialTheme.colorScheme.secondaryContainer,
-                                        MaterialShapes.Cookie12Sided.toPolygonShape(),
+                                        MaterialShapes.Circle.toPolygonShape(),
                                     ),
                                     contentAlignment = Alignment.Center,
                                 ) {

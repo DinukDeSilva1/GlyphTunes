@@ -1172,7 +1172,7 @@ private fun HeroHeader(
     compact: Boolean,
     onIconDoubleTap: (() -> Unit)?,
 ) {
-    val cookie = MaterialShapes.Cookie9Sided.toPolygonShape()
+    val cookie = MaterialShapes.Circle.toPolygonShape()
     val currentDoubleTap by rememberUpdatedState(onIconDoubleTap)
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -1321,7 +1321,7 @@ private fun JoinStatusText(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (joinRequestPending) {
-                LoadingIndicator(modifier = Modifier.size(18.dp))
+                com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Text(

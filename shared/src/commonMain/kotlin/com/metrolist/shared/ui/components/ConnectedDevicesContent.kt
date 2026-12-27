@@ -281,7 +281,7 @@ private fun DeviceEmblem(large: Boolean = false) {
         Modifier
             .size(
                 if (large) 136.dp else 56.dp,
-            ).background(MaterialTheme.colorScheme.secondaryContainer, MaterialShapes.Cookie7Sided.toPolygonShape()),
+            ).background(MaterialTheme.colorScheme.secondaryContainer, MaterialShapes.Circle.toPolygonShape()),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -344,7 +344,7 @@ private fun ConnectedDeviceRow(
                 Text(name, style = MaterialTheme.typography.titleMedium)
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (connecting) LoadingIndicator(Modifier.size(20.dp))
+            if (connecting) com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.size(20.dp))
             if (connected) {
                 IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
                     Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.disconnect_cast))

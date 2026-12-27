@@ -1670,7 +1670,7 @@ fun LyricsView(
         }
 
         if (isLoading && lyrics.isNotEmpty()) {
-            ContainedLoadingIndicator(Modifier.align(Alignment.TopCenter).padding(16.dp).size(32.dp))
+            com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.align(Alignment.TopCenter).padding(16.dp).size(32.dp))
         }
 
         if (isSelectionMode) {

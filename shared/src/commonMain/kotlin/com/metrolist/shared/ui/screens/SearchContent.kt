@@ -594,7 +594,7 @@ private fun RecentSectionTitle(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMediumEmphasized,
+            style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f),
         )
@@ -752,7 +752,7 @@ private fun SearchSuggestionsList(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Text(
                         text = text.suggestions,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
+                        style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier =
                             Modifier
@@ -783,7 +783,7 @@ private fun SearchSuggestionsList(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Text(
                         text = text.recommended,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
+                        style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier =
                             Modifier
@@ -1192,7 +1192,7 @@ private fun SearchResultsList(
                         modifier = Modifier.fillMaxWidth().height(80.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        ContainedLoadingIndicator()
+                        com.metrolist.shared.ui.glyph.GlyphLoader()
                     }
                 }
             }
@@ -1282,37 +1282,9 @@ private fun TopResultCard(
                 .padding(horizontal = 8.dp),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceBright,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            if (mainItem.thumbnail != null) {
-                if (!supportsNativeBlur()) {
-                    BlurredArtworkBackground(
-                        url = mainItem.thumbnail,
-                        modifier = Modifier.matchParentSize().graphicsLayer(alpha = 0.38f),
-                        blurRadiusPx = with(LocalDensity.current) { 56.dp.toPx() },
-                        crossfade = true,
-                    )
-                } else {
-                    AsyncImage(
-                        url = mainItem.thumbnail,
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .artworkBlur(56.dp, MaterialTheme.colorScheme.surfaceBright)
-                                .graphicsLayer(alpha = 0.38f),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                Box(
-                    modifier =
-                        Modifier
-                            .matchParentSize()
-                            .background(
-                                MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.66f),
-                            ),
-                )
-            }
-
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val isWideCard = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
 
@@ -2160,7 +2132,7 @@ private fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
 ) {
-    val titleStyle = MaterialTheme.typography.headlineMediumEmphasized
+    val titleStyle = MaterialTheme.typography.headlineMedium
     val rowHeight = 64.dp
 
     Row(

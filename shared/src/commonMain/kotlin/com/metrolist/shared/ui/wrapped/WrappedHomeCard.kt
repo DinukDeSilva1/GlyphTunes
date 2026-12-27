@@ -121,7 +121,7 @@ private fun WrappedHomeCardContent(
                     Modifier
                         .matchParentSize()
                         .turn { turn.value }
-                        .background(badge, MaterialShapes.SoftBurst.toPolygonShape()),
+                        .background(badge, MaterialShapes.Circle.toPolygonShape()),
                 )
                 Text(year.takeLast(2), color = onBadge, style = wrappedLabelStyle())
             }

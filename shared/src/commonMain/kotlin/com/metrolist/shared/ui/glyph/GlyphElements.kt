@@ -122,7 +122,13 @@ fun Modifier.glyphRow(
     drawWithContent {
         drawContent()
         val hair = 1.dp.toPx()
-        drawRect(line, Offset(0f, size.height - hair), Size(size.width, hair))
+        drawRoundRect(
+            line,
+            Offset(hair / 2, hair / 2),
+            Size(size.width - hair, size.height - hair),
+            CornerRadius(14.dp.toPx()),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(hair),
+        )
         if (current) {
             val inset = 12.dp.toPx()
             drawRoundRect(light.copy(alpha = 0.25f), Offset(0f, inset), Size(6.dp.toPx(), size.height - inset * 2), CornerRadius(3.dp.toPx()))

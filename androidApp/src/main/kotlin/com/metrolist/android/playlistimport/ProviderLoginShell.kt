@@ -202,7 +202,7 @@ internal fun <Credentials> ProviderLoginShell(
                     },
                 )
                 if ((isPageLoading || isAuthenticating) && pageError == null && authenticationError == null) {
-                    ContainedLoadingIndicator(Modifier.align(Alignment.Center))
+                    com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.align(Alignment.Center))
                 }
                 (authenticationError ?: pageError)?.let { error ->
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {

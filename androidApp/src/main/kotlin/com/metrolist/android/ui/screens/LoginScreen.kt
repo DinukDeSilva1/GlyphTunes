@@ -674,7 +674,7 @@ fun LoginScreen(
             }
 
             if (tvWarningAccepted && isLoading && loginStage != LoginStage.SelectingAccount) {
-                ContainedLoadingIndicator(
+                com.metrolist.shared.ui.glyph.GlyphLoader(
                     modifier = Modifier.align(Alignment.Center),
                 )
             }

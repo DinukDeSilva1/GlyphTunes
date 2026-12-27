@@ -2314,7 +2314,7 @@ private fun TopBarTitle(text: String) {
         text = text,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        style = MaterialTheme.typography.titleLargeEmphasized,
+        style = MaterialTheme.typography.titleLarge,
     )
 }
 

@@ -632,7 +632,7 @@ fun PlaylistContent(
                                                     item(key = "suggestions_title") {
                                                         Text(
                                                             text = text.suggestions,
-                                                            style = MaterialTheme.typography.titleLargeEmphasized,
+                                                            style = MaterialTheme.typography.titleLarge,
                                                             modifier = Modifier.padding(16.dp),
                                                         )
                                                     }
@@ -837,7 +837,7 @@ fun PlaylistContent(
                                     Box(itemModifier) {
                                         Text(
                                             text = text.suggestions,
-                                            style = MaterialTheme.typography.titleLargeEmphasized,
+                                            style = MaterialTheme.typography.titleLarge,
                                             modifier = Modifier.padding(16.dp),
                                         )
                                     }
@@ -904,7 +904,7 @@ fun PlaylistContent(
             )
         }
         if (isLoading) {
-            ContainedLoadingIndicator(
+            com.metrolist.shared.ui.glyph.GlyphLoader(
                 Modifier.align(Alignment.TopCenter).padding(top = contentPadding.calculateTopPadding()),
             )
         }

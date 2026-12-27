@@ -317,13 +317,13 @@ private fun isShowProfile(contributor: AboutContributor): Boolean =
 @Composable
 internal fun contributorShape(contributor: AboutContributor): Shape =
     when (contributor.avatarShape) {
-        AboutAvatarShape.COOKIE_4_SIDED -> MaterialShapes.Cookie4Sided.toPolygonShape()
-        AboutAvatarShape.COOKIE_6_SIDED -> MaterialShapes.Cookie6Sided.toPolygonShape()
-        AboutAvatarShape.COOKIE_9_SIDED -> MaterialShapes.Cookie9Sided.toPolygonShape()
-        AboutAvatarShape.BURST -> MaterialShapes.Cookie12Sided.toPolygonShape()
-        AboutAvatarShape.PUFFY_DIAMOND -> MaterialShapes.Cookie4Sided.toPolygonShape()
-        AboutAvatarShape.SUNNY -> MaterialShapes.Cookie9Sided.toPolygonShape()
-        AboutAvatarShape.GEM -> MaterialShapes.Cookie12Sided.toPolygonShape()
+        AboutAvatarShape.COOKIE_4_SIDED -> MaterialShapes.Circle.toPolygonShape()
+        AboutAvatarShape.COOKIE_6_SIDED -> MaterialShapes.Circle.toPolygonShape()
+        AboutAvatarShape.COOKIE_9_SIDED -> MaterialShapes.Circle.toPolygonShape()
+        AboutAvatarShape.BURST -> MaterialShapes.Circle.toPolygonShape()
+        AboutAvatarShape.PUFFY_DIAMOND -> MaterialShapes.Circle.toPolygonShape()
+        AboutAvatarShape.SUNNY -> MaterialShapes.Circle.toPolygonShape()
+        AboutAvatarShape.GEM -> MaterialShapes.Circle.toPolygonShape()
     }
 
 @Composable
