@@ -2,6 +2,8 @@
 
 package com.metrolist.shared.ui.navigation
 
+import com.metrolist.shared.ui.glyph.glyphBackdrop
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import com.metrolist.shared.ui.glyph.glyphStrip
@@ -356,7 +358,7 @@ fun <T> AdaptiveNavigationScaffold(
                     navigationSuiteType == NavigationSuiteType.WideNavigationRailCollapsed
             )
     val floatingBar = floatingNavigation && navigationSuiteType.isNavigationBar
-    val slimBar = !floatingBar && navigationSuiteType.isShortNavigationBar
+    val slimBar = !floatingBar && navigationSuiteType.isNavigationBar
     val customNavigation = desktopRail || floatingBar || slimBar
     val density = LocalDensity.current
 
@@ -390,7 +392,13 @@ fun <T> AdaptiveNavigationScaffold(
                         .fillMaxWidth()
                         .then(if (desktopRail) Modifier.background(MaterialTheme.colorScheme.surfaceContainer) else Modifier),
                 ) {
-                    Box(Modifier.fillMaxSize().then(if (floatingBar || slimBar) Modifier.clipToBounds() else Modifier)) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(containerColor)
+                            .glyphBackdrop(MaterialTheme.colorScheme.onSurface)
+                            .then(if (floatingBar || slimBar) Modifier.clipToBounds() else Modifier),
+                    ) {
                         // Custom navigation layouts use the same content color as a Material surface.
                         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
                     }
@@ -644,47 +652,52 @@ private fun <T> SlimNavigationBarContent(
     itemModifier: @Composable (T) -> Modifier,
     isCompact: Boolean,
 ) {
-    ShortNavigationBar(
+    val plate = androidx.compose.foundation.shape.RoundedCornerShape(30.dp)
+    Row(
         modifier =
             Modifier
+                .fillMaxWidth()
                 .background(containerColor)
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .padding(horizontal = 12.dp)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
-                .border(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant,
-                    androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-                ).height(56.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        windowInsets = WindowInsets(0),
-        arrangement =
-            if (isCompact) {
-                ShortNavigationBarArrangement.EqualWeight
-            } else {
-                ShortNavigationBarArrangement.Centered
-            },
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .background(MaterialTheme.colorScheme.surface, plate)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, plate)
+                .padding(5.dp),
     ) {
         items.forEach { item ->
             val selected = item.key == selectedKey
-            ShortNavigationBarItem(
-                selected = selected,
-                onClick = { onSelect(item.key) },
-                icon = {
-                    Icon(
-                        imageVector = if (selected) item.selectedIcon else item.icon,
-                        contentDescription = item.label,
-                    )
-                },
-                label = null,
-                iconPosition =
-                    if (isCompact) {
-                        NavigationItemIconPosition.Top
-                    } else {
-                        NavigationItemIconPosition.Start
-                    },
-                modifier = itemModifier(item.key),
+            val share by androidx.compose.animation.core.animateFloatAsState(if (selected) 1.8f else 1f)
+            val fill by androidx.compose.animation.animateColorAsState(
+                if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surface,
             )
+            val tint = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface
+            Row(
+                modifier =
+                    Modifier
+                        .weight(share)
+                        .then(itemModifier(item.key))
+                        .height(48.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+                        .background(fill)
+                        .clickable { onSelect(item.key) },
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = if (selected) item.selectedIcon else item.icon,
+                    contentDescription = item.label,
+                    tint = tint,
+                )
+                if (selected) {
+                    Text(
+                        item.label,
+                        modifier = Modifier.padding(start = 8.dp),
+                        color = tint,
+                        maxLines = 1,
+                        fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
+                    )
+                }
+            }
         }
     }
 }

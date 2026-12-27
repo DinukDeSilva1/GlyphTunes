@@ -2,6 +2,8 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.MutableTransitionState
@@ -78,15 +80,24 @@ fun PlaylistHeader(
     CollectionHeader(
         isWide = isWide,
         isMedium = isMedium,
-        modifier = modifier,
+        modifier =
+            modifier
+                .padding(12.dp)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(32.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(32.dp))
+                .padding(vertical = 8.dp),
         mediumArtworkSize = mediumArtworkSize,
-        artwork = { artworkModifier, cornerRadius ->
+        artwork = { artworkModifier, _ ->
             PlaylistHeaderArtwork(
                 playlist = playlist,
                 cover = cover ?: playlist?.let(::libraryCover),
                 previewThumbnail = previewThumbnail,
                 fallbackIcon = fallbackIcon,
-                modifier = artworkModifier.clip(RoundedCornerShape(cornerRadius)),
+                modifier =
+                    artworkModifier
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape)
+                        .padding(10.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape),
             )
         },
         actions = actions,

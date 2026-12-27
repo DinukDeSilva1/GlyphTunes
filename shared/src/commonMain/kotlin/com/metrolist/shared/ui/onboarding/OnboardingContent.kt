@@ -2,6 +2,9 @@
 
 package com.metrolist.shared.ui.onboarding
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.border
+import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -228,26 +231,45 @@ private fun OnboardingPageLayout(
                                     .heightIn(min = viewportHeight)
                                     .padding(horizontal = gutter, vertical = if (availableHeight < 500.dp) 16.dp else 32.dp),
                                 verticalArrangement = if (pageWelcome) Arrangement.Bottom else Arrangement.Top,
+                                horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 if (!pageWelcome) {
                                     Icon(
                                         pageContent.icon,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(32.dp),
+                                        modifier =
+                                            Modifier
+                                                .size(96.dp)
+                                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape)
+                                                .padding(28.dp),
                                     )
                                     Spacer(Modifier.height(24.dp))
                                 }
-                                Text(
-                                    stringResource(Res.string.onboarding_step_of, pageContent.step, pageContent.stepCount),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(bottom = 8.dp),
-                                )
+                                val stepText = stringResource(Res.string.onboarding_step_of, pageContent.step, pageContent.stepCount)
+                                Row(
+                                    Modifier.padding(bottom = 16.dp).semantics { contentDescription = stepText },
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    repeat(pageContent.stepCount) { index ->
+                                        Box(
+                                            Modifier.size(8.dp).background(
+                                                if (index + 1 == pageContent.step) {
+                                                    Color(0xFFD71921)
+                                                } else {
+                                                    MaterialTheme.colorScheme.outlineVariant
+                                                },
+                                                androidx.compose.foundation.shape.CircleShape,
+                                            ),
+                                        )
+                                    }
+                                }
                                 Text(
                                     pageContent.title,
                                     style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.Normal,
+                                    fontWeight = FontWeight.Black,
+                                    fontFamily = LocalGlyphDisplayFont.current,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     fontSize = 32.sp,
                                     lineHeight = 40.sp,
                                     modifier = Modifier.widthIn(max = 540.dp).semantics { heading() },
@@ -257,6 +279,7 @@ private fun OnboardingPageLayout(
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(top = 16.dp).widthIn(max = 540.dp),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 )
                                 val details =
                                     when (pageContent.page) {

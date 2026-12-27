@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import androidx.compose.material3.Text
 import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.lyrics
 import com.metrolist.shared.generated.resources.shuffle
@@ -185,7 +186,12 @@ internal fun PlayerBottomControls(
                         onOpenQueue()
                     },
                     if (showSleepTimerButton) {
-                        DockItem(MetrolistIcons.Default.Bedtime, sleepTimerContentDescription(sleepTimerState), sleepTimerState.isActive) {
+                        DockItem(
+                            MetrolistIcons.Default.Bedtime,
+                            sleepTimerContentDescription(sleepTimerState),
+                            sleepTimerState.isActive,
+                            text = sleepTimerState.remainingMs?.takeIf { sleepTimerState.isActive }?.let(::formatSleepTimerRemaining),
+                        ) {
                             hapticManager.perform(HapticEvent.PRESS)
                             onShowSleepTimer()
                         }
@@ -385,6 +391,7 @@ private class DockItem(
     val active: Boolean,
     val enabled: Boolean = true,
     val popupSource: Boolean = false,
+    val text: String? = null,
     val onClick: () -> Unit,
 )
 
@@ -419,8 +426,12 @@ private fun GlyphDock(items: List<DockItem>) {
                     modifier = Modifier.size(22.dp),
                     tint = content.copy(alpha = if (item.enabled) 1f else 0.38f),
                 )
-                Spacer(Modifier.height(4.dp))
-                Box(Modifier.size(4.dp).background(if (item.active) Color(0xFFD71921) else Color.Transparent, CircleShape))
+                if (item.text != null) {
+                    Text(item.text, style = MaterialTheme.typography.labelSmall, color = content, maxLines = 1)
+                } else {
+                    Spacer(Modifier.height(4.dp))
+                    Box(Modifier.size(4.dp).background(if (item.active) Color(0xFFD71921) else Color.Transparent, CircleShape))
+                }
             }
         }
     }

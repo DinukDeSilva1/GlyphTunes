@@ -60,6 +60,7 @@
 
                     <TextView
                         android:id="@+id/widget_song_title"
+                        android:fontFamily="monospace"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
@@ -72,6 +73,7 @@
 
                     <TextView
                         android:id="@+id/widget_artist_name"
+                        android:fontFamily="monospace"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
@@ -243,6 +245,7 @@
 
                 <TextView
                     android:id="@+id/widget_time_current"
+                    android:fontFamily="monospace"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
@@ -296,6 +299,7 @@
 
                 <TextView
                     android:id="@+id/widget_time_duration"
+                    android:fontFamily="monospace"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"

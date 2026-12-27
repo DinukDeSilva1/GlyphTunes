@@ -77,3 +77,11 @@ Library, playlists, widgets, onboarding, rest of Home.
 - Home: two-line greeting with day name; centred disc now-playing card; bordered chips.
 - Grid cards (Library, playlists, shelves) are bordered plates. Widgets have hairline borders. Onboarding shows the dot mark.
 - Not restructured: Library list and header, playlist header, widget and onboarding layouts.
+
+## Nothing (3a) pass (not compiled or tested)
+- Backdrop, new bottom bar, outlined mini player, round floating buttons, light splash, shorter startup wait.
+- CI build is no longer debuggable (smoother). Sleep timer countdown restored in dock.
+
+## Library, playlist, onboarding and widget pass (not compiled or tested)
+- Library header plate and bordered list rows; playlist header plate with ringed round cover.
+- Onboarding centred with step dots and dot-matrix titles. Widgets: monospace titles, rounder cards (arrangement unchanged).

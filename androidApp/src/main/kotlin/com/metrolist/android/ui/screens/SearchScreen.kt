@@ -604,9 +604,9 @@ fun SearchScreen(
                 FloatingActionButton(
                     modifier = Modifier.tvFloatingButton(),
                     onClick = { navigator.openRecognition() },
-                    shape = RoundedCornerShape(12.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    containerColor = MaterialTheme.colorScheme.onSurface,
+                    contentColor = MaterialTheme.colorScheme.surface,
                 ) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.AudioCapture,

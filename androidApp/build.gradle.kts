@@ -443,6 +443,8 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+            // Debuggable Compose apps stutter badly; this keeps the same signing and app ID.
+            isDebuggable = false
             manifestPlaceholders["appLabel"] = "@string/app_name_debug"
         }
     }

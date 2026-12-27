@@ -537,9 +537,9 @@ private fun HomeFloatingActions(
         ) {
             SmallFloatingActionButton(
                 onClick = onRecognizeMusic,
-                shape = RoundedCornerShape(8.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                shape = androidx.compose.foundation.shape.CircleShape,
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.AudioCapture,
@@ -548,7 +548,9 @@ private fun HomeFloatingActions(
             }
             FloatingActionButton(
                 onClick = onShuffle,
-                shape = RoundedCornerShape(12.dp),
+                shape = androidx.compose.foundation.shape.CircleShape,
+                containerColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = MaterialTheme.colorScheme.surface,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Rounded.Shuffle,

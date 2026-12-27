@@ -4,6 +4,7 @@
 
 package com.metrolist.shared.ui.mobile
 
+import com.metrolist.shared.ui.glyph.glyphBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -967,8 +968,12 @@ fun MobileApp(
                         }
                     },
                     // The floating bar already reserves the bottom system inset.
-                    modifier = Modifier.consumeWindowInsets(PaddingValues(bottom = floatingContentInset)),
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    modifier =
+                        Modifier
+                            .background(MaterialTheme.colorScheme.surface)
+                            .glyphBackdrop(MaterialTheme.colorScheme.onSurface)
+                            .consumeWindowInsets(PaddingValues(bottom = floatingContentInset)),
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
                     topBar = {
                         if (isTopLevelRoute) {
                             TopAppBar(

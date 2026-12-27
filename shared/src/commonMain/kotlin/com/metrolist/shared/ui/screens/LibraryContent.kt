@@ -2,6 +2,9 @@
 
 package com.metrolist.shared.ui.screens
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -854,7 +857,21 @@ private fun LibraryHeader(
             }
         }
     val visibleFilter = selectedFilter.takeIf { it in filterOptions }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val headerPlate = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, headerPlate)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, headerPlate)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            "\u25CF COLLECTION",
+            color = androidx.compose.ui.graphics.Color(0xFFD71921),
+            fontFamily = LocalGlyphDisplayFont.current,
+            style = MaterialTheme.typography.titleMedium,
+        )
         ChipShelf(
             options = filterOptions,
             selectedOption = visibleFilter,

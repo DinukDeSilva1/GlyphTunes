@@ -1239,8 +1239,15 @@ fun ListCard(
     isPlaying: Boolean = false,
     subtitleBadge: (@Composable () -> Unit)? = null,
 ) {
+    val rowPlate = RoundedCornerShape(18.dp)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 3.dp)
+            .background(MaterialTheme.colorScheme.surface, rowPlate)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, rowPlate)
+            .padding(8.dp)
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(
