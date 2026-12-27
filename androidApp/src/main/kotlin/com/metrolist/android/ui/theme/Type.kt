@@ -31,25 +31,29 @@ fun getAppTypography(): Typography {
         value = withContext(Dispatchers.IO) { resolveFontFamily(context, appFont, customFontFile, activeFontId) }
     }
     val typography = MetrolistTypography()
+    // A font the user picked wins; otherwise GlyphTunes supplies its own pair.
+    val isDefault = activeFontId.isEmpty() && font == FontFamily.Default
+    val body = if (isDefault) GlyphBodyFont else font
+    val display = if (isDefault) GlyphDisplayFont else font
 
-    return remember(typography, font) {
+    return remember(typography, body, display) {
         Typography(
-            fontFamily = font,
-            displayLarge = typography.displayLarge.copy(fontFamily = font),
-            displayMedium = typography.displayMedium.copy(fontFamily = font),
-            displaySmall = typography.displaySmall.copy(fontFamily = font),
-            headlineLarge = typography.headlineLarge.copy(fontFamily = font),
-            headlineMedium = typography.headlineMedium.copy(fontFamily = font),
-            headlineSmall = typography.headlineSmall.copy(fontFamily = font),
-            titleLarge = typography.titleLarge.copy(fontFamily = font),
-            titleMedium = typography.titleMedium.copy(fontFamily = font),
-            titleSmall = typography.titleSmall.copy(fontFamily = font),
-            bodyLarge = typography.bodyLarge.copy(fontFamily = font),
-            bodyMedium = typography.bodyMedium.copy(fontFamily = font),
-            bodySmall = typography.bodySmall.copy(fontFamily = font),
-            labelLarge = typography.labelLarge.copy(fontFamily = font),
-            labelMedium = typography.labelMedium.copy(fontFamily = font),
-            labelSmall = typography.labelSmall.copy(fontFamily = font),
+            fontFamily = body,
+            displayLarge = typography.displayLarge.copy(fontFamily = display),
+            displayMedium = typography.displayMedium.copy(fontFamily = display),
+            displaySmall = typography.displaySmall.copy(fontFamily = display),
+            headlineLarge = typography.headlineLarge.copy(fontFamily = body),
+            headlineMedium = typography.headlineMedium.copy(fontFamily = body),
+            headlineSmall = typography.headlineSmall.copy(fontFamily = body),
+            titleLarge = typography.titleLarge.copy(fontFamily = body),
+            titleMedium = typography.titleMedium.copy(fontFamily = body),
+            titleSmall = typography.titleSmall.copy(fontFamily = body),
+            bodyLarge = typography.bodyLarge.copy(fontFamily = body),
+            bodyMedium = typography.bodyMedium.copy(fontFamily = body),
+            bodySmall = typography.bodySmall.copy(fontFamily = body),
+            labelLarge = typography.labelLarge.copy(fontFamily = body),
+            labelMedium = typography.labelMedium.copy(fontFamily = body),
+            labelSmall = typography.labelSmall.copy(fontFamily = body),
         )
     }
 }

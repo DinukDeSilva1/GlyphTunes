@@ -50,6 +50,109 @@ import com.metrolist.shared.ui.theme.rememberDynamicColorScheme
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
 import com.metrolist.shared.ui.theme.themeColorScheme
 import timber.log.Timber
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
+
+private val GlyphLight = lightColorScheme(
+    primary = Color(0xFF1B1C1D),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFD9DBD8),
+    onPrimaryContainer = Color(0xFF1B1C1D),
+    inversePrimary = Color(0xFFCBCECD),
+    secondary = Color(0xFF55595C),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD9DBD8),
+    onSecondaryContainer = Color(0xFF1B1C1D),
+    tertiary = Color(0xFFB01E29),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFD9DBD8),
+    onTertiaryContainer = Color(0xFF1B1C1D),
+    background = Color(0xFFE4E5E3),
+    onBackground = Color(0xFF1B1C1D),
+    surface = Color(0xFFE4E5E3),
+    onSurface = Color(0xFF1B1C1D),
+    surfaceVariant = Color(0xFFCBCECD),
+    onSurfaceVariant = Color(0xFF55595C),
+    surfaceTint = Color(0xFF1B1C1D),
+    inverseSurface = Color(0xFF1B1C1D),
+    inverseOnSurface = Color(0xFFE4E5E3),
+    error = Color(0xFFB01E29),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFD9DBD8),
+    onErrorContainer = Color(0xFFB01E29),
+    outline = Color(0xFF8A8F92),
+    outlineVariant = Color(0xFFD4D6D3),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFE4E5E3),
+    surfaceContainerLowest = Color(0xFFE4E5E3),
+    surfaceContainerLow = Color(0xFFF6F6F4),
+    surfaceContainer = Color(0xFFF6F6F4),
+    surfaceContainerHigh = Color(0xFFFFFFFF),
+    surfaceContainerHighest = Color(0xFFEBECEA),
+    primaryFixed = Color(0xFFD9DBD8),
+    primaryFixedDim = Color(0xFFCBCECD),
+    onPrimaryFixed = Color(0xFF1B1C1D),
+    onPrimaryFixedVariant = Color(0xFF1B1C1D),
+    secondaryFixed = Color(0xFFD9DBD8),
+    secondaryFixedDim = Color(0xFFCBCECD),
+    onSecondaryFixed = Color(0xFF1B1C1D),
+    onSecondaryFixedVariant = Color(0xFF1B1C1D),
+    tertiaryFixed = Color(0xFFD9DBD8),
+    tertiaryFixedDim = Color(0xFFCBCECD),
+    onTertiaryFixed = Color(0xFF1B1C1D),
+    onTertiaryFixedVariant = Color(0xFF1B1C1D),
+)
+
+private val GlyphDark = darkColorScheme(
+    primary = Color(0xFFECEEEF),
+    onPrimary = Color(0xFF111315),
+    primaryContainer = Color(0xFF30353A),
+    onPrimaryContainer = Color(0xFFECEEEF),
+    inversePrimary = Color(0xFF3A4045),
+    secondary = Color(0xFF9AA1A6),
+    onSecondary = Color(0xFF111315),
+    secondaryContainer = Color(0xFF30353A),
+    onSecondaryContainer = Color(0xFFECEEEF),
+    tertiary = Color(0xFFFF5D68),
+    onTertiary = Color(0xFF111315),
+    tertiaryContainer = Color(0xFF30353A),
+    onTertiaryContainer = Color(0xFFECEEEF),
+    background = Color(0xFF111315),
+    onBackground = Color(0xFFECEEEF),
+    surface = Color(0xFF111315),
+    onSurface = Color(0xFFECEEEF),
+    surfaceVariant = Color(0xFF3A4045),
+    onSurfaceVariant = Color(0xFF9AA1A6),
+    surfaceTint = Color(0xFFECEEEF),
+    inverseSurface = Color(0xFFECEEEF),
+    inverseOnSurface = Color(0xFF111315),
+    error = Color(0xFFFF5D68),
+    onError = Color(0xFF111315),
+    errorContainer = Color(0xFF30353A),
+    onErrorContainer = Color(0xFFFF5D68),
+    outline = Color(0xFF6B737A),
+    outlineVariant = Color(0xFF363B40),
+    surfaceBright = Color(0xFF262A2E),
+    surfaceDim = Color(0xFF111315),
+    surfaceContainerLowest = Color(0xFF111315),
+    surfaceContainerLow = Color(0xFF1B1E21),
+    surfaceContainer = Color(0xFF1B1E21),
+    surfaceContainerHigh = Color(0xFF262A2E),
+    surfaceContainerHighest = Color(0xFF30353A),
+    primaryFixed = Color(0xFF30353A),
+    primaryFixedDim = Color(0xFF3A4045),
+    onPrimaryFixed = Color(0xFFECEEEF),
+    onPrimaryFixedVariant = Color(0xFFECEEEF),
+    secondaryFixed = Color(0xFF30353A),
+    secondaryFixedDim = Color(0xFF3A4045),
+    onSecondaryFixed = Color(0xFFECEEEF),
+    onSecondaryFixedVariant = Color(0xFFECEEEF),
+    tertiaryFixed = Color(0xFF30353A),
+    tertiaryFixedDim = Color(0xFF3A4045),
+    onTertiaryFixed = Color(0xFFECEEEF),
+    onTertiaryFixedVariant = Color(0xFFECEEEF),
+)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -65,9 +168,9 @@ fun MetrolistTheme(
     SystemBarIconContrast(darkTheme)
     val isTv = remember(context) { context.isAndroidTv() }
 
-    val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)
-    val playerDarkColorScheme =
-        if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
+    // GlyphTunes uses one fixed palette; wallpaper and artwork seeds no longer recolour the app.
+    val baseColorScheme = if (darkTheme) GlyphDark else GlyphLight
+    val playerDarkColorScheme = GlyphDark
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
@@ -93,39 +196,11 @@ fun MetrolistTheme(
             shapes = MetrolistShapes,
             motionScheme = motionScheme,
         ) {
-            CompositionLocalProvider(LocalIsTv provides isTv) {
+            CompositionLocalProvider(LocalIsTv provides isTv, LocalGlyphDisplayFont provides GlyphDisplayFont) {
                 MetrolistHapticsProvider {
                     FocusOutlineProvider(enabled = isTv, content = content)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun rememberAppColorScheme(
-    darkTheme: Boolean,
-    themeColor: Color,
-    themeColorFromArtwork: Boolean,
-    dynamicColor: Boolean,
-): ColorScheme {
-    val context = LocalContext.current
-    val contrast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rememberSystemContrast(context) else 0f
-    if (!dynamicColor || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-        return rememberDynamicColorScheme(themeColor, darkTheme, themeColorFromArtwork, contrast)
-    }
-    val paletteStyle = Settings.shared.themePaletteStyle
-    val configuration = LocalConfiguration.current
-    val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
-    return remember(context, configuration, darkTheme, contrast, paletteStyle, wallpaperSeed) {
-        val generated = { themeColorScheme(wallpaperSeed, darkTheme, paletteStyle, contrast.toDouble()) }
-        if (shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
-            systemDynamicColorScheme(context, darkTheme).orIfIllegible(darkTheme) {
-                Timber.w("System dynamic colors are illegible on %s; generating from the wallpaper seed", Build.MANUFACTURER)
-                generated()
-            }
-        } else {
-            generated()
         }
     }
 }
@@ -144,20 +219,6 @@ private fun SystemBarIconContrast(darkTheme: Boolean) {
             }
         }
     }
-}
-
-@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-@Composable
-private fun rememberSystemContrast(context: Context): Float {
-    val modeManager = remember(context) { context.getSystemService(UiModeManager::class.java) }
-    var contrast by remember(modeManager) { mutableFloatStateOf(modeManager.contrast) }
-    DisposableEffect(modeManager) {
-        val listener = UiModeManager.ContrastChangeListener { contrast = it }
-        modeManager.addContrastChangeListener(context.mainExecutor, listener)
-        contrast = modeManager.contrast
-        onDispose { modeManager.removeContrastChangeListener(listener) }
-    }
-    return contrast
 }
 
 fun Bitmap.extractThemeColor(): Color = ThemeColorExtractor().extractSeedColor(this)
