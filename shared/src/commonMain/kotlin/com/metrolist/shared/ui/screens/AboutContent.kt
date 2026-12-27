@@ -70,7 +70,7 @@ fun rememberAboutScreenText(): AboutScreenText =
         creatorSection = sharedStringResource(Res.string.credits_creator_section),
         leadsSection = sharedStringResource(Res.string.credits_leads_section),
         collaborators = sharedStringResource(Res.string.credits_collaborators_section),
-        creatorRole = sharedStringResource(Res.string.credits_creator),
+        creatorRole = "Creator of GlyphTunes",
         androidLeadRole = sharedStringResource(Res.string.credits_android_lead),
         desktopLeadRole = sharedStringResource(Res.string.credits_desktop_lead),
         discordRichPresenceRole = sharedStringResource(Res.string.discord_rpc_title),
@@ -134,12 +134,10 @@ data class AboutContributor(
 object AboutContributors {
     val lead: AboutContributor =
         AboutContributor(
-            name = "Mo Agamy",
+            name = "Dinuk De Silva",
             role = AboutContributorRole.CREATOR,
-            githubHandle = "mostafaalagamy",
-            sponsorUrl = "https://buymeacoffee.com/mostafaalagamy",
+            githubHandle = "DinukDeSilva1",
             avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
-            favoriteSongVideoId = "Mh2JWGWvy_Y",
         )
 
     val leads: List<AboutContributor> =

@@ -1345,10 +1345,7 @@ private fun RecognitionResultActions(
                         description = resolvingLabel,
                         modifier = Modifier.weight(1f),
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                        )
+                        com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = resolvingLabel,

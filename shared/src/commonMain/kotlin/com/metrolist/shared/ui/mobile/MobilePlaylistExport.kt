@@ -98,7 +98,7 @@ internal fun MobilePlaylistExportDialog(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CircularWavyProgressIndicator()
+                    com.metrolist.shared.ui.glyph.GlyphLoader()
                     Text(stringResource(Res.string.exporting_collection, playlist.title))
                 }
             } else {

@@ -599,10 +599,7 @@ private fun RecentSectionTitle(
             modifier = Modifier.weight(1f),
         )
         if (progressLabel != null) {
-            ContainedLoadingIndicator(
-                modifier = Modifier.size(48.dp),
-                label = progressLabel,
-            )
+            com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.size(48.dp))
         } else {
             IconButton(onClick = onClearClick, shapes = IconButtonDefaults.shapes()) {
                 Icon(

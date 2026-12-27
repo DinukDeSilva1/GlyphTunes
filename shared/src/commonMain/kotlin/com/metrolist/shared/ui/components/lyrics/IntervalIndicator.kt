@@ -143,7 +143,7 @@ internal fun IntervalIndicator(
         contentAlignment = Alignment.Center,
     ) {
         if (surfaceVisible && hasVisibleRing) {
-            WavyCircularProgressIndicator(
+            com.metrolist.shared.ui.glyph.GlyphProgressNote(
                 // Material3 reads this lambda for semantics and for the arc, in its draw (Android) or its draw cache (desktop, iOS).
                 // Semantics observe only the step, so accessibility updates PROGRESS_SEMANTICS_STEPS times per gap. Reads made while
                 // the ring draws observe the exact value, so the arc stays smooth where the cache captures the progress.
@@ -155,7 +155,6 @@ internal fun IntervalIndicator(
                         Snapshot.withoutReadObservation(exactProgress)
                     }
                 },
-                animate = isPlaying && visible,
                 modifier =
                     Modifier
                         .size(36.dp)
@@ -173,7 +172,6 @@ internal fun IntervalIndicator(
                             }
                         },
                 color = color,
-                trackColor = color.copy(alpha = 0.4f),
             )
         }
     }

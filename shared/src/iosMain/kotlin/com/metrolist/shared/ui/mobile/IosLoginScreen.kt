@@ -343,7 +343,7 @@ internal fun IosLoginScreen(
                 stage == IosLoginStage.CHECKING_ACCOUNTS ||
                 stage == IosLoginStage.COMPLETING
             ) {
-                ContainedLoadingIndicator(Modifier.align(Alignment.Center))
+                com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.align(Alignment.Center))
             }
 
             errorMessage?.let { message ->

@@ -372,7 +372,7 @@ fun IosPlaylistImportSettings(
 
         if (operation != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LoadingIndicator()
+                com.metrolist.shared.ui.glyph.GlyphLoader()
                 TextButton(onClick = { operation?.cancel() }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.import_cancel))
                 }

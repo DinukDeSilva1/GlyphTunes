@@ -395,7 +395,7 @@ fun LyricsEditorScreen(
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
                 if (!ready) {
-                    CircularProgressIndicator()
+                    com.metrolist.shared.ui.glyph.GlyphLoader()
                 } else {
                     if (failed) {
                         Text(

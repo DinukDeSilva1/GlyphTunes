@@ -697,7 +697,7 @@ fun LibraryContent(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.spacedBy(12.dp),
                                         ) {
-                                            ContainedLoadingIndicator(label = text.loading)
+                                            com.metrolist.shared.ui.glyph.GlyphLoader()
                                         }
                                     } else {
                                         Text(

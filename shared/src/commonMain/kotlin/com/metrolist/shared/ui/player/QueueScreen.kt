@@ -1252,7 +1252,7 @@ private fun PlaylistHeader(
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (selectedCount == 0 && isQueueLoading) {
-                        ContainedLoadingIndicator(Modifier.size(24.dp), label = stringResource(Res.string.queue_loading))
+                        com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.size(24.dp))
                     } else if (selectedCount == 0) {
                         Text(
                             text =

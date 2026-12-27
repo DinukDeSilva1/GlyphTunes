@@ -319,7 +319,7 @@ private fun crashUpdateRow(update: CrashUpdateActions): CrashRowItem {
                 announceChanges = true,
                 trailing = {
                     if (state.busy) {
-                        ContainedLoadingIndicator(Modifier.size(32.dp), label = stringResource(Res.string.crash_updates_available))
+                        com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.size(32.dp))
                     } else {
                         Button(
                             onClick = update.onUpdate,
@@ -354,7 +354,7 @@ private fun crashUploadRow(
             val label = stringResource(Res.string.crash_uploading)
             CrashRowItem(
                 title = label,
-                leading = { ContainedLoadingIndicator(Modifier.size(24.dp), label = label) },
+                leading = { com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.size(24.dp)) },
                 announceChanges = true,
             )
         }

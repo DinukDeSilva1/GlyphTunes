@@ -47,7 +47,7 @@ fun MetrolistTheme(
 ) {
     val colors = if (useDarkTheme) DarkColors else LightColors
 
-    val motionScheme = remember { MotionScheme.expressive() }
+    val motionScheme = remember { MotionScheme.standard() }
     MaterialExpressiveTheme(
         colorScheme = animateColorScheme(colors, motionScheme),
         motionScheme = motionScheme,

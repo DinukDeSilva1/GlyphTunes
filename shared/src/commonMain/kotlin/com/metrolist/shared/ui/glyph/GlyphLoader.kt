@@ -19,25 +19,37 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** A ring of eight dots with a light that runs around it. */
+/** The GlyphTunes note, loading dot by dot. */
 @Composable
 fun GlyphLoader(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
     val head by rememberInfiniteTransition(label = "glyphLoader").animateFloat(
         initialValue = 0f,
-        targetValue = 8f,
-        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart),
+        targetValue = 14f,
+        animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart),
         label = "head",
     )
+    val red = MaterialTheme.colorScheme.tertiary
     Canvas(modifier.size(48.dp)) {
-        val ring = size.minDimension * 0.34f
-        repeat(8) { i ->
-            val angle = i * PI.toFloat() / 4f
-            val age = (head - i + 8f) % 8f
-            drawCircle(
-                color = color.copy(alpha = 1f - age / 9f),
-                radius = size.minDimension * 0.07f,
-                center = Offset(center.x + ring * cos(angle), center.y + ring * sin(angle)),
-            )
+        val unit = size.minDimension / 24f
+        val dots = listOf(11 to 19, 8 to 19, 8 to 16, 11 to 16, 14 to 16, 14 to 13, 14 to 10, 14 to 7, 14 to 4, 17 to 5, 19 to 8)
+        dots.forEachIndexed { i, (x, y) ->
+            val lit = (head - i).coerceIn(0f, 1f) * (14f - head).coerceIn(0f, 1f)
+            val ink = if (i == dots.lastIndex) red else color
+            drawCircle(ink.copy(alpha = 0.12f + 0.88f * lit), 1.35f * unit, Offset(x * unit, y * unit))
+        }
+    }
+}
+
+/** The note filling dot by dot as [progress] goes from 0 to 1. */
+@Composable
+fun GlyphProgressNote(progress: () -> Float, modifier: Modifier, color: Color) {
+    Canvas(modifier) {
+        val unit = size.minDimension / 24f
+        val dots = listOf(11 to 19, 8 to 19, 8 to 16, 11 to 16, 14 to 16, 14 to 13, 14 to 10, 14 to 7, 14 to 4, 17 to 5, 19 to 8)
+        val head = progress().coerceIn(0f, 1f) * dots.size
+        dots.forEachIndexed { i, (x, y) ->
+            val lit = (head - i).coerceIn(0f, 1f)
+            drawCircle(color.copy(alpha = 0.18f + 0.82f * lit), 1.35f * unit, Offset(x * unit, y * unit))
         }
     }
 }

@@ -1245,10 +1245,7 @@ private fun VintageMiniPlayerContent(
             ) {
                 if (isPlaybackLoading) {
                     val loadingText = stringResource(Res.string.loading)
-                    LoadingIndicator(
-                        modifier = Modifier.size(32.dp).semantics { contentDescription = loadingText },
-                        color = contentColor,
-                    )
+                    com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.size(32.dp).semantics { contentDescription = loadingText })
                 } else {
                     Icon(
                         imageVector =

@@ -240,7 +240,7 @@ fun ExpressiveMediaMenuHeader(
                                     ),
                             ) {
                                 if (action.isLoading) {
-                                    ContainedLoadingIndicator(Modifier.size(28.dp), label = action.contentDescription)
+                                    com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.size(28.dp))
                                 } else {
                                     Icon(
                                         imageVector = action.icon,
@@ -258,7 +258,7 @@ fun ExpressiveMediaMenuHeader(
                                 shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
                             ) {
                                 if (action.isLoading) {
-                                    ContainedLoadingIndicator(Modifier.size(32.dp), label = action.contentDescription)
+                                    com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.size(32.dp))
                                 } else {
                                     Icon(
                                         imageVector = action.icon,
@@ -276,7 +276,7 @@ fun ExpressiveMediaMenuHeader(
                                 shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
                             ) {
                                 if (action.isLoading) {
-                                    ContainedLoadingIndicator(Modifier.size(28.dp), label = action.contentDescription)
+                                    com.metrolist.shared.ui.glyph.GlyphLoader(modifier = Modifier.size(28.dp))
                                 } else {
                                     Icon(
                                         imageVector = action.icon,

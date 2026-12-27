@@ -67,7 +67,7 @@ fun SendspinPairingHost() {
 
         is SendspinPrompt.WaitForSpeaker -> {
             PairingDialog(prompt.deviceName) {
-                CircularProgressIndicator()
+                com.metrolist.shared.ui.glyph.GlyphLoader()
                 Text(stringResource(Res.string.sendspin_confirm_on_speaker))
                 prompt.message?.let { Text(stringResource(Res.string.sendspin_speaker_message, it)) }
             }

@@ -227,7 +227,7 @@ class MainActivity : ComponentActivity() {
                             verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
                         ) {
                             @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-                            CircularWavyProgressIndicator()
+                            com.metrolist.shared.ui.glyph.GlyphLoader()
                             Text(stringResource(R.string.restore_in_progress))
                         }
                     }

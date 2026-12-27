@@ -97,7 +97,7 @@ fun LoadingScreen(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        ContainedLoadingIndicator(label = label)
+        com.metrolist.shared.ui.glyph.GlyphLoader()
     }
 }
 

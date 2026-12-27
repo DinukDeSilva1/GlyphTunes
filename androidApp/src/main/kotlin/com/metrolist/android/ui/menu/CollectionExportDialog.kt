@@ -116,7 +116,7 @@ fun CollectionExportDialog(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CircularWavyProgressIndicator()
+                    com.metrolist.shared.ui.glyph.GlyphLoader()
                     Text(stringResource(Res.string.exporting_collection, title), style = MaterialTheme.typography.titleLarge)
                 }
             }
