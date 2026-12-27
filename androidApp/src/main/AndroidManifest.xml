@@ -456,7 +456,7 @@
             android:name=".ui.screens.CrashActivity"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:theme="@style/Theme.Metrolist"
+            android:theme="@style/Theme.GlyphTunes"
             android:process=":crash" />
 
         <activity
