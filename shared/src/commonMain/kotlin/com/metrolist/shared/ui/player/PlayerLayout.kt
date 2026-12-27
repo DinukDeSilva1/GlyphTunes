@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -791,7 +792,7 @@ private fun LandscapePlayerModeSwitcher(
                 ),
         ) {
             if (isResolving && isVideoActive && LocalPlayerContentActive.current) {
-                LoadingIndicator(
+                GlyphLoader(
                     modifier = Modifier.size(18.dp),
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -817,7 +818,7 @@ private fun LandscapePlayerModeSwitcher(
                 ),
         ) {
             if (isResolving && !isVideoActive && LocalPlayerContentActive.current) {
-                LoadingIndicator(
+                GlyphLoader(
                     modifier = Modifier.size(18.dp),
                     color = MaterialTheme.colorScheme.primary,
                 )

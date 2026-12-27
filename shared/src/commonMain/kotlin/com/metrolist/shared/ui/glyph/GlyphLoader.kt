@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.glyph
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -20,8 +21,7 @@ import kotlin.math.sin
 
 /** A ring of eight dots with a light that runs around it. */
 @Composable
-fun GlyphLoader(modifier: Modifier = Modifier) {
-    val color = MaterialTheme.colorScheme.onSurface
+fun GlyphLoader(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
     val head by rememberInfiniteTransition(label = "glyphLoader").animateFloat(
         initialValue = 0f,
         targetValue = 8f,

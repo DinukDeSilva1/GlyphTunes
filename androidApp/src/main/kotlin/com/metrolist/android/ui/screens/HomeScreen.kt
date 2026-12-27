@@ -7,6 +7,7 @@
 
 package com.metrolist.android.ui.screens
 
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.size
@@ -389,7 +390,12 @@ fun HomeScreen(
                                     resume.title,
                                     style = MaterialTheme.typography.titleLarge,
                                     maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    modifier =
+                                        androidx.compose.ui.Modifier.basicMarquee(
+                                            iterations = Int.MAX_VALUE,
+                                            repeatDelayMillis = 5_000,
+                                            initialDelayMillis = 3_000,
+                                        ),
                                 )
                             }
                         }
@@ -530,32 +536,31 @@ private fun HomeFloatingActions(
         exit = fadeOut() + slideOutVertically { it / 2 },
         modifier = modifier.padding(bottom = bottomInsetState.value),
     ) {
-        Column(
+        // One outlined dock instead of two stacked floating buttons.
+        androidx.compose.material3.Surface(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            shape = androidx.compose.foundation.shape.CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            SmallFloatingActionButton(
-                onClick = onRecognizeMusic,
-                shape = androidx.compose.foundation.shape.CircleShape,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+            Column(
+                modifier = Modifier.padding(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.AudioCapture,
-                    contentDescription = stringResource(Res.string.recognize_music),
-                )
-            }
-            FloatingActionButton(
-                onClick = onShuffle,
-                shape = androidx.compose.foundation.shape.CircleShape,
-                containerColor = MaterialTheme.colorScheme.onSurface,
-                contentColor = MaterialTheme.colorScheme.surface,
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.Shuffle,
-                    contentDescription = stringResource(Res.string.shuffle),
-                )
+                androidx.compose.material3.IconButton(onClick = onRecognizeMusic) {
+                    Icon(MetrolistIcons.Outlined.AudioCapture, stringResource(Res.string.recognize_music))
+                }
+                androidx.compose.material3.FilledIconButton(
+                    onClick = onShuffle,
+                    colors =
+                        androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.onSurface,
+                            contentColor = MaterialTheme.colorScheme.surface,
+                        ),
+                ) {
+                    Icon(MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle))
+                }
             }
         }
     }

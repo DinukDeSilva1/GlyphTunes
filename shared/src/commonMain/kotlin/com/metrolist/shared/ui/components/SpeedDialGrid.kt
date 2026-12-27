@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
 import com.metrolist.shared.ui.glyph.glyphPress
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -275,6 +276,7 @@ fun SpeedDialGrid(
                 onShowSecondaryMenu =
                     onShowSpeedDialSecondaryMenu?.takeIf { enabled }?.let { menu -> { menu(item) } },
                 enabled = enabled,
+                isCurrent = item.id == currentSongId.value,
                 rollHighlight = if (canonicalHomeItemId(item) == highlightedItemKey) resultHighlight.value else 0f,
             )
         }
@@ -473,6 +475,7 @@ fun SpeedDialGridItem(
     onShowSecondaryMenu: (() -> Unit)? = null,
     enabled: Boolean = true,
     rollHighlight: Float = 0f,
+    isCurrent: Boolean = false,
 ) {
     if (item.isAiLabeled()) return
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
@@ -564,7 +567,11 @@ fun SpeedDialGridItem(
             } else if (item is AlbumItem) {
                 AlbumStatusBadges(item)
             }
+            if (isCurrent) {
+                Box(Modifier.size(7.dp).background(Color(0xFFD71921), CircleShape))
+            }
             Text(
+                fontFamily = LocalGlyphDisplayFont.current,
                 text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
@@ -582,6 +589,8 @@ fun SpeedDialGridItem(
                 )
             }
         }
+
+        Box(Modifier.matchParentSize().border(1.dp, MaterialTheme.colorScheme.outlineVariant, artworkShape))
 
         if (isPinned) {
             SpeedDialPinBadge(Modifier.align(Alignment.TopEnd).padding(6.dp))

@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.BoundsTransform
@@ -2423,7 +2424,7 @@ fun PlayerScreen(
                                                                                 .playerControlBlend(),
                                                                     ) {
                                                                         if (isResolvingToSong && LocalPlayerContentActive.current) {
-                                                                            LoadingIndicator(
+                                                                            GlyphLoader(
                                                                                 modifier = Modifier.size(18.dp),
                                                                                 color = MaterialTheme.colorScheme.primary,
                                                                             )
@@ -2446,7 +2447,7 @@ fun PlayerScreen(
                                                                         DropdownMenuItem(
                                                                             leadingIcon = {
                                                                                 if (isResolvingToSong && LocalPlayerContentActive.current) {
-                                                                                    LoadingIndicator(
+                                                                                    GlyphLoader(
                                                                                         modifier = Modifier.size(20.dp),
                                                                                         color = MaterialTheme.colorScheme.primary,
                                                                                     )
@@ -2507,7 +2508,7 @@ fun PlayerScreen(
                                                                                 .playerControlBlend(),
                                                                     ) {
                                                                         if (isResolvingToVideo && LocalPlayerContentActive.current) {
-                                                                            LoadingIndicator(
+                                                                            GlyphLoader(
                                                                                 modifier = Modifier.size(18.dp),
                                                                                 color = MaterialTheme.colorScheme.primary,
                                                                             )
@@ -2532,7 +2533,7 @@ fun PlayerScreen(
                                                                                 if (isResolvingToVideo &&
                                                                                     LocalPlayerContentActive.current
                                                                                 ) {
-                                                                                    LoadingIndicator(
+                                                                                    GlyphLoader(
                                                                                         modifier = Modifier.size(20.dp),
                                                                                         color = MaterialTheme.colorScheme.primary,
                                                                                     )
@@ -2907,13 +2908,13 @@ fun PlayerScreen(
                                                     }
                                                     if (showVideoSurface || prepareVideoSurface) {
                                                         platform.MusicVideoSurface(
-                                                            cornerRadius = 0.dp,
+                                                            cornerRadius = 24.dp,
                                                             fillContainer = true,
                                                             showControls = showVideoSurface,
                                                             showPlaceholder = showVideoSurface,
                                                             onFullscreenClick = onToggleFullscreen,
                                                             modifier =
-                                                                Modifier.requiredWidthIn(max = windowWidth),
+                                                                Modifier.requiredWidthIn(max = windowWidth - 24.dp),
                                                         )
                                                     }
                                                 }

@@ -7,6 +7,8 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.border
+import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -175,7 +177,7 @@ fun VintageClassicControls(
         ) {
             if (isLoading && showLoadingIndicator) {
                 val loadingText = stringResource(Res.string.loading)
-                LoadingIndicator(
+                GlyphLoader(
                     modifier = Modifier.size(36.dp).semantics { contentDescription = loadingText },
                     color = onButtonColor,
                 )
@@ -501,88 +503,48 @@ fun VintageAudioVideoModeSwitcher(
     containerColor: Color? = null,
     contentColor: Color? = null,
 ) {
-    val capsuleShape = RoundedCornerShape(50)
-    val isLightAppTheme = isLightPlayerAppTheme()
-    val monochromeControls = Settings.shared.monochromePlayerControls
-    val adaptive = usesAdaptiveMonochromePlayerControls()
-    val trackColor =
-        containerColor ?: if (adaptive) {
-            adaptivePlayerControlContainerColor()
-        } else if (darkBackdrop) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            classicPlayerControlContainerColor()
-        }
-    val iconColor =
-        contentColor ?: if (adaptive) {
-            adaptivePlayerControlContentColor()
-        } else if (darkBackdrop) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-            classicPlayerControlContentColor()
-        }
-    val lightSolidBackground =
-        monochromeControls &&
-            isLightAppTheme &&
-            !darkBackdrop &&
-            Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID
-    val selectedColor =
-        if (adaptive) {
-            Color.White
-        } else if (lightSolidBackground) {
-            Color.Black
-        } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
-            Color.White
-        } else {
-            MaterialTheme.colorScheme.primary
-        }
-    val selectedIconColor =
-        if (adaptive) {
-            Color.Black
-        } else if (lightSolidBackground) {
-            Color.White
-        } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
-            Color.Black
-        } else {
-            MaterialTheme.colorScheme.onPrimary
-        }
-    val blendModifier =
-        if (monochromeControls && isLightAppTheme && !darkBackdrop) Modifier else Modifier.playerControlBlend()
+    val ink = contentColor ?: if (darkBackdrop) Color.White else MaterialTheme.colorScheme.onSurface
+    val onInk = if (ink.luminance() > 0.5f) Color.Black else Color.White
+    val shape = RoundedCornerShape(50)
     Row(
-        modifier =
-            modifier
-                .then(blendModifier)
-                .width(96.dp)
-                .height(36.dp)
-                .clip(capsuleShape)
-                .background(trackColor)
-                .padding(2.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.width(168.dp).height(40.dp).border(1.dp, ink.copy(alpha = 0.25f), shape).padding(3.dp),
     ) {
-        VintageAudioVideoModeItem(
-            selected = !isVideoActive,
-            enabled = !isResolving,
-            description = songDescription,
-            icon = if (isVideoActive) MetrolistIcons.Outlined.Headphones else MetrolistIcons.Filled.Headphones,
-            showProgress = isResolving && isVideoActive,
-            contentColor = iconColor,
-            selectedContentColor = selectedIconColor,
-            selectedColor = selectedColor,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            onClick = onSongClick,
-        )
-        VintageAudioVideoModeItem(
-            selected = isVideoActive,
-            enabled = !isResolving,
-            description = videoDescription,
-            icon = if (isVideoActive) MetrolistIcons.Filled.SmartDisplay else MetrolistIcons.Outlined.SmartDisplay,
-            showProgress = isResolving && !isVideoActive,
-            contentColor = iconColor,
-            selectedContentColor = selectedIconColor,
-            selectedColor = selectedColor,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            onClick = onVideoClick,
-        )
+        listOf(false, true).forEach { video ->
+            val selected = video == isVideoActive
+            val tint = if (selected) onInk else ink
+            Row(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(shape)
+                        .background(if (selected) ink else Color.Transparent)
+                        .clickable(
+                            enabled = !isResolving && !selected,
+                            onClickLabel = if (video) videoDescription else songDescription,
+                            onClick = if (video) onVideoClick else onSongClick,
+                        ),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (isResolving && !selected) {
+                    GlyphLoader(modifier = Modifier.size(20.dp), color = tint)
+                } else {
+                    if (selected) {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.size(6.dp).background(Color(0xFFD71921), androidx.compose.foundation.shape.CircleShape),
+                        )
+                        androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
+                    }
+                    androidx.compose.material3.Text(
+                        if (video) "Video" else "Song",
+                        color = tint,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -611,7 +573,7 @@ private fun VintageAudioVideoModeItem(
         contentAlignment = Alignment.Center,
     ) {
         if (showProgress) {
-            LoadingIndicator(modifier = Modifier.size(20.dp), color = iconTint)
+            GlyphLoader(modifier = Modifier.size(24.dp), color = iconTint)
         } else {
             Icon(imageVector = icon, contentDescription = description, tint = iconTint, modifier = Modifier.size(20.dp))
         }

@@ -25,15 +25,16 @@ fun rememberTrackMarquee(
 ): Modifier {
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val active = enabled && lifecycleState == Lifecycle.State.RESUMED
-    var attempted by remember(trackId) { mutableStateOf(false) }
     var running by remember(trackId) { mutableStateOf(false) }
     LaunchedEffect(trackId, active) {
-        if (!active) {
-            running = false
-        } else if (!attempted) {
-            delay(initialDelayMillis)
-            attempted = true
+        running = false
+        if (!active) return@LaunchedEffect
+        delay(initialDelayMillis)
+        while (true) {
             running = true
+            delay(15_000L)
+            running = false
+            delay(5_000L)
         }
     }
     return if (active && running) {

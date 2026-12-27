@@ -2478,7 +2478,9 @@ private fun MobileHomeShuffleFab(
     ) {
         FloatingActionButton(
             onClick = onShuffle,
-            shape = RoundedCornerShape(16.dp),
+            shape = androidx.compose.foundation.shape.CircleShape,
+            containerColor = MaterialTheme.colorScheme.onSurface,
+            contentColor = MaterialTheme.colorScheme.surface,
         ) {
             Icon(
                 MetrolistIcons.Rounded.Shuffle,

@@ -192,7 +192,7 @@ fun MetrolistTheme(
     CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme) {
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
-            typography = getAppTypography(),
+            typography = getAppTypography().withGlyphHeadings(GlyphDisplayFont),
             shapes = MetrolistShapes,
             motionScheme = motionScheme,
         ) {
@@ -227,3 +227,16 @@ internal object SystemBarAppearance {
     var imageOwners by mutableIntStateOf(0)
     var playerLightStatusBars by mutableStateOf<Boolean?>(null)
 }
+
+/** Dot-matrix face on every screen and sheet heading. Body text stays in the reading font. */
+private fun androidx.compose.material3.Typography.withGlyphHeadings(
+    font: androidx.compose.ui.text.font.FontFamily,
+) = copy(
+    displayLarge = displayLarge.copy(fontFamily = font),
+    displayMedium = displayMedium.copy(fontFamily = font),
+    displaySmall = displaySmall.copy(fontFamily = font),
+    headlineLarge = headlineLarge.copy(fontFamily = font),
+    headlineMedium = headlineMedium.copy(fontFamily = font),
+    headlineSmall = headlineSmall.copy(fontFamily = font),
+    titleLarge = titleLarge.copy(fontFamily = font),
+)

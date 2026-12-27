@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
 import androidx.compose.foundation.border
 import com.metrolist.shared.ui.glyph.glyphRow
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -714,7 +715,8 @@ fun YTGridItem(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = displayedSong?.title ?: item.displayTitle,
+                text = (if (isCurrent) "\u25CF " else "") + (displayedSong?.title ?: item.displayTitle),
+                fontFamily = LocalGlyphDisplayFont.current,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,

@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.mixing
 
+import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Canvas
@@ -616,7 +617,7 @@ internal fun TransitionControls(
                 modifier = Modifier.weight(1f).height(CONTROL_HEIGHT),
             ) {
                 if (status == MixPreviewStatus.LOADING) {
-                    LoadingIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
+                    GlyphLoader(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
                 } else {
                     Icon(if (playing) MetrolistIcons.Filled.Stop else MetrolistIcons.Filled.PlayArrow, contentDescription = null)
                 }

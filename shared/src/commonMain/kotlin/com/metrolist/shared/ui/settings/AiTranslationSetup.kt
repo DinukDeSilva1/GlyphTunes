@@ -3,6 +3,7 @@
 
 package com.metrolist.shared.ui.settings
 
+import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -234,7 +235,7 @@ private fun SetupButton(
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
         if (loading) {
-            LoadingIndicator(Modifier.size(24.dp), color = LocalContentColor.current)
+            GlyphLoader(Modifier.size(24.dp), color = LocalContentColor.current)
             Spacer(Modifier.width(12.dp))
         }
         Text(

@@ -228,6 +228,8 @@ class App :
                     restore = { preparation.await() },
                     start = {
                         finishInfrastructure()
+                        // Build the image loader now, which warms the cover connections.
+                        get<CoroutineScope>().launch(Dispatchers.IO) { get<ImageLoader>() }
                         get<CoroutineScope>().launch(Dispatchers.IO) { cancelCallsInOfflineMode() }
                         withContext(Dispatchers.IO) {
                             playbackNetworkMonitor.start()

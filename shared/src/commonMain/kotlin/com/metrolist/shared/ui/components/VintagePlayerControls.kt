@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -200,7 +201,7 @@ fun VintagePlayerControls(
             ) {
                 if (isLoading && showLoadingIndicator) {
                     val loadingText = stringResource(Res.string.loading)
-                    LoadingIndicator(
+                    GlyphLoader(
                         modifier =
                             Modifier
                                 .size(

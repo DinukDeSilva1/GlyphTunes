@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -362,7 +363,7 @@ fun MiniPlayer(
 
                         if (isLoading && active) {
                             val loadingText = stringResource(Res.string.loading)
-                            LoadingIndicator(
+                            GlyphLoader(
                                 modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
                                 color = MaterialTheme.colorScheme.primary,
                             )
@@ -484,7 +485,7 @@ fun MiniPlayer(
                         ) {
                             if (isLoading && active) {
                                 val loadingText = stringResource(Res.string.loading)
-                                LoadingIndicator(
+                                GlyphLoader(
                                     modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
                                     color = contentColor,
                                 )

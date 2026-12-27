@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.wrapped
 
+import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -1004,7 +1005,7 @@ private fun WrappedSoundtrackButton(
         modifier = Modifier.semantics { contentDescription = label },
     ) {
         if (soundtrack.enabled && soundtrack.loading) {
-            LoadingIndicator(Modifier.size(28.dp), color = background)
+            GlyphLoader(Modifier.size(28.dp), color = background)
         } else {
             Icon(
                 if (soundtrack.enabled) MetrolistIcons.AutoMirrored.Filled.VolumeUp else MetrolistIcons.AutoMirrored.Filled.VolumeOff,

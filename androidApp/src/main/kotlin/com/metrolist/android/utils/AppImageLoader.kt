@@ -7,6 +7,7 @@
 
 package com.metrolist.android.utils
 
+import coil3.request.crossfade
 import android.content.Context
 import coil3.ImageLoader
 import coil3.annotation.ExperimentalCoilApi
@@ -39,9 +40,31 @@ fun createAppImageLoader(context: Context): ImageLoader {
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
+            // OkHttp's default of 5 requests per host makes cover grids queue up.
+            .dispatcher(
+                okhttp3.Dispatcher().apply {
+                    maxRequests = 64
+                    maxRequestsPerHost = 16
+                },
+            )
             .dns(PublicArtworkDns)
             .addNetworkInterceptor(ArtworkResponseSizeLimitInterceptor)
             .build()
+
+    // Open the cover servers' connections early, so the first covers skip DNS and TLS setup.
+    if (!Settings.shared.offlineMode) {
+        listOf("https://lh3.googleusercontent.com", "https://yt3.googleusercontent.com", "https://i.ytimg.com").forEach { host ->
+            okHttpClient
+                .newCall(okhttp3.Request.Builder().url("$host/generate_204").head().build())
+                .enqueue(
+                    object : okhttp3.Callback {
+                        override fun onFailure(call: okhttp3.Call, e: java.io.IOException) = Unit
+
+                        override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) = response.close()
+                    },
+                )
+        }
+    }
 
     lateinit var imageLoader: ImageLoader
     imageLoader =
@@ -69,7 +92,8 @@ fun createAppImageLoader(context: Context): ImageLoader {
                         .toPath(),
                     maxImageCacheSize * 1024 * 1024L,
                 )
-            }.diskCachePolicy(CachePolicy.ENABLED)
+            }.crossfade(180)
+            .diskCachePolicy(CachePolicy.ENABLED)
             .memoryCachePolicy(CachePolicy.ENABLED)
             .build()
     return imageLoader
