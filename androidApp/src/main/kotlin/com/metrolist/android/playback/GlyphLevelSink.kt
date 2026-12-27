@@ -25,6 +25,7 @@ internal class GlyphLevelSink : TeeAudioProcessor.AudioBufferSink {
     private var floor = 0f
     private var envelope = 0f
     private var heardAt = 0.0
+    private val silence = Runnable { GlyphLevel.value = 0f }
 
     override fun flush(sampleRateHz: Int, channelCount: Int, encoding: Int) {
         pcm16 = encoding == C.ENCODING_PCM_16BIT
@@ -69,5 +70,7 @@ internal class GlyphLevelSink : TeeAudioProcessor.AudioBufferSink {
         heardAt = max(heardAt + windowMs, now)
         if (heardAt - now > 2_000) heardAt = now + 500
         main.postDelayed({ GlyphLevel.value = level }, (heardAt - now).toLong())
+        main.removeCallbacks(silence)
+        main.postDelayed(silence, (heardAt - now).toLong() + 200)
     }
 }

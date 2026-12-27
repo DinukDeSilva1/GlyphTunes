@@ -164,7 +164,7 @@ fun ExpressiveFilterChip(
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
             modifier
-                .glyphUp(androidx.compose.foundation.shape.CircleShape)
+                .glyphUp(androidx.compose.foundation.shape.CircleShape, visibleHeight = chipHeight)
                 .heightIn(min = chipHeight)
                 .tvFocusHighlight(ToggleButtonDefaults.shape)
                 .semantics { this.selected = selected },

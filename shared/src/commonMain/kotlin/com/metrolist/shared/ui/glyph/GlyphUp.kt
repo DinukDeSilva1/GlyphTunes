@@ -4,31 +4,63 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.settings.Settings
 
-/** Greyish black on light themes, white on dark themes, so the light stays visible on both. */
-@Composable
-fun glyphInk(): Color = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) Color(0xFF38383B) else Color.White
+internal val GlyphInkOnLight = Color(0xFF0B0B0D)
 
-/** "Glyph Up" (beta): lights the outline of the element it is applied to. */
+/** Black on light themes, white on dark themes. */
 @Composable
-fun Modifier.glyphUp(shape: Shape): Modifier {
+fun glyphInk(): Color = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) GlyphInkOnLight else Color.White
+
+/**
+ * "Glyph Up" (beta): lights the edge of the element it is applied to, and brightens with the music.
+ * The glow is drawn inwards, so scrolling rows and parent clips cannot cut it off.
+ *
+ * [visibleHeight] is for controls such as chips, whose touch target is taller than what they draw.
+ */
+@Composable
+fun Modifier.glyphUp(
+    shape: Shape,
+    visibleHeight: Dp? = null,
+): Modifier {
     if (!Settings.shared.glyphUp) return this
     val ink = glyphInk()
     return drawWithCache {
-        val outline = shape.createOutline(size, layoutDirection, this)
-        // Wide and faint to narrow and bright reads as a glow without needing a blur.
-        val layers = listOf(10.dp to 0.05f, 6.5.dp to 0.09f, 3.5.dp to 0.18f, 1.4.dp to 0.85f)
+        val visible = visibleHeight?.toPx()
+        val padded = visible != null && size.height > visible && size.height <= 48.dp.toPx() + 1f
+        val height = if (padded) visible!! else size.height
+        val path =
+            Path().apply {
+                addOutline(shape.createOutline(Size(size.width, height), layoutDirection, this@drawWithCache))
+                translate(Offset(0f, (size.height - height) / 2f))
+            }
+        // How far each layer reaches inwards, and how strong it is.
+        val layers = listOf(9.dp to 0.04f, 7.dp to 0.05f, 5.dp to 0.07f, 3.5.dp to 0.11f, 2.4.dp to 0.18f)
+        val core = Stroke(3.dp.toPx())
         onDrawWithContent {
             drawContent()
-            layers.forEach { (width, alpha) ->
-                drawOutline(outline, ink.copy(alpha = alpha), style = Stroke(width.toPx()))
+            val level = GlyphLevel.value
+            clipPath(path) {
+                layers.forEach { (depth, alpha) ->
+                    // Stroke is centred on the edge and clipped, so twice the depth is asked for.
+                    drawPath(
+                        path,
+                        ink.copy(alpha = alpha * (0.7f + 0.9f * level)),
+                        style = Stroke(depth.toPx() * 2f * (0.75f + 0.6f * level)),
+                    )
+                }
+                drawPath(path, ink.copy(alpha = 0.75f + 0.25f * level), style = core)
             }
         }
     }

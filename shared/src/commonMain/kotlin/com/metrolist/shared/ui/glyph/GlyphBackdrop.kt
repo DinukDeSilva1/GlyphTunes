@@ -8,11 +8,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 // Faint Nothing (3a) back plate: ribbon traces, flat plates and screws. Paths are cached, so scrolling stays cheap.
 fun Modifier.glyphBackdrop(ink: Color): Modifier =
     drawWithCache {
+        // Dark ink on a light page needs more weight to be seen.
+        val weight = if (ink.luminance() < 0.5f) 2f else 1f
         val w = size.width
         val h = size.height
         val line = Stroke(1.dp.toPx())
@@ -33,11 +36,11 @@ fun Modifier.glyphBackdrop(ink: Color): Modifier =
         val screws =
             listOf(Offset(w * 0.08f, h * 0.05f), Offset(w * 0.92f, h * 0.68f), Offset(w * 0.10f, h * 0.90f))
         onDrawBehind {
-            drawRoundRect(ink.copy(alpha = 0.025f), Offset(0f, h * 0.42f), Size(w * 0.28f, h * 0.24f), CornerRadius(12.dp.toPx()))
-            ribbons.forEach { drawPath(it, ink.copy(alpha = 0.07f), style = line) }
+            drawRoundRect(ink.copy(alpha = 0.025f * weight), Offset(0f, h * 0.42f), Size(w * 0.28f, h * 0.24f), CornerRadius(12.dp.toPx()))
+            ribbons.forEach { drawPath(it, ink.copy(alpha = 0.07f * weight), style = line) }
             screws.forEach {
-                drawCircle(ink.copy(alpha = 0.10f), 9.dp.toPx(), it, style = line)
-                drawCircle(ink.copy(alpha = 0.10f), 3.dp.toPx(), it, style = line)
+                drawCircle(ink.copy(alpha = 0.10f * weight), 9.dp.toPx(), it, style = line)
+                drawCircle(ink.copy(alpha = 0.10f * weight), 3.dp.toPx(), it, style = line)
             }
         }
     }

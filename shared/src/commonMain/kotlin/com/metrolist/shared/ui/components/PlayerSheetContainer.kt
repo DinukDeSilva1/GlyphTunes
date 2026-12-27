@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.design.expressive.theme.ExpressiveMiniPlayerShape
+import com.metrolist.shared.ui.glyph.glyphUp
 import com.metrolist.shared.ui.utils.settled
 
 internal val LocalPlayerSheetContainer = staticCompositionLocalOf<PlayerSheetContainerState?> { null }
@@ -82,7 +83,7 @@ fun PlayerSheetSurface(
     SideEffect { container?.style = style }
     val shape = remember(style) { style.shape(0f) }
     val surfaceModifier =
-        modifier.then(if (onClick != null) Modifier.focusOutline(shape) else Modifier).then(
+        modifier.then(if (onClick != null) Modifier.focusOutline(shape) else Modifier).glyphUp(shape).then(
             if (container == null) {
                 Modifier
             } else {

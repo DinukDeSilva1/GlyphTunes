@@ -16,14 +16,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import kotlinx.coroutines.flow.StateFlow
 import com.metrolist.shared.ui.glyph.glyphNowRing
 import com.metrolist.shared.ui.glyph.glyphInk
 import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -498,13 +496,6 @@ private fun GlyphNowCard(
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.size(160.dp).glyphUp(CircleShape).clip(CircleShape),
-                )
-                // Spindle hole in the middle of the record.
-                Box(
-                    Modifier
-                        .size(18.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
-                        .border(1.dp, ink, CircleShape),
                 )
             }
             Text(

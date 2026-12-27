@@ -4,6 +4,7 @@ package com.metrolist.shared.ui.components
 
 import com.metrolist.shared.ui.glyph.glyphUp
 import com.metrolist.shared.ui.glyph.glyphDisc
+import com.metrolist.shared.ui.glyph.glyphInk
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -86,7 +87,7 @@ fun CrossfadeArtwork(
     val covers = if (mix && nextUrl != null) rememberMixCovers(progress) else null
     val crossfadeProgress = { if (nextUrl == null) 0f else progress().coerceIn(0f, 1f) }
     val plate = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh
-    val line = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+    val line = glyphInk().copy(alpha = 0.18f)
     Box(modifier.glyphUp(androidx.compose.foundation.shape.CircleShape).glyphDisc(plate, line), contentAlignment = Alignment.Center) {
         LoadingArtwork(
             url = currentUrl,
