@@ -37,9 +37,12 @@ internal object InternalAudioCapture {
         return audioManager.isMusicActive
     }
 
+    // Off: the microphone recognises music without Android's screen sharing prompt.
+    private const val ENABLED = false
+
     /** Returns true when internal playback capture is supported and appropriate for the current audio state. */
     fun shouldUseInternalAudio(context: Context): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+        ENABLED && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             (hasExternalAudioOutput(context) || isDeviceMediaPlaying(context))
 
     /** Emits updates whenever internal audio capture eligibility changes (device outputs or playback state). */

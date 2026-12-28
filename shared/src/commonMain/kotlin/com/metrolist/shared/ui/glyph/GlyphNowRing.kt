@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.flow.first
 import kotlin.math.PI
 import kotlin.math.abs
@@ -27,11 +28,9 @@ import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sin
 
-private val GlyphRed = Color(0xFFD71921)
-
 // Length of the red head, in degrees, and the number of steps it cools into ink over.
-private const val TAIL_DEGREES = 56f
-private const val TAIL_STEPS = 28
+private const val TAIL_DEGREES = 150f
+private const val TAIL_STEPS = 60
 
 // Seconds each value takes to cover most of the way to its target.
 private const val PROGRESS_EASE = 0.18f
@@ -72,6 +71,9 @@ fun Modifier.glyphNowRing(
         }
     }
 
+    // The same signal color as the rest of the app, including the camera ring.
+    val signal = Color(Settings.shared.signalColor.argb)
+
     return drawBehind {
         val center = Offset(size.width / 2f, size.height / 2f)
         val outer = size.minDimension / 2f
@@ -104,7 +106,11 @@ fun Modifier.glyphNowRing(
             val step = tail / TAIL_STEPS
             for (i in 0 until TAIL_STEPS) {
                 val start = sweep - tail + i * step
-                val color = lerp(ink, GlyphRed, (i + 1f) / TAIL_STEPS)
+                // Eased at both ends, so the color melts into the white with no visible start.
+                val amount = (i + 1f) / TAIL_STEPS
+                val warmth = amount * amount * (3f - 2f * amount)
+                val color = lerp(ink, signal, warmth)
+                light(signal.copy(alpha = (0.10f + 0.05f * beat) * warmth), start, min(step, sweep - start), width * 1.9f, StrokeCap.Butt)
                 // Each step overlaps the next, so no hairline shows between them.
                 light(color, start, min(step + 0.6f, sweep - start), width, StrokeCap.Butt)
             }
@@ -112,8 +118,8 @@ fun Modifier.glyphNowRing(
 
         val angle = (sweep - 90f) * PI.toFloat() / 180f
         val head = Offset(center.x + cos(angle) * ring, center.y + sin(angle) * ring)
-        drawCircle(GlyphRed.copy(alpha = 0.08f + 0.08f * beat), width * (1.4f + 0.5f * beat), head)
-        drawCircle(GlyphRed.copy(alpha = 0.20f), width * (0.95f + 0.15f * beat), head)
-        drawCircle(GlyphRed, width / 2f + 0.5.dp.toPx(), head)
+        drawCircle(signal.copy(alpha = 0.08f + 0.08f * beat), width * (1.4f + 0.5f * beat), head)
+        drawCircle(signal.copy(alpha = 0.20f), width * (0.95f + 0.15f * beat), head)
+        drawCircle(signal, width / 2f + 0.5.dp.toPx(), head)
     }
 }

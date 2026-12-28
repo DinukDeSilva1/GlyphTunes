@@ -120,6 +120,9 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.playback_unable_to_play_queued_track
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.model.RadioQueueChip
+import com.metrolist.android.overlay.CameraGlyphLyrics
+import com.metrolist.shared.repository.LyricsRepository
+import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.android.overlay.CameraGlyphOverlay
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canSwitchToAudioTrack
@@ -3386,6 +3389,7 @@ class MusicService :
     }
 
     private var cameraGlyph: CameraGlyphOverlay? = null
+    private val cameraGlyphLyrics: LyricsRepository by inject()
 
     private fun startWidgetUpdates() {
         cameraGlyph?.stop()
@@ -3397,6 +3401,23 @@ class MusicService :
                 song = { player.currentSong.value },
                 isLiked = SongLikeState::isLiked,
                 onToggleLike = ::toggleFavorite,
+                loadLyrics = { song, duration ->
+                    withContext(Dispatchers.Default) {
+                        cameraGlyphLyrics
+                            .getLyrics(
+                                videoId = song.id,
+                                title = song.title,
+                                artist = song.artists.joinToString { it.name },
+                                duration = duration,
+                                album = song.album?.name,
+                            )?.let { found ->
+                                CameraGlyphLyrics(
+                                    lines = LyricsUtils.parseLyrics(found.lyrics).filter { it.text.isNotBlank() },
+                                    offsetMs = cameraGlyphLyrics.getLyricsOffset(song.id),
+                                )
+                            }
+                    }
+                },
             ).also { it.start() }
         serviceScope.launch {
             player.currentSong.collectLatest { current ->

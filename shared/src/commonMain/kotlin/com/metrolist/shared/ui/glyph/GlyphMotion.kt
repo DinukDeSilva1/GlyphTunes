@@ -36,7 +36,7 @@ fun Modifier.glyphPress(): Modifier = composed {
 // One-time fade and rise when a block first appears.
 fun Modifier.glyphEnter(): Modifier = composed {
     val progress = remember { Animatable(0f) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { progress.animateTo(1f, tween(420, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { progress.animateTo(1f, tween(620, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
     graphicsLayer {
         alpha = progress.value
         translationY = (1f - progress.value) * 24f

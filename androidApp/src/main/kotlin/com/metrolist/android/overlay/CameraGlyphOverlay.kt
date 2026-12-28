@@ -15,15 +15,22 @@ import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings as AndroidSettings
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.text.TextUtils
 import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.animation.PathInterpolator
+import android.animation.ValueAnimator
+import android.graphics.Typeface
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -36,8 +43,10 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.metrolist.android.R
+import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.glyph.GlyphLevel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -45,11 +54,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.roundToInt
+import kotlin.math.sin
+
+/** Lyrics of one song as the small player needs them. */
+class CameraGlyphLyrics(
+    val lines: List<LyricsEntry>,
+    val offsetMs: Int,
+)
 
 /**
  * Camera Glyph (beta): a lit ring around the camera cutout with a dot under it. Tapping the dot drops a small player
- * from the camera; swiping it up, tapping outside or tapping the dot again puts it away.
+ * from the camera (swipe sideways for lyrics); swiping it up, tapping outside or tapping the dot again puts it away.
  *
  * The status bar is always drawn above app overlays, so the ring shows through it and the dot sits below it to stay
  * tappable.
@@ -61,6 +79,7 @@ class CameraGlyphOverlay(
     private val song: () -> SongItem?,
     private val isLiked: (String) -> Boolean,
     private val onToggleLike: () -> Unit,
+    private val loadLyrics: suspend (SongItem, Long?) -> CameraGlyphLyrics?,
 ) {
     private val windows = context.getSystemService(WindowManager::class.java)
     private val density = context.resources.displayMetrics.density
@@ -71,6 +90,9 @@ class CameraGlyphOverlay(
     private var dot: View? = null
     private var panel: Panel? = null
     private var shownAt: RectF? = null
+    private var closedAt = 0L
+    private var openOnTap = true
+    private var lastPage = 0
 
     fun start() {
         job?.cancel()
@@ -127,7 +149,7 @@ class CameraGlyphOverlay(
             hideAll()
             show(camera)
         }
-        ring?.fraction = songFraction()
+        ring?.invalidate()
         panel?.update()
     }
 
@@ -136,6 +158,8 @@ class CameraGlyphOverlay(
         val duration = engine.duration
         return if (duration > 0) (engine.currentPosition.toFloat() / duration).coerceIn(0f, 1f) else 0f
     }
+
+    private fun isMoving(): Boolean = player()?.isPlaying == true
 
     /** The automatic camera position, with the manual corrections applied. */
     private fun cameraBounds(): RectF? {
@@ -183,7 +207,7 @@ class CameraGlyphOverlay(
 
     @SuppressLint("ClickableViewAccessibility")
     private fun show(camera: RectF) {
-        val pad = dp(7)
+        val pad = dp(9)
         val ringWidth = (camera.width() + pad * 2).toInt()
         val ringHeight = (camera.height() + pad * 2).toInt()
         val ringView = RingView(context, camera.width(), camera.height())
@@ -191,7 +215,8 @@ class CameraGlyphOverlay(
             ringView,
             params(ringWidth, ringHeight, (camera.centerX() - ringWidth / 2f).roundToInt(), (camera.centerY() - ringHeight / 2f).roundToInt(), touchable = false),
         )
-        ringView.fraction = songFraction()
+        ringView.alpha = 0f
+        ringView.animate().alpha(1f).setDuration(600).setInterpolator(easeOut).start()
         ring = ringView
 
         val touch = dp(32)
@@ -202,7 +227,17 @@ class CameraGlyphOverlay(
                     View(context).apply { background = circle(SIGNAL) },
                     FrameLayout.LayoutParams(dp(8), dp(8), Gravity.CENTER),
                 )
-                setOnClickListener { if (panel == null) openPanel() else closePanel() }
+                // Touching the dot also counts as a touch outside the card, which may close it before the click.
+                setOnTouchListener { _, event ->
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        openOnTap = panel == null && SystemClock.uptimeMillis() - closedAt > 200
+                    }
+                    false
+                }
+                setOnClickListener {
+                    if (panel != null) closePanel() else if (openOnTap) openPanel()
+                    openOnTap = true
+                }
             }
         val dotTop = maxOf(camera.bottom.toInt() + dp(4), statusBarHeight() - dp(10))
         windows.addView(dotView, params(touch, touch, camera.centerX().toInt() - touch / 2, dotTop, touchable = true))
@@ -218,7 +253,7 @@ class CameraGlyphOverlay(
         val next = Panel()
         val x = (camera.centerX().toInt() - width / 2).coerceIn(dp(12), maxOf(dp(12), screen - width - dp(12)))
         val layout =
-            params(width, WindowManager.LayoutParams.WRAP_CONTENT, x, dotTop + dp(30), touchable = true).apply {
+            params(width, WindowManager.LayoutParams.WRAP_CONTENT, x, dotTop + dp(34), touchable = true).apply {
                 flags = flags or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
             }
         windows.addView(next.root, layout)
@@ -240,6 +275,7 @@ class CameraGlyphOverlay(
     private fun closePanel() {
         val current = panel ?: return
         panel = null
+        closedAt = SystemClock.uptimeMillis()
         current.card
             .animate()
             .alpha(0f)
@@ -309,7 +345,7 @@ class CameraGlyphOverlay(
             setColor(color)
         }
 
-    /** The Glyph light: short lit segments with a soft glow, and one in the signal color. */
+    /** The Glyph light: lit segments with a soft glow that fill with the signal color behind a bright head. */
     private inner class RingView(
         context: Context,
         private val holeWidth: Float,
@@ -320,41 +356,62 @@ class CameraGlyphOverlay(
                 style = Paint.Style.STROKE
                 strokeCap = Paint.Cap.ROUND
             }
-
-        var fraction = 0f
-            set(value) {
-                if (field != value) {
-                    field = value
-                    invalidate()
-                }
-            }
+        private val oval = RectF()
+        private var beat = 0f
+        private var lastFrame = 0L
 
         override fun onDraw(canvas: Canvas) {
+            val now = SystemClock.uptimeMillis()
+            val dt = ((now - lastFrame) / 1000f).coerceIn(0f, 0.05f)
+            lastFrame = now
+            val moving = isMoving()
+            // Swells quickly with the music and fades back slowly.
+            val level = if (moving) GlyphLevel.value.coerceIn(0f, 1f) else 0f
+            beat += (level - beat) * (1f - exp(-dt / if (level > beat) 0.05f else 0.28f))
+
             val gap = 3f * density
-            val oval =
-                RectF((width - holeWidth) / 2f - gap, (height - holeHeight) / 2f - gap, (width + holeWidth) / 2f + gap, (height + holeHeight) / 2f + gap)
+            oval.set((width - holeWidth) / 2f - gap, (height - holeHeight) / 2f - gap, (width + holeWidth) / 2f + gap, (height + holeHeight) / 2f + gap)
+            val fraction = songFraction()
             var played = fraction * SEGMENTS.sumOf { it.second.toDouble() }.toFloat()
+            var head = SEGMENTS.first().first
             SEGMENTS.forEach { (start, sweep) ->
                 val red = played.coerceIn(0f, sweep)
+                if (red > 0f) head = start + red
                 played -= red
-                arc(canvas, oval, start + red, sweep - red, Color.WHITE)
-                arc(canvas, oval, start, red, SIGNAL)
+                arc(canvas, start + red, sweep - red, Color.WHITE)
+                arc(canvas, start, red, SIGNAL)
             }
+
+            if (fraction > 0f) {
+                val angle = Math.toRadians(head.toDouble())
+                val x = oval.centerX() + oval.width() / 2f * cos(angle).toFloat()
+                val y = oval.centerY() + oval.height() / 2f * sin(angle).toFloat()
+                paint.style = Paint.Style.FILL
+                paint.color = SIGNAL
+                paint.alpha = 45 + (50 * beat).toInt()
+                canvas.drawCircle(x, y, (3.6f + 1.4f * beat) * density, paint)
+                paint.alpha = 255
+                canvas.drawCircle(x, y, 1.7f * density, paint)
+                paint.style = Paint.Style.STROKE
+            }
+            if (moving || beat > 0.01f) postInvalidateOnAnimation()
         }
 
         private fun arc(
             canvas: Canvas,
-            oval: RectF,
             start: Float,
             sweep: Float,
             color: Int,
         ) {
             if (sweep <= 0f) return
             paint.color = color
-            paint.strokeWidth = 5f * density
-            paint.alpha = 60
+            paint.strokeWidth = (6.5f + 2f * beat) * density
+            paint.alpha = 22 + (28 * beat).toInt()
             canvas.drawArc(oval, start, sweep, false, paint)
-            paint.strokeWidth = 2f * density
+            paint.strokeWidth = (4f + beat) * density
+            paint.alpha = 55 + (40 * beat).toInt()
+            canvas.drawArc(oval, start, sweep, false, paint)
+            paint.strokeWidth = 2.2f * density
             paint.alpha = 255
             canvas.drawArc(oval, start, sweep, false, paint)
         }
@@ -389,7 +446,19 @@ class CameraGlyphOverlay(
                 player()?.let { if (it.duration > 0) it.seekTo((fraction * it.duration).toLong()) }
             }
         private var artworkUrl: String? = null
+        private var lyricsSong: String? = null
+        private var lyricsJob: Job? = null
+        private val lyrics = LyricsView(context)
+        private var shownSong: String? = null
+        private var downX = 0f
         private var downY = 0f
+        private var gesture = NONE
+        private var page = lastPage.toFloat()
+        private var startPage = 0f
+        private var pageAnimation: ValueAnimator? = null
+        private val pages = mutableListOf<View>()
+        private val indicators = mutableListOf<View>()
+        private val pager = FrameLayout(context)
 
         val card: LinearLayout
         val root: FrameLayout
@@ -432,10 +501,36 @@ class CameraGlyphOverlay(
                         LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f),
                     )
                 }
+            val playerPage =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(progress, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(32)).apply { topMargin = dp(8) })
+                    addView(controls, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(64)).apply { topMargin = dp(8) })
+                }
+            lyrics.contentDescription = context.getString(R.string.lyrics)
+            pages += playerPage
+            pages += lyrics
+            pages.forEach {
+                pager.addView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            }
+            pager.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placePages() }
+            val dots =
+                LinearLayout(context).apply {
+                    gravity = Gravity.CENTER
+                    pages.indices.forEach { index ->
+                        val indicator =
+                            View(context).apply {
+                                background = circle(Color.WHITE)
+                                setOnClickListener { settle(index) }
+                            }
+                        indicators += indicator
+                        addView(indicator, LinearLayout.LayoutParams(dp(6), dp(6)).apply { setMargins(dp(4), 0, dp(4), 0) })
+                    }
+                }
             card =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(dp(20), dp(20), dp(20), dp(16))
+                    setPadding(dp(20), dp(20), dp(20), dp(12))
                     background =
                         GradientDrawable().apply {
                             setColor(SURFACE)
@@ -443,47 +538,151 @@ class CameraGlyphOverlay(
                             setStroke(dp(1), LINE)
                         }
                     addView(top)
-                    addView(progress, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(32)).apply { topMargin = dp(8) })
-                    addView(controls, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(64)).apply { topMargin = dp(4) })
+                    addView(pager, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(120)).apply { topMargin = dp(4) })
+                    addView(dots, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(16)))
                 }
             root =
                 object : FrameLayout(context) {
-                    // An upward swipe anywhere on the card pushes it back, even when it starts on a button.
+                    // Swipes work anywhere on the card, even when they start on a button.
                     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
-                        if (event.actionMasked == MotionEvent.ACTION_DOWN) downY = event.rawY
-                        return event.actionMasked == MotionEvent.ACTION_MOVE && downY - event.rawY > dp(16)
+                        if (event.actionMasked == MotionEvent.ACTION_DOWN) begin(event)
+                        if (event.actionMasked == MotionEvent.ACTION_MOVE) decide(event)
+                        return event.actionMasked == MotionEvent.ACTION_MOVE && gesture != NONE
                     }
 
                     @SuppressLint("ClickableViewAccessibility")
                     override fun onTouchEvent(event: MotionEvent): Boolean {
-                        val drag = minOf(0f, event.rawY - downY)
                         when (event.actionMasked) {
                             MotionEvent.ACTION_OUTSIDE -> closePanel()
-                            MotionEvent.ACTION_DOWN -> downY = event.rawY
-                            MotionEvent.ACTION_MOVE -> card.translationY = drag
-                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                                if (-drag > dp(40)) {
-                                    closePanel()
-                                } else {
-                                    card.animate().translationY(0f).setDuration(220).setInterpolator(easeOut).start()
-                                }
+                            MotionEvent.ACTION_DOWN -> begin(event)
+                            MotionEvent.ACTION_MOVE -> {
+                                decide(event)
+                                drag(event)
+                            }
+                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> release(event)
                         }
                         return true
                     }
                 }.apply { addView(card) }
+            settle(lastPage)
+        }
+
+        private fun begin(event: MotionEvent) {
+            downX = event.rawX
+            downY = event.rawY
+            gesture = NONE
+        }
+
+        private fun decide(event: MotionEvent) {
+            if (gesture != NONE) return
+            val dx = event.rawX - downX
+            val dy = event.rawY - downY
+            if (abs(dx) > ViewConfiguration.get(context).scaledTouchSlop && abs(dx) > abs(dy)) {
+                pageAnimation?.cancel()
+                startPage = page
+                gesture = PAGE
+            } else if (-dy > dp(16) && -dy > abs(dx)) {
+                gesture = CLOSE
+            }
+        }
+
+        private fun drag(event: MotionEvent) {
+            if (gesture == CLOSE) card.translationY = minOf(0f, event.rawY - downY)
+            if (gesture == PAGE && pager.width > 0) {
+                page = (startPage - (event.rawX - downX) / pager.width).coerceIn(0f, 1f)
+                placePages()
+                update()
+            }
+        }
+
+        private fun release(event: MotionEvent) {
+            val dx = event.rawX - downX
+            if (gesture == CLOSE) {
+                if (downY - event.rawY > dp(40)) {
+                    closePanel()
+                } else {
+                    card.animate().translationY(0f).setDuration(220).setInterpolator(easeOut).start()
+                }
+            } else if (gesture == PAGE) {
+                settle(
+                    when {
+                        dx < -dp(40) -> 1
+                        dx > dp(40) -> 0
+                        else -> page.roundToInt()
+                    },
+                )
+            }
+            gesture = NONE
+        }
+
+        private fun settle(target: Int) {
+            lastPage = target
+            pageAnimation?.cancel()
+            pageAnimation =
+                ValueAnimator.ofFloat(page, target.toFloat()).apply {
+                    duration = 320
+                    interpolator = easeOut
+                    addUpdateListener {
+                        page = it.animatedValue as Float
+                        placePages()
+                    }
+                    start()
+                }
+            update()
+        }
+
+        private fun placePages() {
+            pages.forEachIndexed { index, view ->
+                val away = index - page
+                view.translationX = away * pager.width
+                view.alpha = (1f - abs(away)).coerceIn(0f, 1f)
+                view.visibility = if (view.alpha == 0f) View.INVISIBLE else View.VISIBLE
+            }
+            indicators.forEachIndexed { index, view ->
+                val near = (1f - abs(index - page)).coerceIn(0f, 1f)
+                view.background = circle(if (near > 0.5f) SIGNAL else LINE)
+                view.scaleX = 1f + 0.4f * near
+                view.scaleY = 1f + 0.4f * near
+            }
+        }
+
+        /** Looks the lyrics up only once the lyrics page is wanted. */
+        private fun requestLyrics(current: SongItem) {
+            if (lyricsSong == current.id) return
+            lyricsSong = current.id
+            lyricsJob?.cancel()
+            lyrics.show(null, context.getString(R.string.loading))
+            val duration = player()?.duration?.takeIf { it > 0 } ?: current.duration
+            lyricsJob =
+                scope.launch(Dispatchers.Main.immediate) {
+                    val found = runCatching { loadLyrics(current, duration) }.getOrNull()
+                    if (lyricsSong == current.id) {
+                        lyrics.show(found?.takeIf { it.lines.isNotEmpty() }, context.getString(R.string.lyrics_not_found))
+                    }
+                }
         }
 
         fun update() {
             val current = song() ?: return
             val engine = player()
+            if (current.id != shownSong) {
+                if (shownSong != null) {
+                    listOf<View>(art, title, artist).forEach {
+                        it.alpha = 0f
+                        it.animate().alpha(1f).setDuration(450).setInterpolator(easeOut).start()
+                    }
+                }
+                shownSong = current.id
+            }
+            if (lastPage == 1 || page > 0f) requestLyrics(current)
+            lyrics.invalidate()
+            progress.invalidate()
             title.text = current.title
             artist.text = current.artists.joinToString { it.name }
             val playing = engine?.playWhenReady == true
             play.setImageResource(if (playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play)
             play.contentDescription = context.getString(if (playing) R.string.pause else R.string.play)
             like.setImageResource(if (isLiked(current.id)) R.drawable.ic_widget_heart_nav else R.drawable.ic_widget_heart_outline_nav)
-            val duration = engine?.duration ?: 0L
-            progress.fraction = if (duration > 0) (engine?.currentPosition ?: 0L).toFloat() / duration else 0f
             val url = current.thumbnail
             if (url != artworkUrl) {
                 artworkUrl = url
@@ -530,66 +729,176 @@ class CameraGlyphOverlay(
         }
     }
 
-    /** The segmented seek bar of the full player: tap or drag to move through the song. */
+    /** The full player's segmented glowing seek bar, redrawn every frame while the song plays. */
     private inner class ProgressDots(
         context: Context,
         private val onSeek: (Float) -> Unit,
     ) : View(context) {
         private var dragging = false
-        private var shown = 0f
-        var fraction: Float
-            get() = shown
-            set(value) {
-                // Playback updates must not pull the bar away from the finger.
-                if (!dragging) draw(value)
-            }
+        private var dragged = 0f
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-        private fun draw(value: Float) {
-            shown = value.coerceIn(0f, 1f)
-            invalidate()
-        }
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent): Boolean {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                    // Keeps the card's swipe-up gesture from taking over a drag.
+                    // Keeps the card's swipes from taking over a drag.
                     parent.requestDisallowInterceptTouchEvent(true)
                     dragging = true
-                    draw(event.x / width)
+                    dragged = (event.x / width).coerceIn(0f, 1f)
                 }
                 MotionEvent.ACTION_UP -> {
+                    onSeek((event.x / width).coerceIn(0f, 1f))
                     dragging = false
-                    draw(event.x / width)
-                    onSeek(shown)
                 }
                 MotionEvent.ACTION_CANCEL -> dragging = false
             }
+            invalidate()
             return true
         }
 
         override fun onDraw(canvas: Canvas) {
-            val count = 28
-            val space = 3f * density
-            val segment = (width - space * (count - 1)) / count
-            val head = (shown * (count - 1)).toInt()
-            val top = height / 2f - 4f * density
-            val bottom = height / 2f + 4f * density
+            val count = 32
+            val gap = 3f * density
+            val segment = (width - gap * (count - 1)) / count
+            val tall = 10f * density
+            val top = (height - tall) / 2f
+            val radius = 2f * density
+            val filled = (if (dragging) dragged else songFraction()) * count
             for (index in 0 until count) {
-                paint.color =
-                    when {
-                        index == head -> SIGNAL
-                        index < head -> Color.WHITE
-                        else -> LINE
-                    }
-                val left = index * (segment + space)
-                canvas.drawRoundRect(left, top, left + segment, bottom, 2f * density, 2f * density, paint)
+                val left = index * (segment + gap)
+                val amount = (filled - index).coerceIn(0f, 1f)
+                val head = index == filled.toInt().coerceAtMost(count - 1)
+                val lit = if (head) SIGNAL else Color.WHITE
+                paint.color = Color.WHITE
+                paint.alpha = 46
+                canvas.drawRoundRect(left, top, left + segment, top + tall, radius, radius, paint)
+                if (amount <= 0f) continue
+                paint.color = lit
+                for (layer in 1..3) {
+                    val spread = layer * 1.5f * density
+                    paint.alpha = (18 * amount).toInt()
+                    canvas.drawRoundRect(left - spread, top - spread, left + segment + spread, top + tall + spread, radius + spread, radius + spread, paint)
+                }
+                paint.alpha = 255
+                canvas.drawRoundRect(left, top, left + segment * amount, top + tall, radius, radius, paint)
             }
+            if (isMoving() && !dragging) postInvalidateOnAnimation()
+        }
+    }
+
+    /** Lyrics that glide with the song: the current line lit, its neighbours fading away. */
+    private inner class LyricsView(
+        context: Context,
+    ) : View(context) {
+        private val paint =
+            TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 17f * context.resources.displayMetrics.scaledDensity
+                typeface = Typeface.DEFAULT_BOLD
+            }
+        private var content: CameraGlyphLyrics? = null
+        private var message = ""
+        private var blocks = emptyList<StaticLayout>()
+        private var centers = FloatArray(0)
+        private var builtWidth = 0
+        private var focus = -1f
+        private var lastFrame = 0L
+        private var shownTime = 0L
+
+        fun show(
+            lyrics: CameraGlyphLyrics?,
+            fallback: String,
+        ) {
+            content = lyrics
+            message = fallback
+            builtWidth = 0
+            focus = -1f
+            shownTime = SystemClock.uptimeMillis()
+            invalidate()
+        }
+
+        private fun block(text: String): StaticLayout =
+            StaticLayout.Builder
+                .obtain(text, 0, text.length, paint, width)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setMaxLines(2)
+                .setEllipsize(TextUtils.TruncateAt.END)
+                .build()
+
+        private fun build(lines: List<LyricsEntry>) {
+            if (builtWidth == width) return
+            builtWidth = width
+            blocks = lines.map { block(it.text) }
+            var y = 0f
+            centers =
+                FloatArray(blocks.size) { index ->
+                    val tall = blocks[index].height.toFloat()
+                    val center = y + tall / 2f
+                    y += tall + 12f * density
+                    center
+                }
+        }
+
+        private fun drawBlock(
+            canvas: Canvas,
+            block: StaticLayout,
+            center: Float,
+            opacity: Float,
+        ) {
+            paint.color = Color.WHITE
+            val appear = ((SystemClock.uptimeMillis() - shownTime) / 350f).coerceIn(0f, 1f)
+            if (appear < 1f) postInvalidateOnAnimation()
+            paint.alpha = (255 * opacity.coerceIn(0f, 1f) * appear).toInt()
+            canvas.save()
+            canvas.translate(0f, center - block.height / 2f)
+            block.draw(canvas)
+            canvas.restore()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            if (width <= 0) return
+            val lines = content?.lines
+            if (lines.isNullOrEmpty()) {
+                drawBlock(canvas, block(message), height / 2f, 0.6f)
+                return
+            }
+            build(lines)
+            // Lyrics without timing drift along with the song instead.
+            val synced = lines.first().time != lines.last().time
+            val position = (player()?.currentPosition ?: 0L) + (content?.offsetMs ?: 0)
+            val target =
+                if (synced) {
+                    lines.indexOfLast { it.time <= position + 250 }.coerceAtLeast(0).toFloat()
+                } else {
+                    songFraction() * (lines.size - 1)
+                }
+            val now = SystemClock.uptimeMillis()
+            val dt = ((now - lastFrame) / 1000f).coerceIn(0f, 0.05f)
+            lastFrame = now
+            if (focus < 0f || abs(target - focus) > 4f) focus = target
+            focus += (target - focus) * (1f - exp(-dt / 0.14f))
+            if (abs(target - focus) < 0.002f) focus = target
+
+            val low = focus.toInt().coerceIn(0, lines.lastIndex)
+            val high = (low + 1).coerceAtMost(lines.lastIndex)
+            val scroll = centers[low] + (centers[high] - centers[low]) * (focus - low)
+            for (index in blocks.indices) {
+                val center = height / 2f + centers[index] - scroll
+                if (center < -blocks[index].height || center > height + blocks[index].height) continue
+                val near = if (synced) (1f - abs(index - focus)).coerceIn(0f, 1f) else 0.5f
+                // Fades out towards the top and bottom edges.
+                val edge = (1.25f - abs(center - height / 2f) / (height / 2f)).coerceIn(0f, 1f)
+                drawBlock(canvas, blocks[index], center, (0.35f + 0.65f * near) * edge)
+            }
+            if (isMoving() || focus != target) postInvalidateOnAnimation()
         }
     }
 
     private companion object {
+        const val NONE = 0
+        const val PAGE = 1
+        const val CLOSE = 2
+
         // Clockwise from the top, so the song fills them in order.
         val SEGMENTS = listOf(-80f to 70f, 10f to 70f, 100f to 70f, 190f to 70f)
         val SIGNAL: Int get() = Settings.shared.signalColor.argb.toInt()
