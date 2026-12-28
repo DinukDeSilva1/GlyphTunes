@@ -6,6 +6,8 @@ package com.metrolist.shared.ui.mobile
 
 import com.metrolist.shared.ui.glyph.glyphBackdrop
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -2029,7 +2031,14 @@ fun MobileApp(
                                 contentKey = { target ->
                                     target.second?.saveableStateKey(target.third) ?: "tab:${target.third}"
                                 },
-                                transitionSpec = { navigationMotion.transition() },
+                                transitionSpec = {
+                                    // Tabs only crossfade: a slide would drag the back plate along with the page.
+                                    if (initialState.second == null && targetState.second == null && navigationMotion.enabled) {
+                                        fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+                                    } else {
+                                        navigationMotion.transition()
+                                    }
+                                },
                                 label = "mobileNavigation",
                             ) { (_, entry, route) ->
                                 NavigationDestination(route.motionScreen, this) {

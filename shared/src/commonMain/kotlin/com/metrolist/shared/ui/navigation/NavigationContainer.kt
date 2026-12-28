@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
+import com.metrolist.shared.ui.glyph.glyphBackdrop
 
 class NavigationContainerState {
     val input = NavigationInputState()
@@ -133,7 +134,14 @@ fun NavigationDestination(
         Box(
             Modifier
                 .fillMaxSize()
-                .then(if (animating) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
+                .then(if (animating) {
+                        // The opaque page carries the same back plate, so it never pops in afterwards.
+                        Modifier
+                            .background(MaterialTheme.colorScheme.surface)
+                            .glyphBackdrop(MaterialTheme.colorScheme.onSurface)
+                    } else {
+                        Modifier
+                    })
                 .blockInput(!(input?.acceptsInput(settled) ?: settled)),
         ) { content() }
     }

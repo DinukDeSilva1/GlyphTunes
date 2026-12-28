@@ -218,7 +218,6 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.LocalPlayerImmersiveMode
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.BottomSheet
-import com.metrolist.shared.ui.glyph.GlyphInkOnLight
 import com.metrolist.shared.ui.glyph.GlyphOutline
 import com.metrolist.shared.ui.components.BottomSheetState
 import com.metrolist.shared.ui.components.COLLAPSED_ANCHOR
@@ -3625,7 +3624,7 @@ fun PlayerScreen(
 
                     if (Settings.shared.glyphOutline && isPlayerContentVisible && isScreenVisible) {
                         // Follows what is behind it: the player can be dark while the app theme is light.
-                        GlyphOutline(if (backdropIsDark.value) Color.White else GlyphInkOnLight)
+                        GlyphOutline(onDark = backdropIsDark.value)
                     }
 
                     MaterialTheme(colorScheme = playerAppColorScheme) {

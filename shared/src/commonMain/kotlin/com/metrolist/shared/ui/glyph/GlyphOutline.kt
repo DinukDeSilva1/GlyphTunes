@@ -37,12 +37,19 @@ object GlyphScreen {
     var corners by mutableStateOf<GlyphCorners?>(null)
 }
 
+private val GreyOnLight = Color(0xFF5F6368)
+
+// Many faint layers give a smooth falloff instead of visible bands.
+private val LayerWidths = listOf(44.dp, 34.dp, 26.dp, 19.dp, 13.dp, 8.dp)
+private val DarkAlphas = floatArrayOf(0.025f, 0.035f, 0.045f, 0.065f, 0.10f, 0.18f)
+private val LightAlphas = floatArrayOf(0.054f, 0.075f, 0.097f, 0.14f, 0.215f, 0.40f)
+
 /**
  * Outline Glyph (beta): one continuous light around the screen. The whole frame and the glow it
  * throws inwards swell with the beat.
  */
 @Composable
-fun GlyphOutline(ink: Color) {
+fun GlyphOutline(onDark: Boolean) {
     var level by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         var last = 0L
@@ -77,19 +84,13 @@ fun GlyphOutline(ink: Color) {
             }
         val spread = 0.45f + 0.55f * level
         val strength = 0.35f + 0.65f * level
-        // Many faint layers give a smooth falloff instead of visible bands.
-        val layers =
-            listOf(
-                44.dp to 0.025f,
-                34.dp to 0.035f,
-                26.dp to 0.045f,
-                19.dp to 0.065f,
-                13.dp to 0.10f,
-                8.dp to 0.18f,
-            )
-        layers.forEach { (width, alpha) ->
-            drawPath(path, ink.copy(alpha = alpha * strength), style = Stroke(width.toPx() * spread))
+        // A grey halo on a light page needs more opacity than white on black to look as strong.
+        val ink = if (onDark) Color.White else GreyOnLight
+        val alphas = if (onDark) DarkAlphas else LightAlphas
+        LayerWidths.forEachIndexed { index, width ->
+            drawPath(path, ink.copy(alpha = alphas[index] * strength), style = Stroke(width.toPx() * spread))
         }
-        drawPath(path, ink.copy(alpha = 0.45f + 0.55f * level), style = Stroke((3f + 1.5f * level).dp.toPx()))
+        val core = if (onDark) 0.45f + 0.55f * level else (0.81f + 0.4f * level).coerceAtMost(1f)
+        drawPath(path, ink.copy(alpha = core), style = Stroke((3f + 1.5f * level).dp.toPx()))
     }
 }

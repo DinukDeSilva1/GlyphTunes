@@ -7,8 +7,16 @@
 
 package com.metrolist.shared.ui.screens
 
+import com.metrolist.shared.ui.glyph.GlyphMark
 import com.metrolist.shared.ui.glyph.glyphUp
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,15 +61,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
@@ -100,7 +101,7 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
-    logo: Painter,
+    @Suppress("UNUSED_PARAMETER") logo: Painter,
     modifier: Modifier = Modifier,
     appName: String = "",
     version: String = BuildConfig.APP_VERSION,
@@ -224,7 +225,6 @@ fun AboutScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             AppHeaderCard(
-                logo = logo,
                 appName = appName,
                 version = version,
                 architecture = architecture,
@@ -295,7 +295,6 @@ internal fun contributorShape(contributor: AboutContributor): Shape =
 
 @Composable
 private fun AppHeaderCard(
-    logo: Painter,
     appName: String,
     version: String,
     architecture: String,
@@ -303,31 +302,43 @@ private fun AppHeaderCard(
     colorScheme: ColorScheme,
     onLogoClick: () -> Unit,
 ) {
+    val shape = RoundedCornerShape(28.dp)
     Card(
-        shape = RoundedCornerShape(28.dp),
+        shape = shape,
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(1.dp, colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .logoStripes(logo, colorScheme.primary.copy(alpha = 0.08f))
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                    .dotGrid(colorScheme.onSurface.copy(alpha = 0.09f))
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
         ) {
-            Surface(
-                onClick = onLogoClick,
-                shape = RoundedCornerShape(28.dp),
-                color = colorScheme.primaryContainer,
-                modifier = Modifier.size(112.dp),
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .size(168.dp)
+                        .recordRings(colorScheme.surfaceContainer, colorScheme.outlineVariant),
             ) {
-                Image(
-                    painter = logo,
-                    contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer, BlendMode.SrcIn),
-                    modifier = Modifier.padding(12.dp),
-                )
+                Surface(
+                    onClick = onLogoClick,
+                    shape = CircleShape,
+                    color = Color.White,
+                    border = BorderStroke(1.dp, colorScheme.outlineVariant),
+                    modifier = Modifier.size(116.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        // The dots sit right of and above the middle of their grid; the offset centres them.
+                        GlyphMark(
+                            modifier = Modifier.size(96.dp).offset(x = (-6).dp, y = 2.dp),
+                            ink = Color(0xFF1C1E21),
+                        )
+                    }
+                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -335,77 +346,77 @@ private fun AppHeaderCard(
             Text(
                 text = appName.ifBlank { stringResource(Res.string.app_name) },
                 style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
                 color = colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.size(8.dp).background(colorScheme.tertiary, CircleShape))
+            Spacer(Modifier.height(14.dp))
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                InfoBadge(
-                    version,
-                    colorScheme.surfaceContainerHighest,
-                    colorScheme.onSurfaceVariant,
-                )
-                InfoBadge(architecture, colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant)
+                InfoBadge(version, colorScheme)
+                InfoBadge(architecture, colorScheme)
                 InfoBadge(
                     stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    colorScheme.secondaryContainer,
-                    colorScheme.onSecondaryContainer,
+                    colorScheme,
                 )
             }
         }
     }
 }
 
-private fun Modifier.logoStripes(
-    logo: Painter,
-    tint: Color,
-): Modifier =
-    drawWithCache {
-        val iconSize = 20.dp.toPx()
-        val columnSpacing = 36.dp.toPx()
-        val rowSpacing = 56.dp.toPx()
-        val colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn)
-        val reach = size.width + size.height
-        onDrawBehind {
-            clipRect {
-                rotate(-45f) {
-                    var row = 0
-                    var y = center.y - reach
-                    while (y < center.y + reach) {
-                        var x = center.x - reach + if (row % 2 == 0) 0f else columnSpacing / 2
-                        while (x < center.x + reach) {
-                            translate(x, y) { with(logo) { draw(Size(iconSize, iconSize), colorFilter = colorFilter) } }
-                            x += columnSpacing
-                        }
-                        y += rowSpacing
-                        row++
-                    }
-                }
+/** A flat dot-matrix panel behind the header. */
+private fun Modifier.dotGrid(color: Color): Modifier =
+    drawBehind {
+        val step = 14.dp.toPx()
+        val radius = 1.2.dp.toPx()
+        var y = step / 2
+        while (y < size.height) {
+            var x = step / 2
+            while (x < size.width) {
+                drawCircle(color, radius, Offset(x, y))
+                x += step
             }
+            y += step
         }
+    }
+
+/** The player's record grooves, around the logo. */
+private fun Modifier.recordRings(
+    fill: Color,
+    line: Color,
+): Modifier =
+    drawBehind {
+        val outer = size.minDimension / 2
+        // A solid disc keeps the dot grid from running through the grooves.
+        drawCircle(fill, outer)
+        val stroke = Stroke(1.dp.toPx())
+        repeat(4) { drawCircle(line, outer - it * 6.dp.toPx(), style = stroke) }
     }
 
 @Composable
 private fun InfoBadge(
     label: String,
-    containerColor: Color,
-    contentColor: Color,
+    colorScheme: ColorScheme,
 ) {
-    Surface(shape = RoundedCornerShape(20.dp), color = containerColor, contentColor = contentColor) {
+    Surface(
+        shape = CircleShape,
+        color = colorScheme.surfaceContainer,
+        contentColor = colorScheme.onSurfaceVariant,
+        border = BorderStroke(1.dp, colorScheme.outlineVariant),
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
         )
     }
 }
