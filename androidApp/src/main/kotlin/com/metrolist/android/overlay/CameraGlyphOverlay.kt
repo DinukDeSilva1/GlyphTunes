@@ -9,6 +9,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PathMeasure
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
@@ -45,6 +47,7 @@ import coil3.toBitmap
 import com.metrolist.android.R
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.settings.CameraShape
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.glyph.GlyphLevel
 import kotlinx.coroutines.CoroutineScope
@@ -90,6 +93,7 @@ class CameraGlyphOverlay(
     private var dot: View? = null
     private var panel: Panel? = null
     private var shownAt: RectF? = null
+    private var shownShape: CameraShape? = null
     private var closedAt = 0L
     private var openOnTap = true
     private var lastPage = 0
@@ -109,7 +113,7 @@ class CameraGlyphOverlay(
                 launch {
                     // Move the ring as soon as a slider changes.
                     snapshotFlow {
-                        listOf(Settings.shared.cameraGlyphSize, Settings.shared.cameraGlyphOffsetX, Settings.shared.cameraGlyphOffsetY)
+                        listOf(Settings.shared.cameraShape, Settings.shared.cameraGlyphSize, Settings.shared.cameraGlyphOffsetX, Settings.shared.cameraGlyphOffsetY)
                     }.collect { sync() }
                 }
                 while (isActive) {
@@ -145,7 +149,7 @@ class CameraGlyphOverlay(
             hideAll()
             return
         }
-        if (camera != shownAt) {
+        if (camera != shownAt || Settings.shared.cameraShape != shownShape) {
             hideAll()
             show(camera)
         }
@@ -163,6 +167,7 @@ class CameraGlyphOverlay(
 
     /** The automatic camera position, with the manual corrections applied. */
     private fun cameraBounds(): RectF? {
+        if (Settings.shared.cameraShape == CameraShape.NOTCH) return notchBounds()
         val found = detectCamera() ?: return null
         val screen = context.resources.displayMetrics.widthPixels
         var height = found.height()
@@ -186,6 +191,23 @@ class CameraGlyphOverlay(
         return RectF(x - width / 2f, y - height / 2f, x + width / 2f, y + height / 2f)
     }
 
+    /** A notch hangs from the top edge, so only its width and depth matter. */
+    private fun notchBounds(): RectF {
+        val screen = context.resources.displayMetrics.widthPixels
+        val found = detectCamera()
+        val bar = statusBarHeight().toFloat()
+        // Phones that report nothing, or far too much, get a typical teardrop notch.
+        var width = found?.width()?.takeIf { it in dp(16).toFloat()..dp(64).toFloat() } ?: dp(34).toFloat()
+        var depth = found?.bottom?.takeIf { it in dp(12).toFloat()..bar * 1.2f } ?: bar * 0.85f
+        var x = found?.centerX() ?: (screen / 2f)
+        if (abs(x - screen / 2f) < screen * 0.08f) x = screen / 2f
+        val grow = Settings.shared.cameraGlyphSize * density
+        width = maxOf(width + grow, dp(16).toFloat())
+        depth = maxOf(depth + grow / 2f + Settings.shared.cameraGlyphOffsetY * density, dp(12).toFloat())
+        x += Settings.shared.cameraGlyphOffsetX * density
+        return RectF(x - width / 2f, 0f, x + width / 2f, depth)
+    }
+
     private fun detectCamera(): RectF? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         val display = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
@@ -207,13 +229,19 @@ class CameraGlyphOverlay(
 
     @SuppressLint("ClickableViewAccessibility")
     private fun show(camera: RectF) {
+        val shape = Settings.shared.cameraShape
+        val notch = shape == CameraShape.NOTCH
         val pad = dp(9)
-        val ringWidth = (camera.width() + pad * 2).toInt()
-        val ringHeight = (camera.height() + pad * 2).toInt()
-        val ringView = RingView(context, camera.width(), camera.height())
+        // The notch light also needs room for the curves that run out along the top edge.
+        val side = if (notch) pad + dp(10) else pad
+        val ringWidth = (camera.width() + side * 2).toInt()
+        val ringHeight = (camera.height() + if (notch) pad else pad * 2).toInt()
+        val ringTop = if (notch) 0 else (camera.centerY() - ringHeight / 2f).roundToInt()
+        val ringView = RingView(context, camera.width(), camera.height(), notch)
+        shownShape = shape
         windows.addView(
             ringView,
-            params(ringWidth, ringHeight, (camera.centerX() - ringWidth / 2f).roundToInt(), (camera.centerY() - ringHeight / 2f).roundToInt(), touchable = false),
+            params(ringWidth, ringHeight, (camera.centerX() - ringWidth / 2f).roundToInt(), ringTop, touchable = false),
         )
         ringView.alpha = 0f
         ringView.animate().alpha(1f).setDuration(600).setInterpolator(easeOut).start()
@@ -350,6 +378,7 @@ class CameraGlyphOverlay(
         context: Context,
         private val holeWidth: Float,
         private val holeHeight: Float,
+        private val notch: Boolean,
     ) : View(context) {
         private val paint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -357,6 +386,10 @@ class CameraGlyphOverlay(
                 strokeCap = Paint.Cap.ROUND
             }
         private val oval = RectF()
+        private val outline = Path()
+        private val measure = PathMeasure()
+        private val part = Path()
+        private val point = FloatArray(2)
         private var beat = 0f
         private var lastFrame = 0L
 
@@ -368,6 +401,12 @@ class CameraGlyphOverlay(
             // Swells quickly with the music and fades back slowly.
             val level = if (moving) GlyphLevel.value.coerceIn(0f, 1f) else 0f
             beat += (level - beat) * (1f - exp(-dt / if (level > beat) 0.05f else 0.28f))
+
+            if (notch) {
+                drawNotch(canvas)
+                if (moving || beat > 0.01f) postInvalidateOnAnimation()
+                return
+            }
 
             val gap = 3f * density
             oval.set((width - holeWidth) / 2f - gap, (height - holeHeight) / 2f - gap, (width + holeWidth) / 2f + gap, (height + holeHeight) / 2f + gap)
@@ -386,13 +425,7 @@ class CameraGlyphOverlay(
                 val angle = Math.toRadians(head.toDouble())
                 val x = oval.centerX() + oval.width() / 2f * cos(angle).toFloat()
                 val y = oval.centerY() + oval.height() / 2f * sin(angle).toFloat()
-                paint.style = Paint.Style.FILL
-                paint.color = SIGNAL
-                paint.alpha = 45 + (50 * beat).toInt()
-                canvas.drawCircle(x, y, (3.6f + 1.4f * beat) * density, paint)
-                paint.alpha = 255
-                canvas.drawCircle(x, y, 1.7f * density, paint)
-                paint.style = Paint.Style.STROKE
+                head(canvas, x, y)
             }
             if (moving || beat > 0.01f) postInvalidateOnAnimation()
         }
@@ -404,16 +437,83 @@ class CameraGlyphOverlay(
             color: Int,
         ) {
             if (sweep <= 0f) return
+            lit(color) { canvas.drawArc(oval, start, sweep, false, paint) }
+        }
+
+        /** Two soft glow passes under a solid core. */
+        private inline fun lit(
+            color: Int,
+            stroke: () -> Unit,
+        ) {
             paint.color = color
             paint.strokeWidth = (6.5f + 2f * beat) * density
             paint.alpha = 22 + (28 * beat).toInt()
-            canvas.drawArc(oval, start, sweep, false, paint)
+            stroke()
             paint.strokeWidth = (4f + beat) * density
             paint.alpha = 55 + (40 * beat).toInt()
-            canvas.drawArc(oval, start, sweep, false, paint)
+            stroke()
             paint.strokeWidth = 2.2f * density
             paint.alpha = 255
-            canvas.drawArc(oval, start, sweep, false, paint)
+            stroke()
+        }
+
+        private fun head(
+            canvas: Canvas,
+            x: Float,
+            y: Float,
+        ) {
+            paint.style = Paint.Style.FILL
+            paint.color = SIGNAL
+            paint.alpha = 45 + (50 * beat).toInt()
+            canvas.drawCircle(x, y, (3.6f + 1.4f * beat) * density, paint)
+            paint.alpha = 255
+            canvas.drawCircle(x, y, 1.7f * density, paint)
+            paint.style = Paint.Style.STROKE
+        }
+
+        /** A U around the notch that fills from left to right with the song. */
+        private fun drawNotch(canvas: Canvas) {
+            val gap = 3f * density
+            val center = width / 2f
+            val half = holeWidth / 2f + gap
+            val bottom = holeHeight + gap
+            val top = 1.5f * density
+            val flare = 7f * density
+            val radius = minOf(half, bottom - flare).coerceAtLeast(1f)
+
+            outline.rewind()
+            outline.moveTo(center - half - flare, top)
+            outline.quadTo(center - half, top, center - half, top + flare)
+            outline.arcTo(center - half, bottom - radius * 2, center - half + radius * 2, bottom, 180f, -90f, false)
+            outline.arcTo(center + half - radius * 2, bottom - radius * 2, center + half, bottom, 90f, -90f, false)
+            outline.lineTo(center + half, top + flare)
+            outline.quadTo(center + half, top, center + half + flare, top)
+            measure.setPath(outline, false)
+
+            val length = measure.length
+            val fraction = songFraction()
+            var played = fraction * NOTCH_SEGMENTS.sumOf { (it.second - it.first).toDouble() }.toFloat()
+            var headAt = 0f
+            NOTCH_SEGMENTS.forEach { (from, to) ->
+                val red = played.coerceIn(0f, to - from)
+                if (red > 0f) headAt = from + red
+                played -= red
+                segment(canvas, (from + red) * length, to * length, Color.WHITE)
+                segment(canvas, from * length, (from + red) * length, SIGNAL)
+            }
+            if (fraction > 0f && measure.getPosTan(headAt * length, point, null)) head(canvas, point[0], point[1])
+        }
+
+        private fun segment(
+            canvas: Canvas,
+            start: Float,
+            end: Float,
+            color: Int,
+        ) {
+            if (end - start <= 0.5f) return
+            part.rewind()
+            measure.getSegment(start, end, part, true)
+            lit(color) { canvas.drawPath(part, paint) }
         }
     }
 
@@ -898,6 +998,9 @@ class CameraGlyphOverlay(
         const val NONE = 0
         const val PAGE = 1
         const val CLOSE = 2
+
+        // Parts of the notch outline, as fractions of its length, with small gaps between.
+        private val NOTCH_SEGMENTS = listOf(0f to 0.31f, 0.35f to 0.65f, 0.69f to 1f)
 
         // Clockwise from the top, so the song fills them in order.
         val SEGMENTS = listOf(-80f to 70f, 10f to 70f, 100f to 70f, 190f to 70f)

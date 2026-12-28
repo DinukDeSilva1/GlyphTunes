@@ -29,6 +29,7 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.CameraShape
 import com.metrolist.shared.settings.SignalColor
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.settings.ThemeMode
@@ -155,6 +156,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.cameraGlyph,
                 ) { settings.cameraGlyph = it }
                 if (settings.cameraGlyph) {
+                    choice(
+                        id = "cameraShape",
+                        title = "Camera shape",
+                        valueLabel = settings.cameraShape.label,
+                        choices = CameraShape.entries.map { SettingsChoice(it.name, it.label) },
+                        selectedChoiceId = settings.cameraShape.name,
+                        description = "Match the glyph to your phone's front camera",
+                    ) { settings.cameraShape = CameraShape.valueOf(it) }
                     inlineSlider(
                         id = "cameraGlyphSize",
                         title = "Camera Glyph size",

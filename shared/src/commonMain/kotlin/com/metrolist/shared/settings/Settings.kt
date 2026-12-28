@@ -439,6 +439,7 @@ class Settings(
     var signalColor by preference("signalColor", SignalColor.RED)
     var recordArtwork by preference("recordArtwork", true)
     var cameraGlyph by preference("cameraGlyph", false)
+    var cameraShape by preference("cameraShape", CameraShape.CIRCLE)
     var friendsName by preference("friendsName", "")
     var friendsCode by preference("friendsCode", "")
     var friendsUid by preference("friendsUid", "")
