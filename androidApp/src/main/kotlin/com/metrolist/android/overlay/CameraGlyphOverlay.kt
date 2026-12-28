@@ -1,5 +1,7 @@
 package com.metrolist.android.overlay
 
+import com.metrolist.shared.settings.ThemeMode
+import com.metrolist.shared.ui.glyph.GlyphScreen
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -97,23 +99,30 @@ class CameraGlyphOverlay(
     private var closedAt = 0L
     private var openOnTap = true
     private var lastPage = 0
+    private var shownSignal = 0
+
+    // Colors of the small player, following the app's theme.
+    private var panelTheme = 0
+    private var ink = Color.WHITE
+    private var surface = Color.BLACK
+    private var plate = Color.DKGRAY
+    private var line = Color.GRAY
+    private var muted = Color.LTGRAY
 
     fun start() {
         job?.cancel()
         job =
             scope.launch(Dispatchers.Main.immediate) {
-                var wasEnabled: Boolean? = null
-                launch {
-                    // Ask for the permission only when the switch is turned on, never on a background start.
-                    snapshotFlow { Settings.shared.cameraGlyph }.collect { enabled ->
-                        if (enabled && wasEnabled == false && !AndroidSettings.canDrawOverlays(context)) requestPermission()
-                        wasEnabled = enabled
-                    }
-                }
                 launch {
                     // Move the ring as soon as a slider changes.
                     snapshotFlow {
                         listOf(Settings.shared.cameraShape, Settings.shared.cameraGlyphSize, Settings.shared.cameraGlyphOffsetX, Settings.shared.cameraGlyphOffsetY)
+                    }.collect { sync() }
+                }
+                launch {
+                    // Color, theme and player changes show at once.
+                    snapshotFlow {
+                        listOf(Settings.shared.signalColor, Settings.shared.themeMode, GlyphScreen.playerOpen, GlyphScreen.appVisible)
                     }.collect { sync() }
                 }
                 while (isActive) {
@@ -129,15 +138,6 @@ class CameraGlyphOverlay(
         hideAll()
     }
 
-    private fun requestPermission() {
-        runCatching {
-            context.startActivity(
-                Intent(AndroidSettings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }
-    }
-
     private fun sync() {
         val wanted =
             Settings.shared.cameraGlyph &&
@@ -149,9 +149,16 @@ class CameraGlyphOverlay(
             hideAll()
             return
         }
-        if (camera != shownAt || Settings.shared.cameraShape != shownShape) {
+        if (camera != shownAt || Settings.shared.cameraShape != shownShape || SIGNAL != shownSignal) {
             hideAll()
             show(camera)
+        }
+        // The full player already has these controls, so the dot steps aside there.
+        dot?.visibility = if (GlyphScreen.playerOpen && GlyphScreen.appVisible && panel == null) View.GONE else View.VISIBLE
+        if (panel != null && panelTheme != themeKey()) {
+            panel?.let { remove(it.root) }
+            panel = null
+            openPanel()
         }
         ring?.invalidate()
         panel?.update()
@@ -239,6 +246,7 @@ class CameraGlyphOverlay(
         val ringTop = if (notch) 0 else (camera.centerY() - ringHeight / 2f).roundToInt()
         val ringView = RingView(context, camera.width(), camera.height(), notch)
         shownShape = shape
+        shownSignal = SIGNAL
         windows.addView(
             ringView,
             params(ringWidth, ringHeight, (camera.centerX() - ringWidth / 2f).roundToInt(), ringTop, touchable = false),
@@ -278,6 +286,7 @@ class CameraGlyphOverlay(
         val dotTop = (dot?.layoutParams as? WindowManager.LayoutParams)?.y ?: camera.bottom.toInt()
         val screen = context.resources.displayMetrics.widthPixels
         val width = minOf(screen - dp(24), dp(360))
+        applyTheme()
         val next = Panel()
         val x = (camera.centerX().toInt() - width / 2).coerceIn(dp(12), maxOf(dp(12), screen - width - dp(12)))
         val layout =
@@ -298,6 +307,32 @@ class CameraGlyphOverlay(
                 animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(360).setInterpolator(easeOut).start()
             }
         }
+    }
+
+    /** 0 is light, 1 dark, 2 pure black. */
+    private fun themeKey(): Int {
+        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val dark =
+            when (Settings.shared.themeMode) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK, ThemeMode.PURE_BLACK -> true
+                ThemeMode.AUTO -> night
+            }
+        return when {
+            !dark -> 0
+            Settings.shared.isPureBlackTheme(dark) -> 2
+            else -> 1
+        }
+    }
+
+    private fun applyTheme() {
+        panelTheme = themeKey()
+        val light = panelTheme == 0
+        ink = if (light) 0xFF1B1C1E.toInt() else Color.WHITE
+        surface = when (panelTheme) { 0 -> 0xFFF6F6F4.toInt(); 1 -> 0xFF111315.toInt(); else -> Color.BLACK }
+        plate = (if (light) 0xFFE2E3E1 else 0xFF25282B).toInt()
+        line = (if (light) 0xFFD2D4D2 else 0xFF3A3E42).toInt()
+        muted = (if (light) 0xFF5F6368 else 0xFFB9BDC1).toInt()
     }
 
     private fun closePanel() {
@@ -529,17 +564,17 @@ class CameraGlyphOverlay(
                             outline: Outline,
                         ) = outline.setOval(0, 0, view.width, view.height)
                     }
-                background = circle(PLATE)
+                background = circle(plate)
             }
-        private val title = text(17f, Color.WHITE)
-        private val artist = text(13f, MUTED)
+        private val title = text(17f, ink)
+        private val artist = text(13f, muted)
         private val like = button(R.drawable.ic_widget_heart_outline_nav, R.string.action_like) { onToggleLike() }
         private val play =
             button(R.drawable.ic_widget_play, R.string.play) {
                 player()?.let { if (it.playWhenReady) it.pause() else it.play() }
             }.apply {
-                background = circle(Color.WHITE)
-                setColorFilter(SURFACE)
+                background = circle(ink)
+                setColorFilter(surface)
             }
         private val progress =
             ProgressDots(context) { fraction ->
@@ -620,7 +655,7 @@ class CameraGlyphOverlay(
                     pages.indices.forEach { index ->
                         val indicator =
                             View(context).apply {
-                                background = circle(Color.WHITE)
+                                background = circle(ink)
                                 setOnClickListener { settle(index) }
                             }
                         indicators += indicator
@@ -633,9 +668,9 @@ class CameraGlyphOverlay(
                     setPadding(dp(20), dp(20), dp(20), dp(12))
                     background =
                         GradientDrawable().apply {
-                            setColor(SURFACE)
+                            setColor(surface)
                             cornerRadius = dp(32).toFloat()
-                            setStroke(dp(1), LINE)
+                            setStroke(dp(1), line)
                         }
                     addView(top)
                     addView(pager, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(120)).apply { topMargin = dp(4) })
@@ -740,7 +775,7 @@ class CameraGlyphOverlay(
             }
             indicators.forEachIndexed { index, view ->
                 val near = (1f - abs(index - page)).coerceIn(0f, 1f)
-                view.background = circle(if (near > 0.5f) SIGNAL else LINE)
+                view.background = circle(if (near > 0.5f) SIGNAL else line)
                 view.scaleX = 1f + 0.4f * near
                 view.scaleY = 1f + 0.4f * near
             }
@@ -818,7 +853,7 @@ class CameraGlyphOverlay(
             action: () -> Unit,
         ): ImageView = ImageView(context).apply {
             setImageResource(icon)
-            setColorFilter(Color.WHITE)
+            setColorFilter(ink)
             scaleType = ImageView.ScaleType.CENTER_INSIDE
             setPadding(dp(11), dp(11), dp(11), dp(11))
             contentDescription = context.getString(label)
@@ -869,8 +904,8 @@ class CameraGlyphOverlay(
                 val left = index * (segment + gap)
                 val amount = (filled - index).coerceIn(0f, 1f)
                 val head = index == filled.toInt().coerceAtMost(count - 1)
-                val lit = if (head) SIGNAL else Color.WHITE
-                paint.color = Color.WHITE
+                val lit = if (head) SIGNAL else ink
+                paint.color = ink
                 paint.alpha = 46
                 canvas.drawRoundRect(left, top, left + segment, top + tall, radius, radius, paint)
                 if (amount <= 0f) continue
@@ -945,7 +980,7 @@ class CameraGlyphOverlay(
             center: Float,
             opacity: Float,
         ) {
-            paint.color = Color.WHITE
+            paint.color = ink
             val appear = ((SystemClock.uptimeMillis() - shownTime) / 350f).coerceIn(0f, 1f)
             if (appear < 1f) postInvalidateOnAnimation()
             paint.alpha = (255 * opacity.coerceIn(0f, 1f) * appear).toInt()
@@ -1005,9 +1040,5 @@ class CameraGlyphOverlay(
         // Clockwise from the top, so the song fills them in order.
         val SEGMENTS = listOf(-80f to 70f, 10f to 70f, 100f to 70f, 190f to 70f)
         val SIGNAL: Int get() = Settings.shared.signalColor.argb.toInt()
-        val SURFACE = 0xFF111315.toInt()
-        val PLATE = 0xFF25282B.toInt()
-        val LINE = 0xFF3A3E42.toInt()
-        val MUTED = 0xFFB9BDC1.toInt()
     }
 }

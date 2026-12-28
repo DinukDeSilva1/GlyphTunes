@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import androidx.compose.ui.graphics.Color
 import kotlinx.datetime.toLocalDateTime
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -277,7 +278,7 @@ fun HomeContent(
                 ) {
                     androidx.compose.material3.Text(
                         text = "\u25CF " + now.date.dayOfWeek.name,
-                        color = androidx.compose.ui.graphics.Color(0xFFD71921),
+                        color = Color(Settings.shared.signalColor.argb),
                         fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
                         fontSize = 14.sp,
                     )

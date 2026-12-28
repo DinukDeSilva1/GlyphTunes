@@ -1,5 +1,8 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.ui.geometry.CornerRadius
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.glyph.GlyphScreen
 import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.BorderStroke
@@ -50,6 +53,7 @@ internal data class PlayerSheetContainerStyle(
 ) {
     fun shape(progress: Float): Shape {
         val clamped = progress.coerceIn(0f, 1f)
+        if (Settings.shared.glyphOutline && clamped > 0f) return ScreenCornerShape(cornerRadius, clamped)
         val radius = cornerRadius * (1f - clamped)
         return if (expressive && clamped < EXPRESSIVE_SHAPE_MAX_PROGRESS) {
             val smoothing = EXPRESSIVE_SHAPE_SMOOTHNESS_PERCENT * (1f - clamped / EXPRESSIVE_SHAPE_MAX_PROGRESS)
@@ -57,6 +61,35 @@ internal data class PlayerSheetContainerStyle(
         } else {
             RoundedCornerShape(radius)
         }
+    }
+}
+
+/** Moves from the mini player's corners to the screen's, so an opening player matches the glyph border. */
+private class ScreenCornerShape(
+    private val from: Dp,
+    private val progress: Float,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
+        val start = with(density) { from.toPx() }
+        val fallback = with(density) { 28.dp.toPx() }
+        val screen = GlyphScreen.corners
+        val blend = (progress * 4f).coerceAtMost(1f)
+
+        fun radius(corner: Float?) = CornerRadius(start + ((corner?.takeIf { it > 0f } ?: fallback) - start) * blend)
+
+        return Outline.Rounded(
+            RoundRect(
+                rect = Rect(0f, 0f, size.width, size.height),
+                topLeft = radius(screen?.topLeft),
+                topRight = radius(screen?.topRight),
+                bottomRight = radius(screen?.bottomRight),
+                bottomLeft = radius(screen?.bottomLeft),
+            ),
+        )
     }
 }
 
@@ -127,7 +160,13 @@ internal fun playerSheetBounds(
     collapsed: Rect,
     expanded: Size,
     progress: Float,
-): Rect = lerp(collapsed, Rect(Offset.Zero, expanded), progress.coerceIn(0f, 1f))
+): Rect {
+    val bounds = lerp(collapsed, Rect(Offset.Zero, expanded), progress.coerceIn(0f, 1f))
+    if (!Settings.shared.glyphOutline) return bounds
+    // Reaches full width early, so the sides of the glyph border are not cut off while dragging.
+    val widen = (progress * 4f).coerceIn(0f, 1f)
+    return Rect(collapsed.left * (1f - widen), bounds.top, collapsed.right + (expanded.width - collapsed.right) * widen, bounds.bottom)
+}
 
 internal class PlayerSheetClipShape(
     private val bounds: Rect,

@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.onboarding
 
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.border
@@ -257,7 +258,7 @@ private fun OnboardingPageLayout(
                                         Box(
                                             Modifier.size(8.dp).background(
                                                 if (index + 1 == pageContent.step) {
-                                                    Color(0xFFD71921)
+                                                    Color(Settings.shared.signalColor.argb)
                                                 } else {
                                                     MaterialTheme.colorScheme.outlineVariant
                                                 },

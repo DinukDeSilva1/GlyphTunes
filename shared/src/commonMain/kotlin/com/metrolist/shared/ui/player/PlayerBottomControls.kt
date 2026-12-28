@@ -432,7 +432,7 @@ private fun GlyphDock(items: List<DockItem>) {
                     Text(item.text, style = MaterialTheme.typography.labelSmall, color = content, maxLines = 1)
                 } else {
                     Spacer(Modifier.height(4.dp))
-                    Box(Modifier.size(4.dp).background(if (item.active) Color(0xFFD71921) else Color.Transparent, CircleShape))
+                    Box(Modifier.size(4.dp).background(if (item.active) Color(Settings.shared.signalColor.argb) else Color.Transparent, CircleShape))
                 }
             }
         }

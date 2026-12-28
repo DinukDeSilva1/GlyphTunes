@@ -100,3 +100,10 @@ Library, playlists, widgets, onboarding, rest of Home.
 - Weak network / switch Wi-Fi to mobile data mid-song: no unexpected skip, bar stops with the audio.
 - Both beta switches in Settings > Appearance, in light and dark themes.
 - If the beat lights stay still, turn off audio offload (the audio is not analysed while offloaded).
+
+## Border, camera glyph and friends pass (not compiled or tested)
+- Outline Glyph frame is solid to the screen edges; the opening player takes its shape; the playlist covers it.
+- Camera mini player follows the theme; dot hides over the full player and follows the signal color.
+- Overlay permission is asked when the Camera Glyph switch is turned on.
+- Friends: send albums, copy code, empty states.
+- Debug APK is now minified with R8. If the build fails at a `minify` task, remove `isMinifyEnabled` and `proguardFiles` under `debug`.

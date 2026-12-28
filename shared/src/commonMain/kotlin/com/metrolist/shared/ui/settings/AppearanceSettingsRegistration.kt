@@ -11,6 +11,7 @@
 
 package com.metrolist.shared.ui.settings
 
+import com.metrolist.shared.ui.glyph.GlyphScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -154,7 +155,10 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     title = "Camera Glyph (Beta)",
                     description = "A light around the camera with a dot that drops a mini player. Needs display over other apps",
                     checked = settings.cameraGlyph,
-                ) { settings.cameraGlyph = it }
+                ) {
+                    settings.cameraGlyph = it
+                    if (it) GlyphScreen.requestOverlayPermission?.invoke()
+                }
                 if (settings.cameraGlyph) {
                     choice(
                         id = "cameraShape",

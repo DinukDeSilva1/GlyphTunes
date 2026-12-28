@@ -24,7 +24,9 @@ object FriendsConfig {
 
 data class Friend(val uid: String, val name: String, val now: SongItem?, val nowAt: Long, val recent: List<SongItem>)
 
-data class ChatMessage(val id: String, val from: String, val text: String, val song: SongItem?)
+data class SharedAlbum(val id: String, val title: String, val artist: String, val art: String?)
+
+data class ChatMessage(val id: String, val from: String, val text: String, val song: SongItem?, val album: SharedAlbum?)
 
 object FriendsClient {
     private val http by lazy { createHttpClient() }
@@ -166,11 +168,17 @@ object FriendsClient {
         signIn()
         val result = db(HttpMethod.Get, chat(friend), query = "&orderBy=%22%24key%22&limitToLast=60") as? JsonObject
         return result?.entries?.sortedBy { it.key }?.map { (id, value) ->
-            ChatMessage(id, value.text("from").orEmpty(), value.text("text").orEmpty(), song((value as JsonObject)["song"]))
+            val fields = value as JsonObject
+            ChatMessage(id, value.text("from").orEmpty(), value.text("text").orEmpty(), song(fields["song"]), album(fields["album"]))
         }.orEmpty()
     }
 
-    suspend fun message(friend: String, text: String, song: SongItem? = null) {
+    private fun album(json: JsonElement?): SharedAlbum? {
+        val id = json.text("id") ?: return null
+        return SharedAlbum(id, json.text("title").orEmpty(), json.text("artist").orEmpty(), json.text("art"))
+    }
+
+    suspend fun message(friend: String, text: String, song: SongItem? = null, album: SharedAlbum? = null) {
         signIn()
         db(
             HttpMethod.Post,
@@ -179,6 +187,17 @@ object FriendsClient {
                 put("from", me)
                 put("text", text)
                 if (song != null) put("song", song.toJson())
+                if (album != null) {
+                    put(
+                        "album",
+                        buildJsonObject {
+                            put("id", album.id)
+                            put("title", album.title)
+                            put("artist", album.artist)
+                            put("art", album.art.orEmpty())
+                        },
+                    )
+                }
             },
         )
     }

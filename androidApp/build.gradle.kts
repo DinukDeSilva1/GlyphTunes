@@ -445,6 +445,9 @@ android {
             applicationIdSuffix = ".debug"
             // Debuggable Compose apps stutter badly; this keeps the same signing and app ID.
             isDebuggable = false
+            // Optimized code makes the app start and scroll faster.
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             manifestPlaceholders["appLabel"] = "@string/app_name_debug"
         }
     }

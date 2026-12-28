@@ -305,7 +305,7 @@ fun ExpressiveMiniPlayer(
                             repeat(28) { i ->
                                 val angle = (i / 28f * 2 * kotlin.math.PI - kotlin.math.PI / 2).toFloat()
                                 drawCircle(
-                                    color = if (i < played) Color(0xFFD71921) else onContainer.copy(alpha = 0.25f),
+                                    color = if (i < played) Color(Settings.shared.signalColor.argb) else onContainer.copy(alpha = 0.25f),
                                     radius = 1.6.dp.toPx(),
                                     center = center + androidx.compose.ui.geometry.Offset(r * kotlin.math.cos(angle), r * kotlin.math.sin(angle)),
                                 )

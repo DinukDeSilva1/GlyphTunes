@@ -1,5 +1,9 @@
 package com.metrolist.shared.friends
 
+import com.metrolist.shared.state.GlobalYouTubeRepository
+import kotlinx.coroutines.flow.last
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -88,7 +92,11 @@ private fun ColumnScope.FriendList(attempt: (suspend () -> Unit) -> Unit, onOpen
             delay(15_000)
         }
     }
-    SelectionContainer { Text("@${Settings.shared.friendsName}  ·  your code: ${Settings.shared.friendsCode}") }
+    val clipboard = LocalClipboardManager.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SelectionContainer(Modifier.weight(1f)) { Text("@${Settings.shared.friendsName}  ·  your code: ${Settings.shared.friendsCode}") }
+        TextButton(onClick = { clipboard.setText(AnnotatedString(Settings.shared.friendsCode)) }) { Text("Copy") }
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Share my listening", Modifier.weight(1f))
         Switch(
@@ -113,6 +121,7 @@ private fun ColumnScope.FriendList(attempt: (suspend () -> Unit) -> Unit, onOpen
         ) { Text("Add") }
     }
     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (friends.isEmpty()) item { Text("No friends yet. Send someone your code, or enter theirs.") }
         items(friends, key = { it.uid }) { friend ->
             var expanded by remember { mutableStateOf(false) }
             Card(Modifier.fillMaxWidth().clickable { onOpen(friend) }) {
@@ -141,6 +150,15 @@ private fun ColumnScope.FriendList(attempt: (suspend () -> Unit) -> Unit, onOpen
 }
 
 @Composable
+private fun Sleeve(art: String?, title: String, subtitle: String, onClick: () -> Unit) {
+    Column(Modifier.width(220.dp).clickable(onClick = onClick).padding(10.dp)) {
+        AsyncImage(url = art, modifier = Modifier.size(200.dp).clip(MaterialTheme.shapes.medium), shape = MaterialTheme.shapes.medium)
+        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
 private fun SongRow(song: SongItem, onPlay: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onPlay).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         AsyncImage(url = song.thumbnail, modifier = Modifier.size(44.dp).clip(MaterialTheme.shapes.small), shape = MaterialTheme.shapes.small)
@@ -161,9 +179,9 @@ private fun ColumnScope.Chat(friend: Friend, attempt: (suspend () -> Unit) -> Un
         }
     }
 
-    fun send(text: String, song: SongItem? = null) =
+    fun send(text: String, song: SongItem? = null, album: SharedAlbum? = null) =
         attempt {
-            FriendsClient.message(friend.uid, text, song)
+            FriendsClient.message(friend.uid, text, song, album)
             messages = FriendsClient.messages(friend.uid)
         }
 
@@ -177,22 +195,33 @@ private fun ColumnScope.Chat(friend: Friend, attempt: (suspend () -> Unit) -> Un
                     shape = MaterialTheme.shapes.large,
                 ) {
                     val song = message.song
-                    if (song == null) {
+                    val album = message.album
+                    if (album != null) {
+                        Sleeve(album.art, album.title, "▶  Album · ${album.artist}") {
+                            attempt {
+                                val songs = GlobalYouTubeRepository.instance.getAlbumPages(album.id).last().songs
+                                check(songs.isNotEmpty()) { "Couldn't open that album" }
+                                playback.playQueue(songs)
+                            }
+                        }
+                    } else if (song == null) {
                         Text(message.text, Modifier.widthIn(max = 280.dp).padding(12.dp))
                     } else {
-                        // A shared song arrives as an album sleeve.
-                        Column(Modifier.width(220.dp).clickable { playback.play(song) }.padding(10.dp)) {
-                            AsyncImage(url = song.thumbnail, modifier = Modifier.size(200.dp).clip(MaterialTheme.shapes.medium), shape = MaterialTheme.shapes.medium)
-                            Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("▶  ${song.artists.joinToString { it.name }}", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+                        Sleeve(song.thumbnail, song.title, "▶  ${song.artists.joinToString { it.name }}") { playback.play(song) }
                     }
                 }
             }
         }
     }
+    if (messages.isEmpty()) Text("Say hi, or send what you're playing.", color = MaterialTheme.colorScheme.onSurfaceVariant)
     state.currentSong?.let { song ->
         AssistChip(onClick = { send("", song) }, label = { Text("♫ Send “${song.title}”", maxLines = 1, overflow = TextOverflow.Ellipsis) })
+        val tiny = song.album
+        val albumId = tiny?.id
+        if (tiny != null && albumId != null) {
+            val album = SharedAlbum(albumId, tiny.name, song.artists.joinToString { it.name }, song.thumbnail)
+            AssistChip(onClick = { send("", album = album) }, label = { Text("◎ Send album “${album.title}”", maxLines = 1, overflow = TextOverflow.Ellipsis) })
+        }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(draft, { draft = it.take(500) }, Modifier.weight(1f), placeholder = { Text("Message") }, maxLines = 4)

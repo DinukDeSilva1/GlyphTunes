@@ -532,7 +532,7 @@ fun VintageAudioVideoModeSwitcher(
                 } else {
                     if (selected) {
                         androidx.compose.foundation.layout.Box(
-                            Modifier.size(6.dp).background(Color(0xFFD71921), androidx.compose.foundation.shape.CircleShape),
+                            Modifier.size(6.dp).background(Color(Settings.shared.signalColor.argb), androidx.compose.foundation.shape.CircleShape),
                         )
                         androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
                     }

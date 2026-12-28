@@ -569,7 +569,7 @@ fun SpeedDialGridItem(
                 AlbumStatusBadges(item)
             }
             if (isCurrent) {
-                Box(Modifier.size(7.dp).background(Color(0xFFD71921), CircleShape))
+                Box(Modifier.size(7.dp).background(Color(Settings.shared.signalColor.argb), CircleShape))
             }
             Text(
                 fontFamily = LocalGlyphDisplayFont.current,

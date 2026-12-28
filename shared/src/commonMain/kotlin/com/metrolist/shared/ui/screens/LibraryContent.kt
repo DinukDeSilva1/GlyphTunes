@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import androidx.compose.ui.graphics.Color
 import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -870,7 +871,7 @@ private fun LibraryHeader(
     ) {
         Text(
             "\u25CF COLLECTION",
-            color = androidx.compose.ui.graphics.Color(0xFFD71921),
+            color = Color(Settings.shared.signalColor.argb),
             fontFamily = LocalGlyphDisplayFont.current,
             style = MaterialTheme.typography.titleMedium,
         )

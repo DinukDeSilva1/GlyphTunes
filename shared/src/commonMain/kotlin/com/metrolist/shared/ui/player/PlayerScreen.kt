@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.ui.glyph.GlyphScreen
 import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -1120,6 +1121,11 @@ fun PlayerScreen(
 ) {
     val isPlayerContentVisible by remember(bottomSheetState) {
         derivedStateOf { bottomSheetState.value > bottomSheetState.collapsedBound && !bottomSheetState.isCollapsed }
+    }
+    val coversScreen by remember(bottomSheetState) { derivedStateOf { bottomSheetState.progress > 0.5f } }
+    DisposableEffect(coversScreen, isScreenVisible) {
+        GlyphScreen.playerOpen = coversScreen && isScreenVisible
+        onDispose { GlyphScreen.playerOpen = false }
     }
     val playerContentState =
         resolvePlayerContentState(
@@ -3348,6 +3354,12 @@ fun PlayerScreen(
                         }
                     }
 
+                    if (Settings.shared.glyphOutline && isPlayerContentVisible && isScreenVisible) {
+                        // Drawn before the playlist, so the playlist covers it.
+                        // Follows what is behind it: the player can be dark while the app theme is light.
+                        GlyphOutline(onDark = backdropIsDark.value)
+                    }
+
                     if (!useLandscapeLayout) {
                         playerControlsTransition.AnimatedVisibility(
                             visible = { (expanded, minimalUi) -> !minimalUi && !(uiState.isLyricsVisible && expanded) },
@@ -3620,11 +3632,6 @@ fun PlayerScreen(
                                 }
                             }
                         }
-                    }
-
-                    if (Settings.shared.glyphOutline && isPlayerContentVisible && isScreenVisible) {
-                        // Follows what is behind it: the player can be dark while the app theme is light.
-                        GlyphOutline(onDark = backdropIsDark.value)
                     }
 
                     MaterialTheme(colorScheme = playerAppColorScheme) {

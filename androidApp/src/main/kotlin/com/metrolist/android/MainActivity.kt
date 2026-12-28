@@ -176,6 +176,7 @@ class MainActivity : ComponentActivity() {
         }
         super.onCreate(savedInstanceState)
         trackGlyphScreenCorners(window.decorView)
+        trackGlyphApp(this)
         lifecycleScope.launch {
             recovery.failure.collect { failure -> if (failure != null) showStartupRecovery() }
         }

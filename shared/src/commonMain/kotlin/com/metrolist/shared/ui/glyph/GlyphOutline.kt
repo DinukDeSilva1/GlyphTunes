@@ -1,6 +1,12 @@
 package com.metrolist.shared.ui.glyph
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.lerp
+import kotlinx.coroutines.flow.first
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +41,15 @@ data class GlyphCorners(
 object GlyphScreen {
     /** Null where the platform cannot report its corners. */
     var corners by mutableStateOf<GlyphCorners?>(null)
+
+    /** The full player is showing. */
+    var playerOpen by mutableStateOf(false)
+
+    /** The app itself is on screen. */
+    var appVisible by mutableStateOf(false)
+
+    /** Set by platforms that need a permission before the camera glyph can show. */
+    var requestOverlayPermission: (() -> Unit)? = null
 }
 
 private val GreyOnLight = Color(0xFF5F6368)
@@ -52,45 +67,60 @@ private val LightAlphas = floatArrayOf(0.054f, 0.075f, 0.097f, 0.14f, 0.215f, 0.
 fun GlyphOutline(onDark: Boolean) {
     var level by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
-        var last = 0L
         while (true) {
-            withFrameNanos { now ->
-                val dt = if (last == 0L) 0f else ((now - last) / 1_000_000_000f).coerceAtMost(0.1f)
-                last = now
-                // Rise at once on a hit, fall gently.
-                level = max(GlyphLevel.value, level - dt * 2.8f).coerceIn(0f, 1f)
-            }
+            // No frames are requested while there is no sound to follow.
+            snapshotFlow { GlyphLevel.value > 0f }.first { it }
+            var last = 0L
+            do {
+                withFrameNanos { now ->
+                    val dt = if (last == 0L) 0f else ((now - last) / 1_000_000_000f).coerceAtMost(0.1f)
+                    last = now
+                    // Rise at once on a hit, fall gently.
+                    level = max(GlyphLevel.value, level - dt * 2.8f).coerceIn(0f, 1f)
+                }
+            } while (level > 0f || GlyphLevel.value > 0f)
         }
     }
-    Canvas(Modifier.fillMaxSize()) {
-        val inset = 2.5.dp.toPx()
-        val corners = GlyphScreen.corners
-        val fallback = 28.dp.toPx()
+    Spacer(
+        Modifier.fillMaxSize().drawWithCache {
+            val edge = 4.dp.toPx()
+            val screen = GlyphScreen.corners
+            val fallback = 28.dp.toPx()
 
-        // Follows the curve of the glass: the inner curve is the screen radius less the inset.
-        fun radius(screen: Float?) = CornerRadius(((screen ?: fallback) - inset).coerceAtLeast(0f))
+            // Follows the curve of the glass: the inner curve is the screen radius less the frame.
+            fun radius(corner: Float?) = CornerRadius(((corner?.takeIf { it > 0f } ?: fallback) - edge).coerceAtLeast(0f))
 
-        val path =
-            Path().apply {
-                addRoundRect(
-                    RoundRect(
-                        rect = Rect(inset, inset, size.width - inset, size.height - inset),
-                        topLeft = radius(corners?.topLeft),
-                        topRight = radius(corners?.topRight),
-                        bottomRight = radius(corners?.bottomRight),
-                        bottomLeft = radius(corners?.bottomLeft),
-                    ),
-                )
+            val inner =
+                Path().apply {
+                    addRoundRect(
+                        RoundRect(
+                            rect = Rect(edge, edge, size.width - edge, size.height - edge),
+                            topLeft = radius(screen?.topLeft),
+                            topRight = radius(screen?.topRight),
+                            bottomRight = radius(screen?.bottomRight),
+                            bottomLeft = radius(screen?.bottomLeft),
+                        ),
+                    )
+                }
+            // Everything between the screen edge and the inner curve, so nothing shows behind the border.
+            val frame =
+                Path().apply {
+                    fillType = PathFillType.EvenOdd
+                    addRect(Rect(Offset.Zero, size))
+                    addPath(inner)
+                }
+            onDrawBehind {
+                val spread = 0.45f + 0.55f * level
+                val strength = 0.35f + 0.65f * level
+                // A grey halo on a light page needs more opacity than white on black to look as strong.
+                val ink = if (onDark) Color.White else GreyOnLight
+                val alphas = if (onDark) DarkAlphas else LightAlphas
+                LayerWidths.forEachIndexed { index, width ->
+                    drawPath(inner, ink.copy(alpha = alphas[index] * strength), style = Stroke(width.toPx() * spread))
+                }
+                val core = if (onDark) 0.45f + 0.55f * level else (0.81f + 0.4f * level).coerceAtMost(1f)
+                drawPath(frame, lerp(if (onDark) Color.Black else Color.White, ink, core))
             }
-        val spread = 0.45f + 0.55f * level
-        val strength = 0.35f + 0.65f * level
-        // A grey halo on a light page needs more opacity than white on black to look as strong.
-        val ink = if (onDark) Color.White else GreyOnLight
-        val alphas = if (onDark) DarkAlphas else LightAlphas
-        LayerWidths.forEachIndexed { index, width ->
-            drawPath(path, ink.copy(alpha = alphas[index] * strength), style = Stroke(width.toPx() * spread))
-        }
-        val core = if (onDark) 0.45f + 0.55f * level else (0.81f + 0.4f * level).coerceAtMost(1f)
-        drawPath(path, ink.copy(alpha = core), style = Stroke((3f + 1.5f * level).dp.toPx()))
-    }
+        },
+    )
 }
