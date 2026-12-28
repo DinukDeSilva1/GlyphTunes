@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.last
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -57,6 +60,7 @@ fun FriendsDialog(onDismiss: () -> Unit) {
                 val friend = open
                 when {
                     !FriendsConfig.ready -> Text("Friends isn't set up in this build yet. Follow docs/FRIENDS_SETUP.md.")
+                    Settings.shared.friendsEmail.isBlank() -> Login(::attempt)
                     Settings.shared.friendsName.isBlank() -> ClaimName { name -> attempt { FriendsClient.claim(name) } }
                     friend != null -> Chat(friend, ::attempt)
                     else -> FriendList(::attempt) { open = it }
@@ -120,13 +124,17 @@ private fun ColumnScope.FriendList(attempt: (suspend () -> Unit) -> Unit, onOpen
             },
         ) { Text("Add") }
     }
+    TextButton(onClick = { FriendsClient.logout() }) { Text("Log out ${Settings.shared.friendsEmail}") }
     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (friends.isEmpty()) item { Text("No friends yet. Send someone your code, or enter theirs.") }
         items(friends, key = { it.uid }) { friend ->
             var expanded by remember { mutableStateOf(false) }
-            Card(Modifier.fillMaxWidth().clickable { onOpen(friend) }) {
+            Card(Modifier.animateItem().fillMaxWidth().clickable { onOpen(friend) }) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("@${friend.name}", style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Avatar(friend, 44)
+                        Text("  @${friend.name}", style = MaterialTheme.typography.titleMedium)
+                    }
                     friend.now?.let { song ->
                         Text(if (FriendsClient.isLive(friend)) "● Listening now" else "Last played", color = MaterialTheme.colorScheme.primary)
                         SongRow(song) { playback.play(song) }
@@ -185,11 +193,17 @@ private fun ColumnScope.Chat(friend: Friend, attempt: (suspend () -> Unit) -> Un
             messages = FriendsClient.messages(friend.uid)
         }
 
+    var picking by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Avatar(friend, 40)
+        Text(if (FriendsClient.isLive(friend)) "  Listening now" else "  @${friend.name}")
+    }
+
     // Newest at the bottom, and the list stays there as messages arrive.
     LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(messages.asReversed(), key = { it.id }) { message ->
             val mine = message.from == Settings.shared.friendsUid
-            Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
+            Box(Modifier.animateItem().fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
                 Surface(
                     color = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                     shape = MaterialTheme.shapes.large,
@@ -213,25 +227,84 @@ private fun ColumnScope.Chat(friend: Friend, attempt: (suspend () -> Unit) -> Un
             }
         }
     }
-    if (messages.isEmpty()) Text("Say hi, or send what you're playing.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-    state.currentSong?.let { song ->
-        AssistChip(onClick = { send("", song) }, label = { Text("♫ Send “${song.title}”", maxLines = 1, overflow = TextOverflow.Ellipsis) })
-        val tiny = song.album
-        val albumId = tiny?.id
-        if (tiny != null && albumId != null) {
-            val album = SharedAlbum(albumId, tiny.name, song.artists.joinToString { it.name }, song.thumbnail)
-            AssistChip(onClick = { send("", album = album) }, label = { Text("◎ Send album “${album.title}”", maxLines = 1, overflow = TextOverflow.Ellipsis) })
+    if (messages.isEmpty()) Text("Say hi, or tap ◎ to send a song.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (picking) {
+        SongPicker(state.currentSong) { song ->
+            picking = false
+            send("", song)
         }
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(draft, { draft = it.take(500) }, Modifier.weight(1f), placeholder = { Text("Message") }, maxLines = 4)
-        Button(
-            enabled = draft.isNotBlank(),
-            onClick = {
-                val text = draft.trim()
-                draft = ""
-                send(text)
-            },
-        ) { Text("Send") }
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
+        Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            FilledTonalIconButton(onClick = { picking = !picking }) { Text(if (picking) "✕" else "◎") }
+            TextField(
+                draft,
+                { draft = it.take(500) },
+                Modifier.weight(1f),
+                placeholder = { Text("Message…") },
+                maxLines = 4,
+                colors =
+                    TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+            )
+            if (draft.isNotBlank()) {
+                TextButton(
+                    onClick = {
+                        val text = draft.trim()
+                        draft = ""
+                        send(text)
+                    },
+                ) { Text("Send") }
+            }
+        }
     }
+}
+
+@Composable
+private fun SongPicker(current: SongItem?, onPick: (SongItem) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<SongItem>>(emptyList()) }
+    LaunchedEffect(query) {
+        results = emptyList()
+        if (query.isBlank()) return@LaunchedEffect
+        delay(400)
+        try {
+            results = GlobalYouTubeRepository.instance.search(query).filterIsInstance<SongItem>()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
+    }
+    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = { Text("Search a song") }, singleLine = true)
+    LazyColumn(Modifier.heightIn(max = 240.dp)) {
+        items(if (query.isBlank()) listOfNotNull(current) else results) { song -> SongRow(song) { onPick(song) } }
+    }
+}
+
+@Composable
+private fun Avatar(friend: Friend, size: Int) {
+    val modifier = Modifier.size(size.dp).clip(CircleShape)
+    if (friend.photo.isNullOrBlank()) {
+        Surface(modifier, color = MaterialTheme.colorScheme.primaryContainer) {
+            Box(contentAlignment = Alignment.Center) { Text(friend.name.take(1).uppercase()) }
+        }
+    } else {
+        AsyncImage(url = friend.photo, modifier = modifier, shape = CircleShape)
+    }
+}
+
+@Composable
+private fun Login(attempt: (suspend () -> Unit) -> Unit) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    val valid = "@" in email && password.length >= 6
+    Text("Log in to GlyphTunes", style = MaterialTheme.typography.headlineMedium)
+    OutlinedTextField(email, { email = it.trim() }, Modifier.fillMaxWidth(), label = { Text("Email") }, singleLine = true)
+    OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), label = { Text("Password (6+)") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+    Button(onClick = { attempt { FriendsClient.login(email, password, false) } }, enabled = valid, modifier = Modifier.fillMaxWidth()) { Text("Log in") }
+    TextButton(onClick = { attempt { FriendsClient.login(email, password, true) } }, enabled = valid) { Text("Create account") }
 }

@@ -1,7 +1,7 @@
 {
   "rules": {
-    "names": { "$n": { ".read": "auth != null", ".write": "auth != null && (!data.exists() || data.val() == auth.uid) && newData.val() == auth.uid", ".validate": "$n.matches(/^[a-z0-9_]{3,16}$/)" } },
-    "codes": { "$c": { ".read": "auth != null", ".write": "auth != null && !data.exists() && newData.val() == auth.uid" } },
+    "names": { "$n": { ".read": "auth != null", ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (!data.exists() || data.val() == auth.uid) && newData.val() == auth.uid", ".validate": "$n.matches(/^[a-z0-9_]{3,16}$/)" } },
+    "codes": { "$c": { ".read": "auth != null", ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && !data.exists() && newData.val() == auth.uid" } },
     "users": {
       "$uid": {
         ".read": "auth != null && (auth.uid == $uid || root.child('friends').child($uid).child(auth.uid).exists())",

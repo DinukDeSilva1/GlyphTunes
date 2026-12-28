@@ -156,7 +156,7 @@ def package(image, target, destination, version, graal=None):
         # AppStream validation requires the desktop file and metainfo to be named after the component ID.
         applications = app / 'usr/share/applications'
         applications.mkdir(parents=True)
-        (applications / f'{app_id}.desktop').write_text(f'[Desktop Entry]\nType=Application\nName={app_name}\nExec=Metrolist %u\nIcon=Metrolist\nStartupWMClass={app_id}\nComment=Metrolist music client\nCategories=AudioVideo;Player;\nTerminal=false\nMimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;\n')
+        (applications / f'{app_id}.desktop').write_text(f'[Desktop Entry]\nType=Application\nName={app_name}\nExec=Metrolist %u\nIcon=Metrolist\nStartupWMClass={app_id}\nComment=Metrolist music client\nCategories=AudioVideo;Player;\nTerminal=false\nMimeType=x-scheme-handler/metrolist;x-scheme-handler/glyphtunes-auth;\n')
         (app / f'{app_id}.desktop').symlink_to(f'usr/share/applications/{app_id}.desktop')
         metainfo = (ROOT / 'flatpak/com.metrolist.desktop.metainfo.xml').read_text()
         metainfo = metainfo.replace('com.metrolist.desktop', app_id).replace('<name>Metrolist</name>', f'<name>{app_name}</name>')
@@ -208,7 +208,7 @@ def package(image, target, destination, version, graal=None):
                 'CFBundleIconFile': 'logo.icns',
                 'NSHighResolutionCapable': True,
                 'LSMinimumSystemVersion': macos_minimum_version(binaries),
-                'CFBundleURLTypes': [{'CFBundleURLName': 'Metrolist URL', 'CFBundleURLSchemes': ['metrolist', 'metrolist-auth']}],
+                'CFBundleURLTypes': [{'CFBundleURLName': 'Metrolist URL', 'CFBundleURLSchemes': ['metrolist', 'glyphtunes-auth']}],
                 'NSLocalNetworkUsageDescription': 'Metrolist uses the local network to find and control casting devices.',
                 'NSBonjourServices': ['_fcast._tcp', '_googlecast._tcp', '_sendspin._tcp', '_sendspin-server._tcp'],
             }, stream)

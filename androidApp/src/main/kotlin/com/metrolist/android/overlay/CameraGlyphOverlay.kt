@@ -143,7 +143,9 @@ class CameraGlyphOverlay(
             Settings.shared.cameraGlyph &&
                 AndroidSettings.canDrawOverlays(context) &&
                 context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT &&
-                song() != null
+                song() != null &&
+                // No task left means the app was swiped away; reopening it brings the glyph back.
+                context.getSystemService(android.app.ActivityManager::class.java).appTasks.isNotEmpty()
         val camera = if (wanted) cameraBounds() else null
         if (camera == null) {
             hideAll()
@@ -154,7 +156,13 @@ class CameraGlyphOverlay(
             show(camera)
         }
         // The full player already has these controls, so the dot steps aside there.
-        dot?.visibility = if (GlyphScreen.playerOpen && GlyphScreen.appVisible && panel == null) View.GONE else View.VISIBLE
+        dot?.let { view ->
+            val visibility = if (GlyphScreen.playerOpen && GlyphScreen.appVisible && panel == null) View.GONE else View.VISIBLE
+            if (view.visibility != visibility) {
+                view.visibility = visibility
+                if (visibility == View.VISIBLE) fadeIn(view)
+            }
+        }
         if (panel != null && panelTheme != themeKey()) {
             panel?.let { remove(it.root) }
             panel = null
@@ -278,7 +286,13 @@ class CameraGlyphOverlay(
         val dotTop = maxOf(camera.bottom.toInt() + dp(4), statusBarHeight() - dp(10))
         windows.addView(dotView, params(touch, touch, camera.centerX().toInt() - touch / 2, dotTop, touchable = true))
         dot = dotView
+        fadeIn(dotView)
         shownAt = RectF(camera)
+    }
+
+    private fun fadeIn(view: View) {
+        view.alpha = 0f
+        view.animate().alpha(1f).setDuration(600).setInterpolator(easeOut).start()
     }
 
     private fun openPanel() {

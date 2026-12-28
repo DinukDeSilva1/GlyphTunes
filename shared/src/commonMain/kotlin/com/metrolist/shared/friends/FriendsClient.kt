@@ -22,7 +22,7 @@ object FriendsConfig {
     val ready get() = API_KEY.isNotBlank() && DATABASE_URL.isNotBlank()
 }
 
-data class Friend(val uid: String, val name: String, val now: SongItem?, val nowAt: Long, val recent: List<SongItem>)
+data class Friend(val uid: String, val name: String, val now: SongItem?, val nowAt: Long, val recent: List<SongItem>, val photo: String? = null)
 
 data class SharedAlbum(val id: String, val title: String, val artist: String, val art: String?)
 
@@ -53,22 +53,15 @@ object FriendsClient {
     private suspend fun signIn() {
         if (now() < tokenUntil) return
         val saved = Settings.shared.friendsRefresh
-        if (saved.isBlank()) {
-            val result =
-                send(HttpMethod.Post, "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FriendsConfig.API_KEY}", """{"returnSecureToken":true}""")
-            token = result.text("idToken")!!
-            Settings.shared.friendsRefresh = result.text("refreshToken")!!
-            Settings.shared.friendsUid = result.text("localId")!!
-        } else {
-            val result =
-                send(
-                    HttpMethod.Post,
-                    "https://securetoken.googleapis.com/v1/token?key=${FriendsConfig.API_KEY}",
-                    "grant_type=refresh_token&refresh_token=$saved",
-                    "application/x-www-form-urlencoded",
-                )
-            token = result.text("id_token")!!
-        }
+        check(saved.isNotBlank()) { "Log in first" }
+        val result =
+            send(
+                HttpMethod.Post,
+                "https://securetoken.googleapis.com/v1/token?key=${FriendsConfig.API_KEY}",
+                "grant_type=refresh_token&refresh_token=$saved",
+                "application/x-www-form-urlencoded",
+            )
+        token = result.text("id_token")!!
         tokenUntil = now() + 50 * 60_000
     }
 
@@ -79,6 +72,55 @@ object FriendsClient {
 
     private val me get() = Settings.shared.friendsUid
 
+    /** Logs in or registers. An older guest profile is upgraded, so its friends and chats stay. */
+    suspend fun login(email: String, password: String, create: Boolean) {
+        val oldUid = me
+        val upgrade = create && Settings.shared.friendsEmail.isBlank() && Settings.shared.friendsRefresh.isNotBlank()
+        if (upgrade) signIn()
+        val action = if (upgrade) "update" else if (create) "signUp" else "signInWithPassword"
+        val body =
+            buildJsonObject {
+                put("email", email)
+                put("password", password)
+                put("returnSecureToken", true)
+                if (upgrade) put("idToken", token)
+            }
+        val result =
+            runCatching { send(HttpMethod.Post, "https://identitytoolkit.googleapis.com/v1/accounts:$action?key=${FriendsConfig.API_KEY}", body.toString()) }
+                .getOrElse { error(if (create) "Couldn't create the account. The email may be in use." else "Wrong email or password.") }
+        token = result.text("idToken")!!
+        tokenUntil = now() + 50 * 60_000
+        Settings.shared.friendsRefresh = result.text("refreshToken")!!
+        Settings.shared.friendsUid = result.text("localId")!!
+        val user = db(HttpMethod.Get, "users/$me") as? JsonObject
+        Settings.shared.friendsName = user.text("name").orEmpty()
+        Settings.shared.friendsCode = user.text("code") ?: if (me == oldUid) Settings.shared.friendsCode else ""
+        Settings.shared.friendsEmail = email
+        if (Settings.shared.friendsName.isNotBlank()) syncProfile()
+    }
+
+    /** The photo is the one from the Google account signed in to YouTube Music. */
+    suspend fun syncProfile() {
+        db(
+            HttpMethod.Patch,
+            "users/$me",
+            buildJsonObject {
+                put("code", Settings.shared.friendsCode)
+                put("photo", Settings.shared.accountThumbnail)
+            },
+        )
+    }
+
+    fun logout() {
+        token = ""
+        tokenUntil = 0
+        Settings.shared.friendsRefresh = ""
+        Settings.shared.friendsEmail = ""
+        Settings.shared.friendsUid = ""
+        Settings.shared.friendsName = ""
+        Settings.shared.friendsCode = ""
+    }
+
     @OptIn(ExperimentalUuidApi::class)
     suspend fun claim(name: String) {
         signIn()
@@ -88,6 +130,7 @@ object FriendsClient {
         db(HttpMethod.Patch, "users/$me", buildJsonObject { put("name", name) })
         Settings.shared.friendsCode = code
         Settings.shared.friendsName = name
+        syncProfile()
     }
 
     suspend fun addFriend(code: String) {
@@ -133,6 +176,7 @@ object FriendsClient {
                 name = user.text("name") ?: return@mapNotNull null,
                 now = song(user["now"]),
                 nowAt = user["now"].text("at")?.toLongOrNull() ?: 0,
+                photo = user.text("photo"),
                 recent = (user["recent"] as? JsonArray)?.mapNotNull(::song).orEmpty(),
             )
         }
@@ -141,7 +185,7 @@ object FriendsClient {
     fun isLive(friend: Friend) = friend.now != null && now() - friend.nowAt < 6 * 60_000
 
     suspend fun publish(current: SongItem) {
-        if (!FriendsConfig.ready || Settings.shared.friendsName.isBlank() || !Settings.shared.friendsShareActivity) return
+        if (!FriendsConfig.ready || Settings.shared.friendsEmail.isBlank() || Settings.shared.friendsName.isBlank() || !Settings.shared.friendsShareActivity) return
         signIn()
         val old = (db(HttpMethod.Get, "users/$me/recent") as? JsonArray).orEmpty()
         val entry = current.toJson()

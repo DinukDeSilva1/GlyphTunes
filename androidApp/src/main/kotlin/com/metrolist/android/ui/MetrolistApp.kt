@@ -672,8 +672,17 @@ fun MetrolistApp(
                 }
             }
             // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
+            val connectivity = context.getSystemService(android.net.ConnectivityManager::class.java)
+            var wasOnline = connectivity.activeNetwork != null
+            var minutes = 0
             while (true) {
-                delay(1.hours)
+                delay(60_000L)
+                val online = connectivity.activeNetwork != null
+                val reconnected = online && !wasOnline
+                wasOnline = online
+                // Checks as soon as the internet returns, and otherwise hourly.
+                if (++minutes < 60 && !reconnected) continue
+                minutes = 0
                 if (!Settings.shared.checkForUpdates) continue
                 AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
                     updateScope.launch {

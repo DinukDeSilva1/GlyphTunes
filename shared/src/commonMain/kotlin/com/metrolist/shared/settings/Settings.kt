@@ -443,6 +443,7 @@ class Settings(
     var friendsName by preference("friendsName", "")
     var friendsCode by preference("friendsCode", "")
     var friendsUid by preference("friendsUid", "")
+    var friendsEmail by preference("friendsEmail", "")
     var friendsRefresh by preference("friendsRefresh", "")
     var friendsShareActivity by preference("friendsShareActivity", true)
 

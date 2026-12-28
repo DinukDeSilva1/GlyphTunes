@@ -389,6 +389,7 @@ android {
     productFlavors {
         create("standard") {
             dimension = "store"
+            buildConfigField("boolean", "UPDATER_ENABLED", "true")
         }
         // The free build ships without Sentry, the in-app updater or install permissions.
         create("foss") {
