@@ -44,7 +44,10 @@ object FriendsClient {
                     setBody(body)
                 }
             }
-        check(response.status.isSuccess()) { "Server refused the request (${response.status.value})" }
+        check(response.status.isSuccess()) {
+            val reason = Regex("\"message\"\\s*:\\s*\"([^\"]+)\"").find(response.bodyAsText())?.groupValues?.get(1)
+            "Server refused the request (${reason ?: response.status.value})"
+        }
         return Json.parseToJsonElement(response.bodyAsText())
     }
 
@@ -77,7 +80,7 @@ object FriendsClient {
         val oldUid = me
         val upgrade = create && Settings.shared.friendsEmail.isBlank() && Settings.shared.friendsRefresh.isNotBlank()
         if (upgrade) signIn()
-        val action = if (upgrade) "update" else if (create) "signUp" else "signInWithPassword"
+        val action = if (create) "signUp" else "signInWithPassword"
         val body =
             buildJsonObject {
                 put("email", email)
@@ -87,7 +90,7 @@ object FriendsClient {
             }
         val result =
             runCatching { send(HttpMethod.Post, "https://identitytoolkit.googleapis.com/v1/accounts:$action?key=${FriendsConfig.API_KEY}", body.toString()) }
-                .getOrElse { error(if (create) "Couldn't create the account. The email may be in use." else "Wrong email or password.") }
+                .getOrElse { error((if (create) "Couldn't create the account. " else "Couldn't log in. ") + it.message.orEmpty()) }
         token = result.text("idToken")!!
         tokenUntil = now() + 50 * 60_000
         Settings.shared.friendsRefresh = result.text("refreshToken")!!
