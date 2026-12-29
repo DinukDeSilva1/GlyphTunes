@@ -14,7 +14,24 @@ on:
 permissions:
   contents: write
 jobs:
+  windows:
+    # The scheduled run only refreshes the Android signing-key cache.
+    if: github.event_name != 'schedule'
+    uses: ./.github/workflows/reusable-desktop-windows.yml
+    permissions:
+      contents: read
+    with:
+      architectures: '["x64"]'
+      app-version: 15.0.${{ github.run_number }}
+      build-installer: true
+      upload-artifact: true
+      artifact-prefix: release-
+    secrets: inherit
+
   apk:
+    needs: windows
+    # Still allow the scheduled signing-key cache job when the Windows job is intentionally skipped.
+    if: ${{ always() && (needs.windows.result == 'success' || needs.windows.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -50,10 +67,16 @@ jobs:
       - if: github.event_name != 'schedule'
         run: ./gradlew :androidApp:assembleStandardDebug --no-daemon "-PappVersion=15.0.${{ github.run_number }}" "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g"
       - if: github.event_name != 'schedule'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release-glyphtunes-installer
+          path: dist
+      - if: github.event_name != 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           dir=androidApp/build/outputs/apk/standard/debug
           apk=$(ls $dir/*universal*.apk 2>/dev/null || ls $dir/*.apk)
+          test -s dist/GlyphTunes-Setup-x64.exe
           cp "$apk" GlyphTunes.apk
-          gh release create "v15.0.${{ github.run_number }}" GlyphTunes.apk --target "$GITHUB_SHA" --title "GlyphTunes 15.0.${{ github.run_number }}" --generate-notes
+          gh release create "v15.0.${{ github.run_number }}" GlyphTunes.apk dist/GlyphTunes-Setup-x64.exe --target "$GITHUB_SHA" --title "GlyphTunes 15.0.${{ github.run_number }}" --generate-notes
