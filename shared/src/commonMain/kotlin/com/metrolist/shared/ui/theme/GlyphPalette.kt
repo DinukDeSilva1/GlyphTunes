@@ -1,7 +1,8 @@
-/**
- * GlyphTunes palette shared across Android and desktop.
- * Licensed under GPL-3.0 | See git history for contributors
- */
+package com.metrolist.shared.ui.theme
+
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
 
 val GlyphLightColorScheme = lightColorScheme(
     primary = Color(0xFF1B1C1D),
