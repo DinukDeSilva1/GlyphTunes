@@ -2,6 +2,7 @@
 
 package com.metrolist.desktop.ui.components
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -238,6 +239,8 @@ fun FullscreenArtwork(
             }
         }
         val contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit
+        val shape = androidx.compose.foundation.shape.CircleShape
+        val ringInk = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
         AsyncImage(
             url = PlayerState.currentArtworkUrl ?: "",
             artworkPreview = PlayerState.artworkPreview,
@@ -245,6 +248,12 @@ fun FullscreenArtwork(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .drawBehind {
+                        // Vinyl grooves, as on the mobile player.
+                        repeat(5) {
+                            drawCircle(ringInk, size.minDimension / 2f - it * 6.dp.toPx(), style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                        }
+                    }.padding(32.dp)
                     .alpha(if (hasAnimatedFrame || nextArtworkUrl != null) 0f else 1f)
                     .clip(shape),
             contentScale = contentScale,
@@ -256,7 +265,7 @@ fun FullscreenArtwork(
                 progress = { mix.value?.progress ?: 0f },
                 contentDescription = null,
                 contentScale = contentScale,
-                modifier = Modifier.fillMaxSize().clip(shape),
+                modifier = Modifier.fillMaxSize().padding(32.dp).clip(shape),
                 mix = true,
             )
         }

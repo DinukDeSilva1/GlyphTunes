@@ -678,6 +678,7 @@ private fun DesktopWindowScope.AppContent(
                                         -> FocusedLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
                                     }
                                 }
+                                com.metrolist.desktop.ui.components.GlyphOverlays()
                             }
                         }
                     }

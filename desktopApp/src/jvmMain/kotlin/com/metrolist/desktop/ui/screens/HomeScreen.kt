@@ -2,6 +2,7 @@
 
 package com.metrolist.desktop.ui.screens
 
+import com.metrolist.shared.ui.glyph.glyphBackdrop
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -108,6 +109,7 @@ fun HomeScreen() {
     Box(
         Modifier
             .fillMaxSize()
+            .glyphBackdrop(androidx.compose.material3.MaterialTheme.colorScheme.onSurface)
             .contextMenuAnchor(contextMenu),
     ) {
         HomeContent(
@@ -152,6 +154,12 @@ fun HomeScreen() {
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = MdSpacing.sm, bottom = 32.dp),
             header = { horizontalShelves ->
+                item(key = "glyph_header") {
+                    GlyphHomeHeader(onShuffle = {
+                        val songs = uiState.loadedHomeSongs()
+                        if (songs.isNotEmpty()) PlayerState.shuffleQueue(songs)
+                    })
+                }
                 if (uiState.chips.isNotEmpty()) {
                     item(key = "chips") {
                         val scrollState = rememberScrollState()

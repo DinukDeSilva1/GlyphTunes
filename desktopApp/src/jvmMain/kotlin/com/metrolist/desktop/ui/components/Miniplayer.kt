@@ -1151,18 +1151,15 @@ private fun MiniplayerProgress(
             metroTransitionState = metroTransitionState,
         )
     } else {
-        PlayerSlider(
-            songId = currentOccurrenceId,
-            metroTransitionState = metroTransitionState,
-            value = sampledProgress.coerceIn(0f, 1f),
-            valueProvider = {
+        com.metrolist.shared.ui.glyph.GlyphProgressBar(
+            progress = {
                 when {
                     isDragging.value || pendingSeekTargetMs != null -> sliderValue.floatValue
                     playerDuration > 0L -> (smoothPosition.longValue.toFloat() / playerDuration).coerceIn(0f, 1f)
                     else -> 0f
                 }
             },
-            onValueChange = {
+            onSeek = {
                 if (canSeek) {
                     if (!isDragging.value) {
                         isDragging.value = true
@@ -1172,19 +1169,17 @@ private fun MiniplayerProgress(
                     sliderValue.floatValue = it
                 }
             },
-            onValueChangeFinished = {
-                if (canSeek) {
+            onSeekFinished = {
+                if (canSeek && isDragging.value) {
                     val targetMs = (sliderValue.floatValue * playerDuration).toLong()
                     PlayerState.seekTo(sliderValue.floatValue)
                     isDragging.value = false
                     pendingSeekTargetMs = targetMs
                 }
             },
-            style = Settings.shared.sliderStyle,
-            isPlaying = PlayerState.isPlaying,
-            color = colorScheme.primary,
-            bufferedValueProvider = { PlayerState.bufferedProgress },
             enabled = canSeek,
+            color = colorScheme.onSurface,
+            accent = colorScheme.tertiary,
             modifier =
                 modifier
                     .onSizeChanged { sliderWidthPx = it.width }
