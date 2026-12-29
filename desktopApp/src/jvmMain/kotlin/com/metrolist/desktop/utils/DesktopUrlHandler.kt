@@ -95,8 +95,15 @@ object DesktopUrlHandler {
                 .trim()
         if (trimmed.isEmpty()) return null
 
-        if (trimmed.startsWith("metrolist://", ignoreCase = true)) {
-            val afterScheme = trimmed.substring("metrolist://".length)
+        val appScheme =
+            when {
+                trimmed.startsWith("glyphtunes://", ignoreCase = true) -> "glyphtunes://"
+                // Continue accepting old links created by previous GlyphTunes releases.
+                trimmed.startsWith("metrolist://", ignoreCase = true) -> "metrolist://"
+                else -> null
+            }
+        if (appScheme != null) {
+            val afterScheme = trimmed.substring(appScheme.length)
             if (afterScheme.startsWith("open?url=", ignoreCase = true)) {
                 val encoded = afterScheme.substring("open?url=".length)
                 val decoded = runCatching { URLDecoder.decode(encoded, StandardCharsets.UTF_8) }.getOrDefault(encoded)
