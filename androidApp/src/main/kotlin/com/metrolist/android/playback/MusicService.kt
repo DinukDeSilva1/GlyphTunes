@@ -3658,6 +3658,14 @@ class MusicService :
                 .collect { position -> if (position != null) savePlaybackState() }
         }
         serviceScope.launch {
+            combine(player.currentMediaItemIndex, player.songQueue, snapshotFlow { player.mixingOrigin }) { index, songs, origin ->
+                origin
+                    ?.takeIf { Settings.shared.glyphMix && com.metrolist.shared.playback.automix.Automix.isSupported }
+                    ?.let { it to songs.drop(index.coerceAtLeast(0)).take(4) }
+            }.distinctUntilChanged()
+                .collect { plan -> plan?.let { (id, songs) -> mixingAnalysis.enqueue(id, songs) } }
+        }
+        serviceScope.launch {
             combine(player.queueSnapshots, repeatMode, snapshotFlow { player.mixingOrigin }) { queue, repeat, origin ->
                 Triple(queue, repeat, origin)
             }.distinctUntilChanged()

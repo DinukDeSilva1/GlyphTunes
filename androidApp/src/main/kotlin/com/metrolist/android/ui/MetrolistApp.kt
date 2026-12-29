@@ -617,6 +617,8 @@ fun MetrolistApp(
             if (!App.claimStartupUpdateCheck()) return@LaunchedEffect
             val previousVersion = Settings.shared.lastRunAppVersion
             val wasUpdated = previousVersion.isNotBlank() && previousVersion != BuildConfig.VERSION_NAME
+            // Every fresh start asks GitHub again instead of trusting a recent answer.
+            Settings.shared.lastUpdateCheckAttemptTimestamp = 0L
             val available =
                 AppUpdateManager.checkAtStartup(
                     context = context,
@@ -681,16 +683,23 @@ fun MetrolistApp(
                 val reconnected = online && !wasOnline
                 wasOnline = online
                 // Checks as soon as the internet returns, and otherwise hourly.
-                if (++minutes < 60 && !reconnected) continue
+                if (++minutes < 15 && !reconnected) continue
                 minutes = 0
                 if (!Settings.shared.checkForUpdates) continue
                 AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
-                    updateScope.launch {
-                        AppUpdateManager.autoInstall(
-                            context,
-                            release,
-                            playbackViewModel.playerConnection.playbackActive(),
-                        )
+                    if (Settings.shared.autoInstallUpdates && AppUpdateManager.canInstallWithoutPrompt(context)) {
+                        updateScope.launch {
+                            AppUpdateManager.autoInstall(
+                                context,
+                                release,
+                                playbackViewModel.playerConnection.playbackActive(),
+                            )
+                        }
+                    } else if (Settings.shared.updatePromptVersion != release.updateKey) {
+                        // The app can stay alive for days while playing, so prompt here too.
+                        Settings.shared.updatePromptVersion = release.updateKey
+                        Settings.shared.launchesSinceUpdatePrompt = 0
+                        updatePrompt = release
                     }
                 }
             }

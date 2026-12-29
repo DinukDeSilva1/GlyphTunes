@@ -322,7 +322,7 @@ internal class AndroidQueueTransitions(
                 snapshotFlow { player.mixingOrigin?.let(MixedPlaylists::isMixed) == true },
                 player.shuffleEnabled,
                 AndroidListenTogetherManager.playbackRequired,
-            ) { mixed, shuffled, room -> mixed to (mixed && !shuffled && !room) }
+            ) { mixed, shuffled, room -> mixed to (mixed && (!shuffled || Settings.shared.glyphMix) && !room) }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect { (_, eligible) ->

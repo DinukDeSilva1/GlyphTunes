@@ -114,3 +114,9 @@ Library, playlists, widgets, onboarding, rest of Home.
 - Up Next: squared control deck with red lamps, dotted tracklist
 - Home ring now matches the camera Glyph; dot-grid card; Glyph volume bar, menu keys and account menu restyled
 - GlyphMix (beta) switch in the song menu: beat, tempo and key matched transitions on any queue, with eased artwork and title
+
+## App updates
+- Checks on every fresh start and every 15 minutes while running, and prompts when a newer release exists.
+- A release only exists after a successful "Build GlyphTunes" run on main.
+- Installs that predate the updater, or use another signing key, need one manual reinstall of GlyphTunes.apk.
+- Keep the workflow signing key: ticking new_key forces everyone to reinstall.

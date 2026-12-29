@@ -30,9 +30,7 @@ fun Modifier.glyphMixSwap(key: Any?): Modifier {
     }
     return graphicsLayer {
         val t = enter.value
-        alpha = 0.2f + 0.8f * t
-        scaleX = 0.92f + 0.08f * t
-        scaleY = scaleX
-        translationX = (1f - t) * 24.dp.toPx()
+        alpha = t
+        translationY = (1f - t) * 8.dp.toPx()
     }
 }

@@ -2803,7 +2803,6 @@ fun PlayerScreen(
                                                     fullscreenSwipeState = activeFullscreenSwipeState,
                                                     modifier =
                                                         Modifier
-                                                            .glyphMixSwap(uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.thumbnail)
                                                             .fillMaxWidth()
                                                             .then(
                                                                 if (activeLyricsFillHeight) {

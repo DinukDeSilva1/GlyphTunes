@@ -835,17 +835,8 @@ class CameraGlyphOverlay(
             val url = current.thumbnail
             if (url != artworkUrl) {
                 artworkUrl = url
-                if (com.metrolist.shared.settings.Settings.shared.glyphMix) {
-                    // Keep the old cover until the new one arrives, then ease everything in.
-                    listOf(art, title, artist).forEach {
-                        it.animate().cancel()
-                        it.alpha = 0.15f
-                        it.translationX = dp(16).toFloat()
-                        it.animate().alpha(1f).translationX(0f).setStartDelay(150).setDuration(1400).start()
-                    }
-                } else {
-                    art.setImageDrawable(null)
-                }
+                // Under GlyphMix the old cover stays up until the new one is ready.
+                if (!com.metrolist.shared.settings.Settings.shared.glyphMix) art.setImageDrawable(null)
                 scope.launch(Dispatchers.Main.immediate) {
                     val bitmap: Bitmap? =
                         runCatching {
@@ -855,7 +846,20 @@ class CameraGlyphOverlay(
                                 .image
                                 ?.toBitmap()
                         }.getOrNull()
-                    if (url == artworkUrl) art.setImageBitmap(bitmap)
+                    if (url == artworkUrl) {
+                        val old = art.drawable
+                        if (bitmap != null && old != null && com.metrolist.shared.settings.Settings.shared.glyphMix) {
+                            val next = android.graphics.drawable.BitmapDrawable(context.resources, bitmap)
+                            // Flatten an earlier blend so drawables never stack up.
+                            val from = (old as? android.graphics.drawable.TransitionDrawable)?.getDrawable(1) ?: old
+                            val blend = android.graphics.drawable.TransitionDrawable(arrayOf(from, next))
+                            blend.isCrossFadeEnabled = true
+                            art.setImageDrawable(blend)
+                            blend.startTransition(1600)
+                        } else {
+                            art.setImageBitmap(bitmap)
+                        }
+                    }
                 }
             }
         }

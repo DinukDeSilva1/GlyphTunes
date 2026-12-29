@@ -1,5 +1,7 @@
 package com.metrolist.shared.ui.components.images
 
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -123,6 +125,53 @@ fun AsyncImage(
                 colorFilter = saturationFilter,
             )
         }
+        if (com.metrolist.shared.settings.Settings.shared.glyphMix) {
+            GlyphMixVeil(painter, url, contentScale, alignment, saturationFilter)
+        }
+    }
+}
+
+/** Holds the previous cover on top until the next one has loaded, then dissolves it away in one pass. */
+@Composable
+private fun GlyphMixVeil(
+    painter: AsyncImagePainter,
+    url: String?,
+    contentScale: ContentScale,
+    alignment: Alignment,
+    colorFilter: ColorFilter?,
+) {
+    val state by painter.state.collectAsState()
+    val loaded = (state as? AsyncImagePainter.State.Success)?.takeIf { it.result.request.data == url }?.painter
+    var shownUrl by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(url) }
+    var shown by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Painter?>(null) }
+    var old by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Painter?>(null) }
+    val fade = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(url, loaded) {
+        if (loaded == null) return@LaunchedEffect
+        val changed = url != shownUrl && shown != null
+        if (changed) {
+            old = shown
+            fade.snapTo(1f)
+        }
+        shownUrl = url
+        shown = loaded
+        if (changed) {
+            fade.animateTo(0f, androidx.compose.animation.core.tween(1600))
+            old = null
+        }
+    }
+    // A cover that fails to load must not leave the previous one in its place.
+    val failed = state is AsyncImagePainter.State.Error
+    val veil = if (url != shownUrl) shown.takeUnless { failed } else old
+    if (veil != null) {
+        Image(
+            painter = veil,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (url != shownUrl) 1f else fade.value },
+            contentScale = contentScale,
+            alignment = alignment,
+            colorFilter = colorFilter,
+        )
     }
 }
 

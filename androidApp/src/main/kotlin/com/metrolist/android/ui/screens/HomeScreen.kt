@@ -513,18 +513,10 @@ private fun GlyphNowCard(
                 modifier = Modifier.size(224.dp).glyphNowRing({ position?.value ?: 0f }, ink),
                 contentAlignment = Alignment.Center,
             ) {
-                androidx.compose.animation.Crossfade(
-                    targetState = thumbnail,
-                    animationSpec = androidx.compose.animation.core.tween(if (com.metrolist.shared.settings.Settings.shared.glyphMix) 1400 else 0),
-                    modifier = Modifier.glyphMixSwap(thumbnail),
-                ) { art ->
-                    AsyncImage(
-                        model = art,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(172.dp).clip(CircleShape),
-                    )
-                }
+                com.metrolist.shared.ui.components.images.AsyncImage(
+                    url = thumbnail,
+                    modifier = Modifier.size(172.dp).clip(CircleShape),
+                )
             }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
