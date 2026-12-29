@@ -24,7 +24,9 @@ import kotlinx.coroutines.Dispatchers
 import okio.Path.Companion.toPath
 import java.io.File
 
-private const val MEMORY_CACHE_BYTES = 8L * 1024 * 1024
+// Desktop grids keep visible album covers and near-future neighbours resident.
+// 8 MiB caused frequent artwork re-decodes during ordinary scrolling.
+private const val MEMORY_CACHE_BYTES = 48L * 1024 * 1024
 private const val MAX_CONCURRENT_IMAGE_DECODES = 2
 private const val MAX_CONCURRENT_IMAGE_FETCHES = 4
 
