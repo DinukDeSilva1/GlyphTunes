@@ -18,9 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
-import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.utils.DesktopFontManager
-import com.metrolist.desktop.utils.MatugenColors
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
@@ -116,17 +114,18 @@ fun AppTypography(): Typography {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MetrolistTheme(
-    seedColor: Color = UiState.seedColor,
+    seedColor: Color = Color.Unspecified,
     pureBlack: Boolean = Settings.shared.isPureBlackTheme(),
     content: @Composable () -> Unit,
 ) {
+    // Keep desktop on the same fixed GlyphTunes palette as Android. Artwork-derived
+    // palettes made the two apps visibly diverge and caused broad colour changes
+    // while browsing collections.
     val isDark = Settings.shared.getCurrentThemeIsDark()
-    val matugen = MatugenColors.palette
-    val baseColorScheme = matugen?.let { if (isDark) it.dark else it.light }
-        ?: if (isDark) GlyphDarkColorScheme else GlyphLightColorScheme
-    val playerDarkColorScheme = matugen?.dark ?: GlyphDarkColorScheme
+    val baseColorScheme = if (isDark) GlyphDarkColorScheme else GlyphLightColorScheme
+    val playerDarkColorScheme = GlyphDarkColorScheme
     val colorScheme =
-        remember(baseColorScheme, pureBlack, isDark) {
+        remember(isDark, pureBlack) {
             if (isDark && pureBlack) baseColorScheme.pureBlack() else baseColorScheme
         }
     val motionScheme = remember { MotionScheme.standard() }
