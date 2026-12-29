@@ -140,6 +140,12 @@ internal const val NEXT_TRACK_PRELOAD_DELAY_MS = 1_500L
 internal const val NEXT_TRACK_PRELOAD_SETTLE_DELAY_MS = 250L
 internal const val CROSSFADE_UPDATE_INTERVAL_MS = 16L
 
+/** Fade length for GlyphMix when the person has not turned crossfade on. */
+internal const val GLYPH_MIX_FALLBACK_SECONDS = 8f
+
+/** How long before the fade a missing beat match is given up, leaving time to load the next song. */
+internal const val BLEND_FALLBACK_LEAD_MS = 12_000L
+
 internal typealias AndroidCrossfadeState = PlaybackCrossfadeState<SongItem>
 
 internal const val QUEUE_AUTO_LOAD_LIMIT = 2

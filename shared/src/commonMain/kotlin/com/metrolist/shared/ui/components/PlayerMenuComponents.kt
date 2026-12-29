@@ -1,6 +1,10 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.ui.graphics.Color
+import kotlin.math.sin
+import kotlin.math.cos
+import kotlin.math.PI
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.animateContentSize
@@ -159,34 +163,51 @@ fun PlayerMenuPrimaryActions(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val signal = Color(com.metrolist.shared.settings.Settings.shared.signalColor.argb)
-        actions.forEach { action ->
-            val shape = RoundedCornerShape(22.dp)
+        actions.forEachIndexed { index, action ->
+            val shape = RoundedCornerShape(28.dp)
             Surface(
                 shape = shape,
-                color = appColorScheme.surface,
+                color = appColorScheme.surfaceContainerLowest,
                 contentColor = appColorScheme.onSurface,
                 border = androidx.compose.foundation.BorderStroke(1.dp, appColorScheme.outlineVariant),
                 modifier =
                     Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .heightIn(min = 80.dp)
+                        .heightIn(min = 116.dp)
                         .playerMenuActionClickable(action, shape),
             ) {
                 Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .drawBehind { drawCircle(signal, 2.5.dp.toPx(), Offset(size.width / 2f, 9.dp.toPx())) }
-                            .padding(horizontal = 6.dp, vertical = 16.dp),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.Top,
                 ) {
-                    PlayerMenuActionIcon(action, Modifier.size(26.dp))
-                    Spacer(Modifier.height(6.dp))
+                    // A dotted glyph ring around the icon. Each tile lights its own arc.
+                    val dot = appColorScheme.onSurface.copy(alpha = if (action.enabled) 0.28f else 0.12f)
+                    Box(
+                        modifier =
+                            Modifier.size(52.dp).drawBehind {
+                                val radius = size.minDimension / 2f - 2.dp.toPx()
+                                repeat(GLYPH_RING_DOTS) { i ->
+                                    val angle = (2.0 * PI * i / GLYPH_RING_DOTS - PI / 2.0).toFloat()
+                                    val lit = action.enabled &&
+                                        (i - index * GLYPH_RING_DOTS / 3 + GLYPH_RING_DOTS) % GLYPH_RING_DOTS < 5
+                                    drawCircle(
+                                        color = if (lit) signal else dot,
+                                        radius = 1.5.dp.toPx(),
+                                        center = center + Offset(cos(angle) * radius, sin(angle) * radius),
+                                    )
+                                }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        PlayerMenuActionIcon(action, Modifier.size(24.dp))
+                    }
+                    Spacer(Modifier.height(10.dp))
                     Text(
                         text = action.title,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -196,6 +217,8 @@ fun PlayerMenuPrimaryActions(
         }
     }
 }
+
+private const val GLYPH_RING_DOTS = 24
 
 /**
  * Two short actions side by side as one connected pill, like a split button.

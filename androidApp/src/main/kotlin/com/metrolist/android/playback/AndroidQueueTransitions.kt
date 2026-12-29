@@ -249,22 +249,37 @@ internal class AndroidQueueTransitions(
                 val current = player.currentSong.value
                 val isGapless =
                     Settings.shared.crossfadeGapless && songsShareAlbum(current, next)
+                val blendEnabled = Settings.shared.crossfadeEnabled || Settings.shared.glyphMix
+                val fadeSeconds =
+                    if (Settings.shared.crossfadeEnabled) Settings.shared.crossfadeDuration else GLYPH_MIX_FALLBACK_SECONDS
                 val crossfadeDurationMs =
                     playbackCrossfadeDurationMs(
-                        enabled = Settings.shared.crossfadeEnabled,
+                        enabled = blendEnabled,
                         preserveSameAlbumGapless = Settings.shared.crossfadeGapless,
                         sameAlbum = isGapless,
-                        configuredDurationMs = (Settings.shared.crossfadeDuration * 1_000f).toLong().coerceAtLeast(1_000L),
+                        configuredDurationMs = (fadeSeconds * 1_000f).toLong().coerceAtLeast(1_000L),
                         outgoingDurationMs = duration,
                         incomingDurationMs = next.duration?.takeIf { it > 0L }?.times(1_000L) ?: duration,
                     )
+                val instanceId = player.currentPlaybackInstanceId
+                val fellBack = player.blendFallbackInstanceId == instanceId
+                // No beat match armed close to the end: stop waiting and prepare an ordinary crossfade instead.
+                if (!fellBack && blendEnabled && !isGapless && isPlaying && !isCrossfading && isMixing(current, next) &&
+                    queue.repeatMode.value != Player.REPEAT_MODE_ONE && !sleepTimer.isStopAfterCurrentSong &&
+                    duration > 0L && position > 500L &&
+                    duration - position in 1L..(crossfadeDurationMs + BLEND_FALLBACK_LEAD_MS)
+                ) {
+                    player.blendFallbackInstanceId = instanceId
+                    cancelNextTrackPreload(reason = "no beat match in time, using a crossfade")
+                    return@collect
+                }
                 if (
                     shouldStartAndroidCrossfade(
                         playbackPositionMs = position,
                         durationMs = duration,
                         crossfadeDurationMs = crossfadeDurationMs,
                         isPlaying = isPlaying,
-                        crossfadeEnabled = Settings.shared.crossfadeEnabled && !isMixing(current, next),
+                        crossfadeEnabled = blendEnabled && (fellBack || !isMixing(current, next)),
                         // A new fade waits for the previous outgoing tail so it is not cut off.
                         isCrossfading = isCrossfading || player.fadingOutSongId.value != null,
                         repeatMode = queue.repeatMode.value,
@@ -312,6 +327,7 @@ internal class AndroidQueueTransitions(
                     Settings.shared.videoViewerVisible,
                     Settings.shared.crossfadeEnabled,
                     Settings.shared.crossfadeGapless,
+                    Settings.shared.glyphMix,
                 )
             }.distinctUntilChanged()
                 .collect { cancelNextTrackPreload(reason = "a playback setting changed") }
@@ -330,7 +346,7 @@ internal class AndroidQueueTransitions(
                     // The player cancels a changed occurrence. Let an unchanged audible pair finish.
                     if (hasStartedMix && !AndroidListenTogetherManager.playbackRequired.value) return@collect
                     val gapless =
-                        !Settings.shared.crossfadeEnabled ||
+                        !(Settings.shared.crossfadeEnabled || Settings.shared.glyphMix) ||
                             (Settings.shared.crossfadeGapless && songsShareAlbum(player.currentSong.value, nextTrackPreloadSourceSong))
                     if (!eligible && gapless && armedAutomix == null &&
                         nextTrackPreloadToken?.let(player::isPreloadedPlaybackActive) == true
@@ -594,7 +610,11 @@ internal class AndroidQueueTransitions(
         nextTrackPreloadSourceSong = sourceSong
         nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
         nextTrackPreloadAudioQuality = preloadAudioQuality.takeIf { it == Settings.shared.audioQuality }
-        if (wantNextVideo || playbackPositionMs != 0L || !isMixing(player.currentSong.value, nextSong)) return true
+        if (wantNextVideo || playbackPositionMs != 0L || !isMixing(player.currentSong.value, nextSong) ||
+            player.blendFallbackInstanceId == trigger.currentPlaybackInstanceId
+        ) {
+            return true
+        }
         val origin = queue.mixingOrigin ?: return true
         val from = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: return true
         // Never apply playlist edits or beat times to a different recording.

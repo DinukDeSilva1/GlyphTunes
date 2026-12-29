@@ -1269,7 +1269,10 @@ class ExoPlaybackPlayer(
                     _playbackSpeed,
                 ) { playing, wantsPlayback, state, visible, speed ->
                     Triple(shouldSamplePlaybackProgress(playing, wantsPlayback, state), visible, speed)
-                }.combine(snapshotFlow { Settings.shared.crossfadeEnabled to Settings.shared.crossfadeDuration }) { playback, crossfade ->
+                }.combine(snapshotFlow {
+                    (Settings.shared.crossfadeEnabled || Settings.shared.glyphMix) to
+                        (if (Settings.shared.crossfadeEnabled) Settings.shared.crossfadeDuration else GLYPH_MIX_FALLBACK_SECONDS)
+                }) { playback, crossfade ->
                     playback to crossfade
                 }.combine(sleepingForOffloadState) { state, sleeping ->
                     state to sleeping
@@ -1783,6 +1786,7 @@ class ExoPlaybackPlayer(
     override var onPreloadedPlaybackCommitted: ((SongItem, PlaybackResource) -> Unit)? = null
     override var consumePreloadedNext: (() -> Boolean)? = null
     override var skipDuringCrossfade: (() -> Boolean)? = null
+    override var blendFallbackInstanceId: Long? = null
     override var startPreloadedNextAtEof: ((Long) -> Unit)? = null
 
     override fun skipToNext(resumePlayback: Boolean) {
@@ -2152,7 +2156,8 @@ class ExoPlaybackPlayer(
                     // The next song cannot join a player whose renderers were chosen for the other mode.
                     spliceProcessors[exo]?.mixing == mixing &&
                     (
-                        !Settings.shared.crossfadeEnabled || mixPair ||
+                        !(Settings.shared.crossfadeEnabled || Settings.shared.glyphMix) ||
+                            (mixPair && blendFallbackInstanceId != expectedCurrentPlaybackInstanceId) ||
                             (Settings.shared.crossfadeGapless && songsShareAlbum(queue.currentSong(), queue.peekNext()))
                     )
             if (mixSource != null || gapless) {
@@ -2230,7 +2235,7 @@ class ExoPlaybackPlayer(
                         },
                 )
             normalizationProcessors[candidate]?.resource = resource
-            if (startPaused && Settings.shared.crossfadeEnabled) {
+            if (startPaused && (Settings.shared.crossfadeEnabled || Settings.shared.glyphMix)) {
                 silenceSupport.getValue(candidate).playoutTracker.waitingForStart = true
             }
             var candidateAudioSource: SeekableMediaSource? = null

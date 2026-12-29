@@ -210,6 +210,9 @@ interface AndroidPlaybackPlayer {
     var consumePreloadedNext: (() -> Boolean)?
     var skipDuringCrossfade: (() -> Boolean)?
 
+    /** The playback instance whose beat match was not ready in time, so it ends with an ordinary crossfade. */
+    var blendFallbackInstanceId: Long?
+
     /** The playlist the queue plays in its own order, so a mixed one can keep its audio path ready for transitions. */
     var mixingOrigin: String?
     var startPreloadedNextAtEof: ((Long) -> Unit)?
