@@ -82,7 +82,7 @@ jobs:
     env:
       SIGNING_VERSION: ${{ inputs.test-signing-version }}
       APP_VERSION: ${{ inputs.app-version }}
-      PACKAGE_ZIP: dist/${{ matrix.arch == 'arm64' && 'Metrolist-Desktop-Windows-arm64.zip' || 'Metrolist-Desktop-Windows.zip' }}
+      PACKAGE_ZIP: dist/${{ matrix.arch == 'arm64' && 'GlyphTunes-Desktop-Windows-arm64.zip' || 'GlyphTunes-Desktop-Windows.zip' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -191,7 +191,7 @@ jobs:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           set -euo pipefail
-          rm -f "$PACKAGE_ZIP" dist/Metrolist-Desktop-Windows.zip
+          rm -f "$PACKAGE_ZIP" dist/GlyphTunes-Desktop-Windows.zip
           verification=()
           version_args=()
           if [[ '${{ inputs.run-verification }}' == 'true' ]]; then
@@ -208,8 +208,8 @@ jobs:
             -Pmetrolist.desktop.arch=${{ matrix.arch == 'arm64' && 'aarch64' || 'x86_64' }} \
             --no-daemon \
             --no-configuration-cache
-          if [[ "dist/Metrolist-Desktop-Windows.zip" != "$PACKAGE_ZIP" ]]; then
-            mv dist/Metrolist-Desktop-Windows.zip "$PACKAGE_ZIP"
+          if [[ "dist/GlyphTunes-Desktop-Windows.zip" != "$PACKAGE_ZIP" ]]; then
+            mv dist/GlyphTunes-Desktop-Windows.zip "$PACKAGE_ZIP"
           fi
 
       # The artifact quota can be full, so failed test details go to the log.
@@ -240,22 +240,22 @@ jobs:
         run: |
           npm ci --prefix scripts/build_windows_launcher --ignore-scripts --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { throw 'Failed to install Windows resource tools' }
-          $launcher = "$env:RUNNER_TEMP/Metrolist.exe"
+          $launcher = "$env:RUNNER_TEMP/GlyphTunes.exe"
           Write-Host "Opening $env:PACKAGE_ZIP"
           $archive = [IO.Compression.ZipFile]::Open((Resolve-Path $env:PACKAGE_ZIP).Path, 'Update')
           try {
-            $entry = $archive.GetEntry('Metrolist.exe')
-            if (!$entry) { throw 'Portable ZIP is missing Metrolist.exe' }
+            $entry = $archive.GetEntry('GlyphTunes.exe')
+            if (!$entry) { throw 'Portable ZIP is missing GlyphTunes.exe' }
             [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $launcher, $true)
             node scripts/build_windows_launcher/version.mjs $launcher
             if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare ARM64 launcher version' }
             $info = (Get-Item -LiteralPath $launcher).VersionInfo
-            if ($info.ProductName -cne 'Metrolist' -or $info.ProductVersion -cne $env:SIGNING_VERSION) {
+            if ($info.ProductName -cne 'GlyphTunes' -or $info.ProductVersion -cne $env:SIGNING_VERSION) {
               throw "Unexpected ARM64 product: $($info.ProductName) $($info.ProductVersion)"
             }
             Write-Host "Repacking $($info.ProductName) $($info.ProductVersion)"
             $entry.Delete()
-            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $launcher, 'Metrolist.exe') | Out-Null
+            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $launcher, 'GlyphTunes.exe') | Out-Null
           } finally {
             $archive.Dispose()
           }
@@ -269,11 +269,11 @@ jobs:
           $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $archive))
           try {
             $manifest = $zip.Entries | Where-Object FullName -eq "install-manifest.json"
-            $launcher = $zip.Entries | Where-Object FullName -eq "Metrolist.exe"
+            $launcher = $zip.Entries | Where-Object FullName -eq "GlyphTunes.exe"
             $helper = @($zip.Entries | Where-Object { $_.FullName -match '(^|/)resources/(windows/)?metro-wv2-helper\.exe$' })
             $helperChecksum = @($zip.Entries | Where-Object { $_.FullName -match '(^|/)resources/(windows/)?metro-wv2-helper\.exe\.sha256$' })
             if ($null -eq $manifest) { throw "Portable ZIP is missing install-manifest.json" }
-            if ($null -eq $launcher) { throw "Portable ZIP is missing Metrolist.exe" }
+            if ($null -eq $launcher) { throw "Portable ZIP is missing GlyphTunes.exe" }
             if ($helper.Count -ne 1) { throw "Portable ZIP must contain exactly one Windows login helper, found $($helper.Count)" }
             if ($helperChecksum.Count -ne 1) { throw "Portable ZIP must contain exactly one Windows login helper checksum, found $($helperChecksum.Count)" }
             $jvm = $zip.Entries | Where-Object { $_.FullName -match '(^|/)runtime/bin/server/jvm\.dll$' }
@@ -291,7 +291,7 @@ jobs:
               $expected = "${{ matrix.arch == 'arm64' && 'AA64' || '8664' }}"
               if ($machine -ne $expected) { throw "$($entry.FullName) targets machine $machine, expected $expected" }
             }
-            # Metrolist Manager installs only a ZIP whose manifest names its own architecture.
+            # GlyphTunes Manager installs only a ZIP whose manifest names its own architecture.
             $reader = New-Object IO.StreamReader($manifest.Open())
             try { $architecture = ($reader.ReadToEnd() | ConvertFrom-Json).architecture } finally { $reader.Dispose() }
             $expectedArchitecture = "${{ matrix.arch == 'arm64' && 'aarch64' || 'x86_64' }}"
@@ -329,11 +329,10 @@ jobs:
           if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
           New-Item -ItemType Directory -Path $staging | Out-Null
           Expand-Archive -LiteralPath $env:PACKAGE_ZIP -DestinationPath $staging -Force
-          $portableLauncher = Join-Path $staging 'Metrolist.exe'
+          $portableLauncher = Join-Path $staging 'GlyphTunes.exe'
           if (-not (Test-Path $portableLauncher -PathType Leaf)) {
-            throw "Windows package is missing Metrolist.exe at its root; refusing to create an incomplete installer."
+            throw "Windows package is missing GlyphTunes.exe at its root; refusing to create an incomplete installer."
           }
-          Rename-Item -LiteralPath $portableLauncher -NewName 'GlyphTunes.exe'
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc -PathType Leaf)) { throw "Inno Setup compiler not found: $iscc" }
           $output = (Resolve-Path 'dist').Path
