@@ -59,9 +59,9 @@ permissions:
 
 jobs:
   package:
-    # Only dispatches, scheduled nightlies and push callers (release tags) may build native packages.
+    # Dispatches, release tags, scheduled builds and Windows PR validation may build native packages.
     if: >-
-      (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'schedule') &&
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'pull_request') &&
       (inputs.platform == 'linux-x64' || inputs.platform == 'windows-x64' ||
       inputs.platform == 'macos-arm64' || inputs.platform == 'linux-arm64')
     name: ${{ inputs.platform }} native
@@ -249,7 +249,7 @@ jobs:
           binaries: desktopApp/build/libs
 
       - name: Strict native launch smoke
-        if: github.event_name == 'workflow_dispatch' || inputs.verify-launch
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || inputs.verify-launch
         shell: bash
         env:
           PACKAGE: ${{ steps.package.outputs.path }}
