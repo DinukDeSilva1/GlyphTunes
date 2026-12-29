@@ -148,7 +148,7 @@ def windows_resources(work, version, rc=None):
     (directory / 'glyphtunes.rc').write_text('\n'.join([
         '#pragma code_page(65001)',
         f'1 ICON {quoted(ROOT / "desktopApp/src/desktopMain/resources/logo.ico")}',
-        f'1 24 {quoted(directory / "metrolist.manifest")}',
+        f'1 24 {quoted(directory / "glyphtunes.manifest")}',
         '1 VERSIONINFO', f'FILEVERSION {numeric}', f'PRODUCTVERSION {numeric}', 'BEGIN',
         '  BLOCK "StringFileInfo"', '  BEGIN', '    BLOCK "040904B0"', '    BEGIN',
         '      VALUE "FileDescription", "GlyphTunes"', f'      VALUE "FileVersion", "{version}"',
@@ -162,7 +162,7 @@ def windows_resources(work, version, rc=None):
         if rc is None:
             raise RuntimeError('rc.exe from the Windows SDK is required to build the Windows native image')
     output = directory / 'glyphtunes.res'
-    subprocess.run([str(rc), '/nologo', '/fo', str(output), str(directory / 'metrolist.rc')], check=True)
+    subprocess.run([str(rc), '/nologo', '/fo', str(output), str(directory / 'glyphtunes.rc')], check=True)
     return output
 
 
