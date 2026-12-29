@@ -102,6 +102,7 @@ internal fun OnboardingContent(
         },
         featureContent = { page ->
             if (page == OnboardingPage.LANGUAGE_LYRICS || page == OnboardingPage.PLAYBACK) preferences(page)
+            if (page == OnboardingPage.PLAYBACK) GlyphRingSetup()
             com.metrolist.shared.ui.glyph.GlyphMark(Modifier.padding(top = 20.dp).size(56.dp))
             EditorialFeature(page, accounts, onLogin, onRestore)
             if (content.isWorking) {
@@ -253,6 +254,55 @@ private fun OnboardingAccountAvatar(
                 contentDescription = stringResource(if (migrated) Res.string.migrated else Res.string.ready_to_migrate),
                 modifier = Modifier.padding(4.dp),
             )
+        }
+    }
+}
+
+/** Turns on the Glyph Ring during setup and lines it up with the real camera. */
+@androidx.compose.runtime.Composable
+private fun GlyphRingSetup() {
+    val settings = com.metrolist.shared.settings.Settings.shared
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val ring =
+            com.metrolist.android.overlay.CameraGlyphOverlay(
+                context = context.applicationContext,
+                scope = scope,
+                player = { null },
+                song = { null },
+                isLiked = { false },
+                onToggleLike = {},
+                loadLyrics = { _, _ -> null },
+                preview = true,
+            )
+        ring.start()
+        onDispose { ring.stop() }
+    }
+    androidx.compose.foundation.layout.Column(Modifier.padding(top = 20.dp)) {
+        Text("Glyph Ring", style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+        Text("Allow display over other apps, then move the ring onto your camera. You can turn it off later in Settings > Appearance.")
+        androidx.compose.material3.Switch(
+            checked = settings.cameraGlyph,
+            onCheckedChange = {
+                settings.cameraGlyph = it
+                if (it) com.metrolist.shared.ui.glyph.GlyphScreen.requestOverlayPermission?.invoke()
+            },
+        )
+        if (settings.cameraGlyph) {
+            androidx.compose.foundation.layout.Row {
+                com.metrolist.shared.settings.CameraShape.entries.forEach { shape ->
+                    androidx.compose.material3.TextButton(onClick = { settings.cameraShape = shape }) {
+                        Text((if (shape == settings.cameraShape) "● " else "") + shape.label)
+                    }
+                }
+            }
+            Text("Size")
+            androidx.compose.material3.Slider(settings.cameraGlyphSize, { settings.cameraGlyphSize = it }, valueRange = -12f..24f)
+            Text("Left / right")
+            androidx.compose.material3.Slider(settings.cameraGlyphOffsetX, { settings.cameraGlyphOffsetX = it }, valueRange = -60f..60f)
+            Text("Up / down")
+            androidx.compose.material3.Slider(settings.cameraGlyphOffsetY, { settings.cameraGlyphOffsetY = it }, valueRange = -40f..40f)
         }
     }
 }

@@ -1,5 +1,9 @@
 package com.metrolist.android.overlay
 
+import com.metrolist.shared.friends.FriendsClient
+import com.metrolist.shared.friends.Friend
+import kotlinx.coroutines.CancellationException
+import coil3.imageLoader
 import com.metrolist.shared.settings.ThemeMode
 import com.metrolist.shared.ui.glyph.GlyphScreen
 import android.annotation.SuppressLint
@@ -85,6 +89,7 @@ class CameraGlyphOverlay(
     private val isLiked: (String) -> Boolean,
     private val onToggleLike: () -> Unit,
     private val loadLyrics: suspend (SongItem, Long?) -> CameraGlyphLyrics?,
+    private val preview: Boolean = false,
 ) {
     private val windows = context.getSystemService(WindowManager::class.java)
     private val density = context.resources.displayMetrics.density
@@ -125,6 +130,7 @@ class CameraGlyphOverlay(
                         listOf(Settings.shared.signalColor, Settings.shared.themeMode, GlyphScreen.playerOpen, GlyphScreen.appVisible)
                     }.collect { sync() }
                 }
+                if (!preview) launch { watchMessages() }
                 while (isActive) {
                     sync()
                     delay(500L)
@@ -138,12 +144,90 @@ class CameraGlyphOverlay(
         hideAll()
     }
 
+    /** Drops a short notice from the camera for each new message from a friend. */
+    private suspend fun watchMessages() {
+        val seen = mutableMapOf<String, String>()
+        while (true) {
+            if (Settings.shared.cameraGlyph && Settings.shared.friendsName.isNotBlank() && AndroidSettings.canDrawOverlays(context)) {
+                runCatching {
+                    FriendsClient.friends().forEach { friend ->
+                        val last = FriendsClient.messages(friend.uid, 1).lastOrNull()
+                        val id = last?.id.orEmpty()
+                        val before = seen.put(friend.uid, id)
+                        if (before != null && before != id && last != null && last.from != Settings.shared.friendsUid) {
+                            val text = last.song?.let { "Sent a song: ${it.title}" } ?: last.album?.let { "Sent an album: ${it.title}" } ?: last.text
+                            notice(friend, text)
+                        }
+                    }
+                }.onFailure { if (it is CancellationException) throw it }
+            }
+            delay(10_000L)
+        }
+    }
+
+    private suspend fun notice(friend: Friend, message: String) {
+        val camera = cameraBounds() ?: return
+        applyTheme()
+        val photo =
+            friend.photo?.takeIf { it.isNotBlank() }?.let {
+                context.imageLoader.execute(ImageRequest.Builder(context).data(it).size(dp(40)).allowHardware(false).build()).image?.toBitmap()
+            }
+        val card =
+            LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(12), dp(10), dp(16), dp(10))
+                background =
+                    GradientDrawable().apply {
+                        setColor(surface)
+                        cornerRadius = dp(28).toFloat()
+                        setStroke(dp(1), line)
+                    }
+                if (photo != null) {
+                    addView(
+                        ImageView(context).apply {
+                            setImageBitmap(photo)
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            clipToOutline = true
+                            background = circle(plate)
+                        },
+                        LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) },
+                    )
+                }
+                addView(
+                    TextView(context).apply {
+                        text = "@${friend.name}\n$message"
+                        setTextColor(ink)
+                        textSize = 14f
+                        maxLines = 2
+                        ellipsize = TextUtils.TruncateAt.END
+                    },
+                )
+            }
+        val width = minOf(context.resources.displayMetrics.widthPixels - dp(24), dp(340))
+        val left = (context.resources.displayMetrics.widthPixels - width) / 2
+        val top = maxOf(camera.bottom.toInt() + dp(8), statusBarHeight())
+        windows.addView(card, params(width, WindowManager.LayoutParams.WRAP_CONTENT, left, top, touchable = false))
+        try {
+            card.pivotX = camera.centerX() - left
+            card.pivotY = 0f
+            card.scaleX = 0.1f
+            card.scaleY = 0.1f
+            card.alpha = 0f
+            card.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(350).setInterpolator(easeOut).start()
+            delay(3_500L)
+            card.animate().scaleX(0.1f).scaleY(0.1f).alpha(0f).setDuration(250).start()
+            delay(260L)
+        } finally {
+            remove(card)
+        }
+    }
+
     private fun sync() {
         val wanted =
             Settings.shared.cameraGlyph &&
                 AndroidSettings.canDrawOverlays(context) &&
                 context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT &&
-                song() != null &&
+                (preview || song() != null) &&
                 // No task left means the app was swiped away; reopening it brings the glyph back.
                 context.getSystemService(android.app.ActivityManager::class.java).appTasks.isNotEmpty()
         val camera = if (wanted) cameraBounds() else null
@@ -155,9 +239,9 @@ class CameraGlyphOverlay(
             hideAll()
             show(camera)
         }
-        // The full player already has these controls, so the dot steps aside there.
+        // Inside the app only the ring shows; the dot fades in once the app is left.
         dot?.let { view ->
-            val visibility = if (GlyphScreen.playerOpen && GlyphScreen.appVisible && panel == null) View.GONE else View.VISIBLE
+            val visibility = if (GlyphScreen.appVisible && panel == null) View.GONE else View.VISIBLE
             if (view.visibility != visibility) {
                 view.visibility = visibility
                 if (visibility == View.VISIBLE) fadeIn(view)

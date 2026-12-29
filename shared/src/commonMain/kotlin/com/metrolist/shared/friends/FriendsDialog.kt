@@ -5,6 +5,10 @@ import kotlinx.coroutines.flow.last
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -89,7 +93,7 @@ private fun ClaimName(onClaim: (String) -> Unit) {
 private fun ColumnScope.FriendList(attempt: (suspend () -> Unit) -> Unit, onOpen: (Friend) -> Unit) {
     var friends by remember { mutableStateOf<List<Friend>>(emptyList()) }
     var code by remember { mutableStateOf("") }
-    val playback = LocalPlaybackController.current
+    var manage by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         while (true) {
             attempt { friends = FriendsClient.friends() }
@@ -97,6 +101,11 @@ private fun ColumnScope.FriendList(attempt: (suspend () -> Unit) -> Unit, onOpen
         }
     }
     val clipboard = LocalClipboardManager.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("@${Settings.shared.friendsName}", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+        OutlinedButton(onClick = { manage = !manage }) { Text(if (manage) "Done" else "+ Add friend") }
+    }
+    if (manage) Column(plate().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         SelectionContainer(Modifier.weight(1f)) { Text("@${Settings.shared.friendsName}  ·  your code: ${Settings.shared.friendsCode}") }
         TextButton(onClick = { clipboard.setText(AnnotatedString(Settings.shared.friendsCode)) }) { Text("Copy") }
@@ -125,37 +134,37 @@ private fun ColumnScope.FriendList(attempt: (suspend () -> Unit) -> Unit, onOpen
         ) { Text("Add") }
     }
     TextButton(onClick = { FriendsClient.logout() }) { Text("Log out ${Settings.shared.friendsEmail}") }
-    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (friends.isEmpty()) item { Text("No friends yet. Send someone your code, or enter theirs.") }
+    }
+    Text("Messages", style = MaterialTheme.typography.titleMedium)
+    LazyColumn(Modifier.weight(1f)) {
+        if (friends.isEmpty()) item { Text("No friends yet. Tap + Add friend.") }
         items(friends, key = { it.uid }) { friend ->
-            var expanded by remember { mutableStateOf(false) }
-            Card(Modifier.animateItem().fillMaxWidth().clickable { onOpen(friend) }) {
-                Column(Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Avatar(friend, 44)
-                        Text("  @${friend.name}", style = MaterialTheme.typography.titleMedium)
-                    }
-                    friend.now?.let { song ->
-                        Text(if (FriendsClient.isLive(friend)) "● Listening now" else "Last played", color = MaterialTheme.colorScheme.primary)
-                        SongRow(song) { playback.play(song) }
-                    }
-                    if (expanded) friend.recent.drop(1).forEach { song -> SongRow(song) { playback.play(song) } }
-                    Row {
-                        TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Hide history" else "History") }
-                        TextButton(
-                            onClick = {
-                                attempt {
-                                    FriendsClient.removeFriend(friend.uid)
-                                    friends = friends - friend
-                                }
-                            },
-                        ) { Text("Remove") }
-                    }
+            val live = FriendsClient.isLive(friend)
+            Row(Modifier.animateItem().fillMaxWidth().clickable { onOpen(friend) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box {
+                    Avatar(friend, 56)
+                    if (live) Box(Modifier.align(Alignment.BottomEnd).size(14.dp).clip(CircleShape).background(Color(0xFF45D619)))
+                }
+                Column(Modifier.padding(start = 14.dp).weight(1f)) {
+                    Text(friend.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        friend.now?.let { (if (live) "Listening to " else "Last played ") + it.title } ?: "Tap to chat",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
     }
 }
+
+@Composable
+private fun plate(): Modifier =
+    Modifier.fillMaxWidth()
+        .clip(RoundedCornerShape(28.dp))
+        .background(MaterialTheme.colorScheme.surface)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(28.dp))
 
 @Composable
 private fun Sleeve(art: String?, title: String, subtitle: String, onClick: () -> Unit) {
@@ -194,9 +203,27 @@ private fun ColumnScope.Chat(friend: Friend, attempt: (suspend () -> Unit) -> Un
         }
 
     var picking by remember { mutableStateOf(false) }
+    var history by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Avatar(friend, 40)
-        Text(if (FriendsClient.isLive(friend)) "  Listening now" else "  @${friend.name}")
+        Avatar(friend, 44)
+        Text("@${friend.name}", Modifier.weight(1f).padding(start = 10.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        friend.now?.let { song ->
+            Surface(onClick = { history = !history }, shape = CircleShape, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                Row(Modifier.padding(6.dp).widthIn(max = 160.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AsyncImage(url = song.thumbnail, modifier = Modifier.size(32.dp).clip(CircleShape), shape = CircleShape)
+                    Column(Modifier.padding(horizontal = 8.dp)) {
+                        Text(if (FriendsClient.isLive(friend)) "● Live" else "Last played", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(song.title, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+    if (history) Column(plate().padding(16.dp)) {
+        Text("History", style = MaterialTheme.typography.titleMedium)
+        LazyColumn(Modifier.heightIn(max = 220.dp)) { items(friend.recent) { song -> SongRow(song) { playback.play(song) } } }
+        TextButton(onClick = { scope.launch { runCatching { FriendsClient.removeFriend(friend.uid) }.onSuccess { history = false } } }) { Text("Remove friend") }
     }
 
     // Newest at the bottom, and the list stays there as messages arrive.
@@ -227,7 +254,7 @@ private fun ColumnScope.Chat(friend: Friend, attempt: (suspend () -> Unit) -> Un
             }
         }
     }
-    if (messages.isEmpty()) Text("Say hi, or tap ◎ to send a song.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (messages.isEmpty()) Text("Say hi, or tap ♪ to send a song.", color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (picking) {
         SongPicker(state.currentSong) { song ->
             picking = false
@@ -236,7 +263,7 @@ private fun ColumnScope.Chat(friend: Friend, attempt: (suspend () -> Unit) -> Un
     }
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
         Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilledTonalIconButton(onClick = { picking = !picking }) { Text(if (picking) "✕" else "◎") }
+            FilledTonalIconButton(onClick = { picking = !picking }) { Text(if (picking) "✕" else "♪") }
             TextField(
                 draft,
                 { draft = it.take(500) },
@@ -279,9 +306,12 @@ private fun SongPicker(current: SongItem?, onPick: (SongItem) -> Unit) {
         } catch (_: Exception) {
         }
     }
-    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = { Text("Search a song") }, singleLine = true)
-    LazyColumn(Modifier.heightIn(max = 240.dp)) {
-        items(if (query.isBlank()) listOfNotNull(current) else results) { song -> SongRow(song) { onPick(song) } }
+    Column(plate().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Send a song", style = MaterialTheme.typography.titleMedium)
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = { Text("Search") }, singleLine = true, shape = CircleShape)
+        LazyColumn(Modifier.heightIn(max = 240.dp)) {
+            items(if (query.isBlank()) listOfNotNull(current) else results) { song -> SongRow(song) { onPick(song) } }
+        }
     }
 }
 

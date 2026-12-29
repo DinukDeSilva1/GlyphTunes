@@ -152,7 +152,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             if (host.platform == SettingsPlatform.ANDROID) {
                 switch(
                     id = "cameraGlyph",
-                    title = "Camera Glyph (Beta)",
+                    title = "Glyph Ring",
                     description = "A light around the camera with a dot that drops a mini player. Needs display over other apps",
                     checked = settings.cameraGlyph,
                 ) {

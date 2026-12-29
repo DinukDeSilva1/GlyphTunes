@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import androidx.compose.foundation.border
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.drawBehind
@@ -1075,18 +1076,19 @@ private fun QueueBottomToolbar(
     val hapticManager = rememberMetrolistHaptics()
     val signal = Color(Settings.shared.signalColor.argb)
     Row(
-        modifier = modifier.width(248.dp).height(68.dp),
+        modifier = modifier.width(312.dp).height(68.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.width(172.dp).height(68.dp).glyphUp(RoundedCornerShape(22.dp)),
-            shape = RoundedCornerShape(22.dp),
+            modifier = Modifier.width(236.dp).height(68.dp).glyphUp(RoundedCornerShape(28.dp)),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (selectionActions != null) {
@@ -1109,7 +1111,7 @@ private fun QueueBottomToolbar(
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.ToggleSleepTimer)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
+                        modifier = Modifier.size(width = 64.dp, height = 44.dp).keyPill(MaterialTheme.colorScheme.outlineVariant).tvFocusHighlight(CircleShape, scale = 1f),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
@@ -1125,7 +1127,8 @@ private fun QueueBottomToolbar(
                         },
                         modifier =
                             Modifier
-                                .size(48.dp)
+                                .size(width = 64.dp, height = 44.dp)
+                                .keyPill(if (isShuffleOn) signal else MaterialTheme.colorScheme.outlineVariant)
                                 .deckLamp(isShuffleOn, signal)
                                 .tvFocusHighlight(CircleShape, scale = 1f),
                         shapes = IconButtonDefaults.shapes(),
@@ -1143,7 +1146,8 @@ private fun QueueBottomToolbar(
                         },
                         modifier =
                             Modifier
-                                .size(48.dp)
+                                .size(width = 64.dp, height = 44.dp)
+                                .keyPill(if (repeatMode != 0) signal else MaterialTheme.colorScheme.outlineVariant)
                                 .deckLamp(repeatMode != 0, signal)
                                 .tvFocusHighlight(CircleShape, scale = 1f),
                         shapes = IconButtonDefaults.shapes(),
@@ -1197,11 +1201,11 @@ private fun QueueBottomToolbar(
         } else {
             Surface(
                 onClick = { onEvent(QueueEvent.Dismiss) },
-                modifier = Modifier.size(68.dp).tvFocusHighlight(RoundedCornerShape(22.dp), scale = 1f),
-                shape = RoundedCornerShape(22.dp),
+                modifier = Modifier.size(68.dp).tvFocusHighlight(CircleShape, scale = 1f),
+                shape = CircleShape,
                 color = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                border = androidx.compose.foundation.BorderStroke(1.dp, signal),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -1214,6 +1218,13 @@ private fun QueueBottomToolbar(
         }
     }
 }
+
+/** The bordered pill used by the GlyphMix chips. */
+@Composable
+private fun Modifier.keyPill(edge: Color): Modifier =
+    clip(CircleShape)
+        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        .border(1.dp, edge, CircleShape)
 
 /** A lit key: a small lamp under the icon. */
 private fun Modifier.deckLamp(
@@ -1337,7 +1348,7 @@ private fun PlaylistHeader(
                     FilledTonalIconToggleButton(
                         checked = isUnlocked,
                         onCheckedChange = onUnlockedChange,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(48.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
                         shapes = IconButtonDefaults.toggleableShapes(),
                     ) {
                         Icon(

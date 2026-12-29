@@ -120,3 +120,6 @@ Library, playlists, widgets, onboarding, rest of Home.
 - A release only exists after a successful "Build GlyphTunes" run on main.
 - Installs that predate the updater, or use another signing key, need one manual reinstall of GlyphTunes.apk.
 - Keep the workflow signing key: ticking new_key forces everyone to reinstall.
+
+## 29 Dec: friends inbox, message popup, Glyph Ring setup, queue keys (not compiled)
+- Popup only while the music service is running.

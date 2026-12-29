@@ -211,9 +211,9 @@ object FriendsClient {
 
     private fun chat(friend: String) = "chats/" + listOf(me, friend).sorted().joinToString("_")
 
-    suspend fun messages(friend: String): List<ChatMessage> {
+    suspend fun messages(friend: String, limit: Int = 60): List<ChatMessage> {
         signIn()
-        val result = db(HttpMethod.Get, chat(friend), query = "&orderBy=%22%24key%22&limitToLast=60") as? JsonObject
+        val result = db(HttpMethod.Get, chat(friend), query = "&orderBy=%22%24key%22&limitToLast=$limit") as? JsonObject
         return result?.entries?.sortedBy { it.key }?.map { (id, value) ->
             val fields = value as JsonObject
             ChatMessage(id, value.text("from").orEmpty(), value.text("text").orEmpty(), song(fields["song"]), album(fields["album"]))
