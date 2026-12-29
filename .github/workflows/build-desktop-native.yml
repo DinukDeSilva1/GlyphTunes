@@ -12,6 +12,14 @@ on:
           - windows-x64
           - macos-arm64
           - linux-arm64
+  pull_request:
+    branches: [main]
+    paths:
+      - 'desktopApp/**'
+      - 'scripts/desktop-native-image/**'
+      - 'scripts/gen_icons.py'
+      - '.github/workflows/build-desktop-native.yml'
+      - '.github/workflows/reusable-desktop-native.yml'
 
 permissions:
   contents: read
@@ -24,7 +32,7 @@ jobs:
   package:
     uses: ./.github/workflows/reusable-desktop-native.yml
     with:
-      platform: ${{ inputs.platform }}
+      platform: ${{ github.event_name == 'pull_request' && 'windows-x64' || inputs.platform }}
     secrets:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
