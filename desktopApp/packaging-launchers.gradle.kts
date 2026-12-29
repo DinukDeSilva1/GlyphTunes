@@ -7,7 +7,7 @@ import java.time.ZoneOffset
 
 val appVersion = providers.gradleProperty("appVersion").get()
 val linuxAppId = extra["linuxAppId"] as String
-val linuxAppName = if (linuxAppId.endsWith(".nightly")) "Metrolist (nightly)" else "Metrolist"
+val linuxAppName = if (linuxAppId.endsWith(".nightly")) "GlyphTunes (nightly)" else "GlyphTunes"
 
 // Metrolist Manager installs a portable ZIP only when this matches its own architecture.
 val windowsManifestArchitecture =
@@ -23,9 +23,9 @@ tasks.register("createAppImageLocal") {
 
     val toolsDir = rootProject.file("tools")
     val appImageTool = rootProject.file("tools/appimagetool.AppImage")
-    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Metrolist")
-    val appDir = file("${layout.buildDirectory.get()}/appimage/Metrolist.AppDir")
-    val outFile = rootProject.file("dist/Metrolist.AppImage")
+    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/GlyphTunes")
+    val appDir = file("${layout.buildDirectory.get()}/appimage/GlyphTunes.AppDir")
+    val outFile = rootProject.file("dist/GlyphTunes.AppImage")
     val updateInformation = providers.environmentVariable("METROLIST_APPIMAGE_UPDATE_INFORMATION").orNull
 
     doFirst {
@@ -58,10 +58,10 @@ tasks.register("createAppImageLocal") {
 [Desktop Entry]
 Type=Application
 Name=$linuxAppName
-Exec=Metrolist %u
-Icon=Metrolist
+Exec=GlyphTunes %u
+Icon=GlyphTunes
 StartupWMClass=$linuxAppId
-Comment=Metrolist music client
+Comment=GlyphTunes music client
 Categories=AudioVideo;Player;
 Terminal=false
 MimeType=x-scheme-handler/metrolist;x-scheme-handler/glyphtunes-auth;
@@ -87,7 +87,7 @@ MimeType=x-scheme-handler/metrolist;x-scheme-handler/glyphtunes-auth;
         rootProject.file("scripts/linux-appimage-apprun.sh").copyTo(appRunFile, overwrite = true)
         appRunFile.setExecutable(true, false)
 
-        val appIconFile = file("${appDir.absolutePath}/Metrolist.png")
+        val appIconFile = file("${appDir.absolutePath}/GlyphTunes.png")
         val sourceIcon = file("src/desktopMain/resources/logo.png")
         if (!sourceIcon.exists()) {
             throw GradleException("Missing AppImage icon source at ${sourceIcon.absolutePath}")
@@ -150,17 +150,17 @@ tasks.register("patchLinuxLauncher") {
     notCompatibleWithConfigurationCache("File operations are not cached.")
     mustRunAfter(tasks.matching { it.name == "createReleaseDistributable" || it.name == "packageReleaseAppImage" })
 
-    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Metrolist")
+    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/GlyphTunes")
     val linkedRuntimeDirectory = layout.buildDirectory.dir("compose/tmp/main-release/runtime")
     dependsOn("createReleaseRuntimeImage")
 
     doLast {
         val binDir = packageAppDir.resolve("bin")
-        val launcher = binDir.resolve("Metrolist")
-        val realBinary = binDir.resolve("Metrolist.bin")
+        val launcher = binDir.resolve("GlyphTunes")
+        val realBinary = binDir.resolve("GlyphTunes.bin")
         val libAppDir = packageAppDir.resolve("lib/app")
-        val cfgFile = libAppDir.resolve("Metrolist.cfg")
-        val newCfgFile = binDir.resolve("Metrolist.bin.cfg")
+        val cfgFile = libAppDir.resolve("GlyphTunes.cfg")
+        val newCfgFile = binDir.resolve("GlyphTunes.bin.cfg")
 
         fun patchCfgFile(file: File) {
             if (!file.exists()) return
@@ -205,10 +205,10 @@ tasks.register("patchLinuxLauncher") {
         if (cfgFile.exists()) {
             patchCfgFile(cfgFile)
             cfgFile.copyTo(newCfgFile, overwrite = true)
-            cfgFile.copyTo(libAppDir.resolve("Metrolist.bin.cfg"), overwrite = true)
+            cfgFile.copyTo(libAppDir.resolve("GlyphTunes.bin.cfg"), overwrite = true)
         } else {
             patchCfgFile(newCfgFile)
-            patchCfgFile(libAppDir.resolve("Metrolist.bin.cfg"))
+            patchCfgFile(libAppDir.resolve("GlyphTunes.bin.cfg"))
         }
 
         // Write the wrapper script
@@ -325,12 +325,12 @@ export METROLIST_JVM_ERROR_FILE
 
 # ── Launch ───────────────────────────────────────────────────────────────────
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-export METROLIST_DESKTOP_LAUNCHER="$DIR/Metrolist"
+export METROLIST_DESKTOP_LAUNCHER="$DIR/GlyphTunes"
 # Supervise Wayland so Java exceptions and native process failures can retry once through XWayland.
 if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ] &&
     { [ -n "${DISPLAY:-}" ] || [ -f "${XDG_RUNTIME_DIR:-}/x11-display" ]; }; then
-    attempt_file="$(mktemp "${TMPDIR:-/tmp}/metrolist-wayland.XXXXXX")" || exec "$DIR/Metrolist.bin" "$@"
+    attempt_file="$(mktemp "${TMPDIR:-/tmp}/metrolist-wayland.XXXXXX")" || exec "$DIR/GlyphTunes.bin" "$@"
     export METROLIST_WAYLAND_SUPERVISOR_PID="$$"
     export METROLIST_WAYLAND_ATTEMPT_FILE="$attempt_file"
     trap 'rm -f -- "$attempt_file"' EXIT
@@ -338,11 +338,11 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
         # Reset SIGINT for the background process and its restarts. Ubuntu ships GNU env as gnuenv.
         for env_cmd in env gnuenv; do
             if "$env_cmd" --default-signal=INT true 2>/dev/null; then
-                exec "$env_cmd" --default-signal=INT sh -c 'exec "$@"' metrolist-launch "$DIR/Metrolist.bin" "$@"
+                exec "$env_cmd" --default-signal=INT sh -c 'exec "$@"' metrolist-launch "$DIR/GlyphTunes.bin" "$@"
             fi
         done
         trap - INT
-        exec "$DIR/Metrolist.bin" "$@"
+        exec "$DIR/GlyphTunes.bin" "$@"
     ) &
     child=$!
     trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 143' TERM
@@ -352,14 +352,14 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     status=$?
     case "$status" in 129|130|137|143) exit "$status" ;; esac
     if [ "$status" -ne 0 ] && [ -s "$attempt_file" ]; then
-        printf '%s\n' 'Metrolist Wayland failed, retrying with XWayland' >&2
+        printf '%s\n' 'GlyphTunes Wayland failed, retrying with XWayland' >&2
         export METROLIST_WAYLAND_FALLBACK="${METROLIST_USE_WAYLAND-}"
         export METROLIST_USE_WAYLAND=0 GDK_BACKEND=x11
         export GDK_GL="${GDK_GL:-disable}"
         unset METROLIST_WAYLAND_SUPERVISOR_PID METROLIST_WAYLAND_ATTEMPT_FILE
         rm -f -- "$attempt_file"
         trap - EXIT TERM INT HUP
-        exec "$DIR/Metrolist.bin" "$@"
+        exec "$DIR/GlyphTunes.bin" "$@"
     fi
     exit "$status"
 fi
@@ -381,11 +381,11 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] && [ "${M
             [ "$state" = opening ] || exit 0
             unset METROLIST_WAYLAND_STATUS_PIPE
             export GDK_BACKEND=wayland
-            exec "$DIR/Metrolist.bin" --wayland-failed </dev/null 8<&-
+            exec "$DIR/GlyphTunes.bin" --wayland-failed </dev/null 8<&-
         ) &
     fi
 fi
-exec "$DIR/Metrolist.bin" "$@"
+exec "$DIR/GlyphTunes.bin" "$@"
                 """.trimIndent(),
         )
         launcher.setExecutable(true, false)
@@ -422,12 +422,12 @@ fun registerWindowsPortableArchive(
                         "version" to manifestVersion,
                         "platform" to "windows",
                         "architecture" to manifestArchitecture,
-                        "launcher" to "Metrolist.exe",
+                        "launcher" to "GlyphTunes.exe",
                     )
                 output.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(manifest)) + "\n")
             }
         }
-    val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/Metrolist")
+    val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/GlyphTunes")
     tasks.register<Zip>(taskName) {
         group = "distribution"
         description = "Assembles the $buildType portable Windows ZIP."
@@ -456,7 +456,7 @@ fun registerWindowsPortableArchive(
                 throw GradleException("$taskName can only run on Windows")
             }
             val directory = appDir.get().asFile
-            if (!directory.isDirectory || !directory.resolve("Metrolist.exe").isFile) {
+            if (!directory.isDirectory || !directory.resolve("GlyphTunes.exe").isFile) {
                 throw GradleException("Windows application directory is incomplete at ${directory.absolutePath}")
             }
             val requiredLoginHelperResources =
@@ -485,7 +485,7 @@ registerWindowsPortableArchive(
     buildType = "Release",
     distributableTask = "createReleaseDistributable",
     appDirectory = "main-release",
-    archiveName = "Metrolist-Desktop-Windows.zip",
+    archiveName = "GlyphTunes-Desktop-Windows.zip",
 )
 
 registerWindowsPortableArchive(
@@ -493,5 +493,5 @@ registerWindowsPortableArchive(
     buildType = "Debug",
     distributableTask = "createDistributable",
     appDirectory = "main",
-    archiveName = "Metrolist-Desktop-Windows-Debug.zip",
+    archiveName = "GlyphTunes-Desktop-Windows-Debug.zip",
 )
