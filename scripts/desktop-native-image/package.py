@@ -134,7 +134,8 @@ def linux_identity(version):
 
 
 def package(image, target, destination, version, graal=None):
-    name = f'{'glyphtunes' if target == 'windows-x64' else 'metrolist'}-desktop-native-{target}-{version}'
+    package_prefix = 'glyphtunes' if target == 'windows-x64' else 'metrolist'
+    name = f'{package_prefix}-desktop-native-{target}-{version}'
     destination.mkdir(parents=True, exist_ok=True)
     if target.startswith('linux-'):
         if target not in ('linux-x64', 'linux-arm64'):
