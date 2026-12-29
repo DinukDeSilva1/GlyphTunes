@@ -15,8 +15,6 @@ import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.update.checkNightly
 import com.metrolist.shared.update.followsNightlyUpdates
 import com.metrolist.shared.utils.OsUtil
-import com.sun.jna.platform.win32.Advapi32Util
-import com.sun.jna.platform.win32.WinReg
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -41,8 +39,7 @@ import java.security.MessageDigest
 object DesktopUpdateManager {
     private const val API_BASE = "https://api.github.com/repos/DinukDeSilva1/GlyphTunes"
     internal const val RELEASES_URL = "$API_BASE/releases?per_page=50"
-    private const val REGISTRY_PATH = "Software\\GlyphTunes\\Desktop"
-    private const val MAX_MANAGER_BYTES = 128L * 1024 * 1024
+    private const val MAX_INSTALLER_BYTES = 512L * 1024 * 1024
 
     private val client = sharedOkHttpClient
     private val json = Json { ignoreUnknownKeys = true }
@@ -71,7 +68,7 @@ object DesktopUpdateManager {
                             it.installer?.digest,
                             it.version,
                             it.url,
-                            it.canInstall(installationRoot() != null),
+                            it.canInstall(isInstalled()),
                         )
                     }
             }
@@ -135,7 +132,7 @@ object DesktopUpdateManager {
             .firstOrNull { (includePrereleases || !it.prerelease) && isNewerDesktopVersion(it.version, currentVersion) }
 
     suspend fun canInstall(release: GitHubDesktopRelease): Boolean =
-        withContext(Dispatchers.IO) { release.canInstall(installationRoot() != null) }
+        withContext(Dispatchers.IO) { release.canInstall(isInstalled()) }
 
     fun cancelDownload() {
         activeDownload?.cancel()
@@ -153,42 +150,34 @@ object DesktopUpdateManager {
         withContext(Dispatchers.IO) {
             mutableDownloadProgress.value = null
             runCatching {
-                val root = checkNotNull(installationRoot()) { "GlyphTunes installation was not found" }.root
+                check(isInstalled()) { "GlyphTunes installation was not found" }
                 val release = getRelease("$API_BASE/releases/tags/$tag")
                 val errorMsg = getString(Res.string.update_not_published_stable)
                 check(release.tagName == tag && release.canInstall(registeredInstallation = true)) { errorMsg }
                 val asset = checkNotNull(release.installer) { "Release $tag does not contain an installer" }
                 check(installerDigest != null || !release.isNightly) { "The offered nightly installer has no digest" }
                 check(installerDigest == null || asset.digest == installerDigest) { "Release $tag changed after it was offered" }
-                check(asset.state == "uploaded") { "The update manager is not ready" }
-                check(asset.size in 1..MAX_MANAGER_BYTES) { "The update manager has an invalid size" }
+                check(asset.state == "uploaded") { "The installer is not ready" }
+                check(asset.size in 1..MAX_INSTALLER_BYTES) { "The installer has an invalid size" }
                 val expectedDigest = parseGitHubSHA256(asset.digest)
 
-                val managerDirectory = root.resolve("manager")
-                Files.createDirectories(managerDirectory)
-                val partial = managerDirectory.resolve("MetrolistManager.new.exe")
-                val destination = managerDirectory.resolve("MetrolistManager.exe")
-                Files.deleteIfExists(partial)
+                val directory = Files.createTempDirectory("glyphtunes-update")
+                val installer = directory.resolve(asset.name)
                 try {
-                    download(asset, partial, expectedDigest)
-                    Files.move(
-                        partial,
-                        destination,
-                        StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING,
-                    )
-                } finally {
-                    Files.deleteIfExists(partial)
+                    download(asset, installer, expectedDigest)
+                    currentCoroutineContext().ensureActive()
+                } catch (error: Throwable) {
+                    Files.deleteIfExists(installer)
+                    throw error
                 }
-
-                currentCoroutineContext().ensureActive()
                 withContext(NonCancellable) {
                     ProcessBuilder(
-                        destination.toString(),
-                        "update",
-                        "--pid",
-                        ProcessHandle.current().pid().toString(),
-                    ).directory(managerDirectory.toFile()).start()
+                        installer.toString(),
+                        "/SILENT",
+                        "/NORESTART",
+                        "/CLOSEAPPLICATIONS",
+                        "/FORCECLOSEAPPLICATIONS",
+                    ).directory(directory.toFile()).start()
                     onLaunched()
                 }
                 Unit
@@ -229,9 +218,9 @@ object DesktopUpdateManager {
         try {
             currentCoroutineContext().ensureActive()
             call.execute().use { response ->
-                check(response.isSuccessful) { "Manager download returned ${response.code}" }
+                check(response.isSuccessful) { "Installer download returned ${response.code}" }
                 val body = checkNotNull(response.body)
-                check(body.contentLength() < 0 || body.contentLength() == asset.size) { "Manager download size mismatch" }
+                check(body.contentLength() < 0 || body.contentLength() == asset.size) { "Installer download size mismatch" }
                 body.byteStream().buffered().use { input ->
                     Files.newOutputStream(destination).buffered().use { output ->
                         copyVerifiedUpdate(input, output, asset.size, expectedDigest) { mutableDownloadProgress.value = it }
@@ -243,51 +232,15 @@ object DesktopUpdateManager {
         }
     }
 
-    private fun installationRoot(): DesktopInstallation? =
+    /** True when running from a setup.exe install: Inno Setup leaves its uninstaller beside the launcher. */
+    private fun isInstalled(): Boolean =
         runCatching {
-            if (!OsUtil.isWindows) return null
-            if (!Advapi32Util.registryKeyExists(WinReg.HKEY_CURRENT_USER, REGISTRY_PATH)) return null
-            val root =
-                Path.of(
-                    Advapi32Util.registryGetStringValue(
-                        WinReg.HKEY_CURRENT_USER,
-                        REGISTRY_PATH,
-                        "InstallLocation",
-                    ),
-                )
-            val registeredVersion =
-                Advapi32Util.registryGetStringValue(
-                    WinReg.HKEY_CURRENT_USER,
-                    REGISTRY_PATH,
-                    "Version",
-                )
-            val marker = json.decodeFromString<DesktopInstallMarker>(Files.readString(root.resolve("manager/install.json")))
-            check(marker.schema == 1 && marker.appId == "com.metrolist.desktop" && marker.version == registeredVersion) {
-                "GlyphTunes installation metadata is invalid"
-            }
-            check(Files.isRegularFile(root.resolve("app/Metrolist.exe"))) { "Metrolist installation is incomplete" }
-            check(
-                isRunningRegisteredDesktop(
-                    root,
-                    ProcessHandle
-                        .current()
-                        .info()
-                        .command()
-                        .orElse(null),
-                ),
-            ) {
-                "The running application is not the registered installation"
-            }
-            DesktopInstallation(root, registeredVersion)
-        }.getOrNull()
+            if (!OsUtil.isWindows) return false
+            val launcher = Path.of(ProcessHandle.current().info().command().orElseThrow())
+            launcher.fileName.toString().equals("GlyphTunes.exe", ignoreCase = true) &&
+                Files.isRegularFile(launcher.resolveSibling("unins000.exe"))
+        }.getOrDefault(false)
 }
-
-@Serializable
-private data class DesktopInstallMarker(
-    val schema: Int,
-    val appId: String,
-    val version: String,
-)
 
 @Serializable
 data class GitHubDesktopRelease(
@@ -321,7 +274,7 @@ data class GitHubDesktopRelease(
             // Nightlies publish only an x64 installer, under a fixed name like their other assets.
             val name =
                 when {
-                    !isNightly -> windowsInstallerName(version)
+                    !isNightly -> windowsInstallerName()
                     desktopArchitecture() == "x64" -> NIGHTLY_WINDOWS_INSTALLER
                     else -> return null
                 }
@@ -337,7 +290,7 @@ data class GitHubDesktopRelease(
             if (isNightly) {
                 prerelease && installer?.digest != null
             } else {
-                !prerelease && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
+                !prerelease && installer != null && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
             }
 }
 
@@ -367,16 +320,6 @@ internal fun isNewerDesktopVersion(
     return candidateVersion > currentVersion
 }
 
-private data class DesktopInstallation(
-    val root: Path,
-    val version: String,
-)
-
-internal fun isRunningRegisteredDesktop(
-    root: Path,
-    command: String?,
-): Boolean = command != null && runCatching { Files.isSameFile(root.resolve("app/Metrolist.exe"), Path.of(command)) }.getOrDefault(false)
-
 internal suspend fun copyVerifiedUpdate(
     input: InputStream,
     output: OutputStream,
@@ -393,15 +336,15 @@ internal suspend fun copyVerifiedUpdate(
         currentCoroutineContext().ensureActive()
         val count = input.read(buffer)
         if (count < 0) break
-        check(downloaded + count <= expectedSize) { "Manager download exceeded its expected size" }
+        check(downloaded + count <= expectedSize) { "Installer download exceeded its expected size" }
         output.write(buffer, 0, count)
         digest.update(buffer, 0, count)
         downloaded += count
         onProgress(((downloaded * 100) / expectedSize).toInt())
     }
     currentCoroutineContext().ensureActive()
-    check(downloaded == expectedSize) { "Manager download was incomplete" }
-    check(MessageDigest.isEqual(digest.digest(), expectedDigest)) { "Manager SHA-256 verification failed" }
+    check(downloaded == expectedSize) { "Installer download was incomplete" }
+    check(MessageDigest.isEqual(digest.digest(), expectedDigest)) { "Installer SHA-256 verification failed" }
 }
 
 internal fun desktopUpdateCheckIsDue(
@@ -411,8 +354,7 @@ internal fun desktopUpdateCheckIsDue(
 
 private const val NIGHTLY_WINDOWS_INSTALLER = "GlyphTunes-Installer-windows-x64.exe"
 
-// Each manager installs only its own architecture's portable ZIP, so updates keep the installed architecture.
-private fun windowsInstallerName(version: String): String = "metrolist-installer-windows-${desktopArchitecture()}-$version.exe"
+private fun windowsInstallerName(): String = "GlyphTunes-Setup-${desktopArchitecture()}.exe"
 
 private fun desktopArchitecture(): String =
     when (System.getProperty("os.arch").lowercase()) {
