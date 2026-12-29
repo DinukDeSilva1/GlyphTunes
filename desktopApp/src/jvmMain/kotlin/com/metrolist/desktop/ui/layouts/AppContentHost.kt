@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
@@ -149,7 +148,7 @@ fun AppContentHost(
         PlayerState.listenTogetherPlaybackRequests.collect { pendingPlaybackRequest = it }
     }
     LaunchedEffect(route) { LayoutUtils.syncContentState(route) }
-    val contentShape = RoundedCornerShape(16.dp)
+    val contentShape = MaterialTheme.shapes.extraLarge
     Box(
         modifier = modifier.background(colorScheme.surface, contentShape).clip(contentShape),
     ) {

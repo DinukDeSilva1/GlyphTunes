@@ -9,13 +9,13 @@ GraalVM downloads and SHA-256 hashes are pinned in [graalvm-pins.json](../script
 | Target | Package | Shipped in |
 | --- | --- | --- |
 | Linux x64 | Native app directory and AppImage | Stable releases and nightlies |
-| Windows x64 | `Metrolist.exe` and portable ZIP | Stable releases and nightlies |
+| Windows x64 | `Metrolist.exe` and portable ZIP; optional GlyphTunes Setup installer from the same native image | Stable releases and nightlies |
 | Linux ARM64 | Native app directory and AppImage | Dispatch only; releases ship JVM |
 | macOS ARM64 | Ad-hoc signed `.app` in a ZIP | Dispatch only; releases ship JVM |
 | Windows ARM64 | JVM only | No GraalVM build exists for Windows AArch64 |
 | macOS Intel | JVM only | Oracle GraalVM 25 dropped macOS x64 |
 
-The packager names outputs `metrolist-desktop-native-<platform>-<version>`; stable and nightly publication rename them to the JVM asset names. Native Windows keeps `Metrolist.exe`, the portable install-manifest schema and the `resources/windows` login-helper layout, so the Windows installer handles it unchanged. To return releases to JVM x64 packages, revert the release workflow change that added the native jobs as a whole; the manager, publish and cleanup jobs depend on them.
+The packager names outputs `metrolist-desktop-native-<platform>-<version>`; stable and nightly publication rename them to the JVM asset names. The desktop resource metadata includes `fonts/**` so the bundled Doto and Instrument Sans files remain available in Native Image builds. The GlyphTunes release workflow can also create its Inno Setup installer from the Windows native package; only the installer staging copy renames `Metrolist.exe` to `GlyphTunes.exe`. Native Windows keeps `Metrolist.exe`, the portable install-manifest schema and the `resources/windows` login-helper layout, so the Windows installer handles it unchanged. To return releases to JVM x64 packages, revert the release workflow change that added the native jobs as a whole; the manager, publish and cleanup jobs depend on them.
 
 Crash reporting follows the JVM build. `SentryManager` treats the native image as a packaged application, the image bundles `sentry-debug-meta.properties`, and the strict smoke initializes Sentry with a placeholder DSN, checks the bundle ID and serializes an event through an in-memory transport. On Windows it also reads the registry through the JNA calls the update manager handoff uses. The native path validates Windows launcher/helper/DLL architecture and helper checksums. Linux packages require ELF64 libraries and executables with the target machine type. macOS packages require ARM64 Mach-O libraries and executables, including loose sidecars under `Contents/Resources`.
 

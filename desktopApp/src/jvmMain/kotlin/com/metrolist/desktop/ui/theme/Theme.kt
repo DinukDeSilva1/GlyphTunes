@@ -7,25 +7,55 @@ package com.metrolist.desktop.ui.theme
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.platform.Font
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.utils.DesktopFontManager
 import com.metrolist.desktop.utils.MatugenColors
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
+import com.metrolist.shared.ui.theme.GlyphDarkColorScheme
+import com.metrolist.shared.ui.theme.GlyphLightColorScheme
+import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
+import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import com.metrolist.shared.ui.theme.MetrolistShapes
 import com.metrolist.shared.ui.theme.MetrolistTypography
+import com.metrolist.shared.ui.theme.animateColorScheme
 import com.metrolist.shared.ui.theme.currentAppLocaleList
+import com.metrolist.shared.ui.theme.pureBlack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.metrolist.shared.ui.theme.MetrolistTheme as SharedMetrolistTheme
+
+private object DesktopGlyphFonts {
+    private fun readFont(name: String): ByteArray =
+        checkNotNull(DesktopGlyphFonts::class.java.getResourceAsStream("/fonts/$name")) {
+            "Missing bundled GlyphTunes font: $name"
+        }.use { it.readBytes() }
+
+    private val bodyBytes by lazy { readFont("instrument_sans.ttf") }
+
+    val body: FontFamily by lazy {
+        FontFamily(
+            *listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
+                .map { weight -> Font("GlyphBody-${weight.weight}", bodyBytes, weight) }
+                .toTypedArray(),
+        )
+    }
+
+    val display: FontFamily by lazy {
+        FontFamily(Font("GlyphDisplay", readFont("doto.ttf"), FontWeight.Black))
+    }
+}
 
 @Composable
 private fun appFontFamily(
@@ -55,29 +85,34 @@ fun AppTypography(): Typography {
     val localeList = currentAppLocaleList()
     val sharedTypography = MetrolistTypography(localeList)
     val systemFamily = sharedTypography.bodyLarge.fontFamily ?: FontFamily.Default
-    val family = appFontFamily(systemFamily, localeList[0].toLanguageTag())
-    return remember(sharedTypography, family) {
+    val option = Settings.shared.appFont
+    val selectedFamily = appFontFamily(systemFamily, localeList[0].toLanguageTag())
+    val bodyFamily = if (option == FontOption.SYSTEM) DesktopGlyphFonts.body else selectedFamily
+    val displayFamily = if (option == FontOption.SYSTEM) DesktopGlyphFonts.display else selectedFamily
+
+    return remember(sharedTypography, bodyFamily, displayFamily) {
         Typography(
-            fontFamily = family,
-            displayLarge = sharedTypography.displayLarge.copy(fontFamily = family),
-            displayMedium = sharedTypography.displayMedium.copy(fontFamily = family),
-            displaySmall = sharedTypography.displaySmall.copy(fontFamily = family),
-            headlineLarge = sharedTypography.headlineLarge.copy(fontFamily = family),
-            headlineMedium = sharedTypography.headlineMedium.copy(fontFamily = family),
-            headlineSmall = sharedTypography.headlineSmall.copy(fontFamily = family),
-            titleLarge = sharedTypography.titleLarge.copy(fontFamily = family),
-            titleMedium = sharedTypography.titleMedium.copy(fontFamily = family),
-            titleSmall = sharedTypography.titleSmall.copy(fontFamily = family),
-            bodyLarge = sharedTypography.bodyLarge.copy(fontFamily = family),
-            bodyMedium = sharedTypography.bodyMedium.copy(fontFamily = family),
-            bodySmall = sharedTypography.bodySmall.copy(fontFamily = family),
-            labelLarge = sharedTypography.labelLarge.copy(fontFamily = family),
-            labelMedium = sharedTypography.labelMedium.copy(fontFamily = family),
-            labelSmall = sharedTypography.labelSmall.copy(fontFamily = family),
+            fontFamily = bodyFamily,
+            displayLarge = sharedTypography.displayLarge.copy(fontFamily = displayFamily),
+            displayMedium = sharedTypography.displayMedium.copy(fontFamily = displayFamily),
+            displaySmall = sharedTypography.displaySmall.copy(fontFamily = displayFamily),
+            headlineLarge = sharedTypography.headlineLarge.copy(fontFamily = displayFamily),
+            headlineMedium = sharedTypography.headlineMedium.copy(fontFamily = displayFamily),
+            headlineSmall = sharedTypography.headlineSmall.copy(fontFamily = displayFamily),
+            titleLarge = sharedTypography.titleLarge.copy(fontFamily = displayFamily),
+            titleMedium = sharedTypography.titleMedium.copy(fontFamily = bodyFamily),
+            titleSmall = sharedTypography.titleSmall.copy(fontFamily = bodyFamily),
+            bodyLarge = sharedTypography.bodyLarge.copy(fontFamily = bodyFamily),
+            bodyMedium = sharedTypography.bodyMedium.copy(fontFamily = bodyFamily),
+            bodySmall = sharedTypography.bodySmall.copy(fontFamily = bodyFamily),
+            labelLarge = sharedTypography.labelLarge.copy(fontFamily = bodyFamily),
+            labelMedium = sharedTypography.labelMedium.copy(fontFamily = bodyFamily),
+            labelSmall = sharedTypography.labelSmall.copy(fontFamily = bodyFamily),
         )
     }
 }
 
+@Suppress("UNUSED_PARAMETER")
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MetrolistTheme(
@@ -87,21 +122,26 @@ fun MetrolistTheme(
 ) {
     val isDark = Settings.shared.getCurrentThemeIsDark()
     val matugen = MatugenColors.palette
+    val baseColorScheme = matugen?.let { if (isDark) it.dark else it.light }
+        ?: if (isDark) GlyphDarkColorScheme else GlyphLightColorScheme
+    val playerDarkColorScheme = matugen?.dark ?: GlyphDarkColorScheme
+    val colorScheme =
+        remember(baseColorScheme, pureBlack, isDark) {
+            if (isDark && pureBlack) baseColorScheme.pureBlack() else baseColorScheme
+        }
+    val motionScheme = remember { MotionScheme.standard() }
 
-    SharedMetrolistTheme(
-        seedColor = seedColor,
-        darkTheme = isDark,
-        pureBlack = pureBlack,
-        seedFromArtwork = UiState.seedFromArtwork,
-        colorScheme = matugen?.let { if (isDark) it.dark else it.light },
-        playerDarkColorScheme = matugen?.dark,
+    CompositionLocalProvider(
+        LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme,
+        LocalGlyphDisplayFont provides DesktopGlyphFonts.display,
     ) {
         MaterialExpressiveTheme(
-            colorScheme = MaterialTheme.colorScheme,
-            shapes = MaterialTheme.shapes,
+            colorScheme = animateColorScheme(colorScheme, motionScheme),
+            shapes = MetrolistShapes,
             typography = AppTypography(),
-            motionScheme = MotionScheme.expressive(),
-            content = content,
-        )
+            motionScheme = motionScheme,
+        ) {
+            MetrolistHapticsProvider(content)
+        }
     }
 }

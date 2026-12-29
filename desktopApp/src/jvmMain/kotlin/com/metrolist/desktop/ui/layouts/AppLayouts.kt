@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -212,7 +211,7 @@ private fun DesktopNavigationScaffold(
                         containerColor = colorScheme.surfaceContainer,
                     ),
             ),
-        containerColor = colorScheme.background,
+        containerColor = colorScheme.surface,
         itemModifier = {
             if (isNavigationRail) {
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp)
@@ -633,7 +632,7 @@ private fun StandardContentSurface(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = colorScheme.surface,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

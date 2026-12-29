@@ -690,6 +690,7 @@ tasks.named<ProcessResources>("jvmProcessResources") {
         include(
             buildList {
                 add("logo.png")
+                add("fonts/**")
                 add("nucleus/nucleus-app.properties")
                 if (platform == "mac") add("logo.icns")
                 if (platform == "win") add("logo.ico")

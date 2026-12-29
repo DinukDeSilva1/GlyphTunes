@@ -10,6 +10,9 @@
       "glob": "composeResources/**"
     },
     {
+      "glob": "fonts/**"
+    },
+    {
       "glob": "org/bytedeco/**"
     },
     {
