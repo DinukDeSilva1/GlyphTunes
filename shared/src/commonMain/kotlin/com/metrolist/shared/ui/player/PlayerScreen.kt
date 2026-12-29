@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.ui.glyph.glyphMixSwap
 import com.metrolist.shared.ui.glyph.GlyphScreen
 import com.metrolist.shared.ui.glyph.GlyphLoader
 import androidx.compose.animation.AnimatedContent
@@ -2802,6 +2803,7 @@ fun PlayerScreen(
                                                     fullscreenSwipeState = activeFullscreenSwipeState,
                                                     modifier =
                                                         Modifier
+                                                            .glyphMixSwap(uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.thumbnail)
                                                             .fillMaxWidth()
                                                             .then(
                                                                 if (activeLyricsFillHeight) {
@@ -3053,6 +3055,7 @@ fun PlayerScreen(
                                                 ) {
                                                     Text(
                                                         text = displayedSong?.title ?: stringResource(Res.string.unknown),
+                                                        modifier = Modifier.glyphMixSwap(displayedSong?.title),
                                                         style =
                                                             if (usesCanvasThumbnail || compactLyrics) {
                                                                 MaterialTheme.typography.titleMedium

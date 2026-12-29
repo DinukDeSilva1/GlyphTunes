@@ -7,6 +7,7 @@
 
 package com.metrolist.android.ui.screens
 
+import com.metrolist.shared.ui.glyph.glyphMixSwap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import coil3.compose.AsyncImage
@@ -512,12 +513,18 @@ private fun GlyphNowCard(
                 modifier = Modifier.size(224.dp).glyphNowRing({ position?.value ?: 0f }, ink),
                 contentAlignment = Alignment.Center,
             ) {
-                AsyncImage(
-                    model = thumbnail,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(172.dp).clip(CircleShape),
-                )
+                androidx.compose.animation.Crossfade(
+                    targetState = thumbnail,
+                    animationSpec = androidx.compose.animation.core.tween(if (com.metrolist.shared.settings.Settings.shared.glyphMix) 1400 else 0),
+                    modifier = Modifier.glyphMixSwap(thumbnail),
+                ) { art ->
+                    AsyncImage(
+                        model = art,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(172.dp).clip(CircleShape),
+                    )
+                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
@@ -535,7 +542,7 @@ private fun GlyphNowCard(
                         style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
                         modifier =
-                            Modifier.basicMarquee(
+                            Modifier.glyphMixSwap(title).basicMarquee(
                                 iterations = Int.MAX_VALUE,
                                 repeatDelayMillis = 5_000,
                                 initialDelayMillis = 3_000,

@@ -5,6 +5,9 @@ import kotlinx.serialization.json.Json
 import kotlin.concurrent.Volatile
 
 /** Playlists the user listens to with mixing on. Device-local; reading it inside a composable is reactive. */
+/** Stands in for a playlist id while GlyphMix is on, so any queue can use the mixing engine. */
+const val GLYPH_MIX = "glyph-mix"
+
 object MixedPlaylists {
     private val store =
         MixedPlaylistStore(
@@ -12,7 +15,7 @@ object MixedPlaylists {
             write = { Settings.shared.mixedPlaylistsJson = it },
         )
 
-    fun isMixed(playlistId: String): Boolean = store.isMixed(playlistId)
+    fun isMixed(playlistId: String): Boolean = if (playlistId == GLYPH_MIX) Settings.shared.glyphMix else store.isMixed(playlistId)
 
     fun hasAny(): Boolean = store.hasAny()
 

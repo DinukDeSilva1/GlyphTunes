@@ -113,3 +113,4 @@ Library, playlists, widgets, onboarding, rest of Home.
 - Playlist/album info: centered liner sheet with stat tiles
 - Up Next: squared control deck with red lamps, dotted tracklist
 - Home ring now matches the camera Glyph; dot-grid card; Glyph volume bar, menu keys and account menu restyled
+- GlyphMix (beta) switch in the song menu: beat, tempo and key matched transitions on any queue, with eased artwork and title

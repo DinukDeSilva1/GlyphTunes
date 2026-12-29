@@ -40,6 +40,7 @@ fun isMixingTransition(
     incoming: SongItem,
     isMixed: (String) -> Boolean = MixedPlaylists::isMixed,
 ): Boolean =
+    if (origin == com.metrolist.shared.settings.GLYPH_MIX) outgoing != null && isMixed(origin) else
     origin != null && !shuffled && outgoing != null && isMixed(origin) &&
         outgoing.isFromQueueOrigin() && incoming.isFromQueueOrigin()
 

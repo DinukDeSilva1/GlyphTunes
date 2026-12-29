@@ -439,7 +439,14 @@ class ExoPlaybackPlayer(
     private val normalizationProcessors = WeakHashMap<ExoPlayer, NormalizationAudioProcessor>()
     private val spliceProcessors = WeakHashMap<ExoPlayer, AutomixSpliceAudioProcessor>()
 
-    override var mixingOrigin by mutableStateOf<String?>(null)
+    private var playlistOrigin by mutableStateOf<String?>(null)
+    override var mixingOrigin: String?
+        get() =
+            playlistOrigin?.takeIf(MixedPlaylists::isMixed)
+                ?: if (Settings.shared.glyphMix) com.metrolist.shared.settings.GLYPH_MIX else playlistOrigin
+        set(value) {
+            playlistOrigin = value
+        }
 
     private fun isMixQueue(): Boolean = mixingOrigin?.let(MixedPlaylists::isMixed) == true
 
@@ -2734,7 +2741,7 @@ class ExoPlaybackPlayer(
         val cancelMix =
             automixTransition?.let {
                 automixOutgoingKey != currentQueueEntryKey() ||
-                    ((isShuffleEnabled || mixingOrigin == null) && getRealtimePositionMs() < it.fadeStartMs)
+                    (((isShuffleEnabled && mixingOrigin != com.metrolist.shared.settings.GLYPH_MIX) || mixingOrigin == null) && getRealtimePositionMs() < it.fadeStartMs)
             } == true
         if (cancelMix ||
             isPreloadedQueueTargetChanged(nextToken, queue.peekNext()?.id) ||

@@ -583,6 +583,7 @@ class Settings(
     var carLightsRearRole by preference(CarLightsRearRoleKey, CarLightRole.TERTIARY)
     var carLightsVivid by preference(CarLightsVividKey, true)
     var crossfadeEnabled by preference(false)
+    var glyphMix by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
     private var storedOfflineMode by preference(OfflineModeKey, OfflineMode.OFF)

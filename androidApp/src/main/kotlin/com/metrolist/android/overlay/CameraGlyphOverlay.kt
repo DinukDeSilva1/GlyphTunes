@@ -835,7 +835,17 @@ class CameraGlyphOverlay(
             val url = current.thumbnail
             if (url != artworkUrl) {
                 artworkUrl = url
-                art.setImageDrawable(null)
+                if (com.metrolist.shared.settings.Settings.shared.glyphMix) {
+                    // Keep the old cover until the new one arrives, then ease everything in.
+                    listOf(art, title, artist).forEach {
+                        it.animate().cancel()
+                        it.alpha = 0.15f
+                        it.translationX = dp(16).toFloat()
+                        it.animate().alpha(1f).translationX(0f).setStartDelay(150).setDuration(1400).start()
+                    }
+                } else {
+                    art.setImageDrawable(null)
+                }
                 scope.launch(Dispatchers.Main.immediate) {
                     val bitmap: Bitmap? =
                         runCatching {

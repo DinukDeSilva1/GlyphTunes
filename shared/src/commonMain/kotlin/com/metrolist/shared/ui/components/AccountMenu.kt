@@ -180,10 +180,10 @@ fun AccountMenu(
             modifier =
                 Modifier
                     .width(menuWidth)
-                    .heightIn(max = maxMenuHeight),
+                    .heightIn(max = maxMenuHeight)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(28.dp)),
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
             AccountMenuContent(
                 isSignedIn = isSignedIn,

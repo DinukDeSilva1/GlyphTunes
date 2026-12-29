@@ -400,6 +400,10 @@ fun PlayerMenu(
                                 }
                             }
 
+                            if (com.metrolist.shared.playback.automix.Automix.isSupported) {
+                                item { GlyphMixCard() }
+                            }
+
                             item {
                                 PlayerMenuPrimaryActions(
                                     actions =
@@ -707,3 +711,44 @@ private fun MusicVideoQuality.displayName(): String =
         MusicVideoQuality.P2160 -> "4K (2160p)"
         else -> stringResource(Res.string.music_video_quality_resolution, name.drop(1))
     }
+
+@androidx.compose.runtime.Composable
+private fun GlyphMixCard() {
+    val settings = com.metrolist.shared.settings.Settings.shared
+    val signal = Color(settings.signalColor.argb)
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(28.dp)
+    androidx.compose.material3.Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = colors.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (settings.glyphMix) signal else colors.outlineVariant),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("GlyphMix", style = MaterialTheme.typography.titleLarge)
+                    Text("\u25CF BETA", style = MaterialTheme.typography.labelSmall, color = signal)
+                }
+                androidx.compose.material3.Switch(checked = settings.glyphMix, onCheckedChange = { settings.glyphMix = it })
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Tempo", "Beat", "Key").forEach { label ->
+                    androidx.compose.material3.Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(50),
+                        color = colors.surfaceContainerHigh,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
+                    ) {
+                        Text(
+                            (if (settings.glyphMix) "\u2713 " else "") + label,
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
