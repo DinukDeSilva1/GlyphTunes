@@ -138,22 +138,22 @@ WINDOWS_MANIFEST = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 
 
 def windows_resources(work, version, rc=None):
-    """Compile the manifest, icon and version info that Native Image links into Metrolist.exe."""
+    """Compile the manifest, icon and version info linked into GlyphTunes.exe."""
     directory = work / 'windows-resources'
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / 'metrolist.manifest').write_text(WINDOWS_MANIFEST, encoding='utf-8')
+    (directory / 'glyphtunes.manifest').write_text(WINDOWS_MANIFEST, encoding='utf-8')
     numbers = [int(part) for part in version.split('+')[0].split('-')[0].split('.')] + [0]
     numeric = ','.join(str(part) for part in numbers[:4])
     quoted = lambda path: '"' + str(path).replace('\\', '\\\\') + '"'
-    (directory / 'metrolist.rc').write_text('\n'.join([
+    (directory / 'glyphtunes.rc').write_text('\n'.join([
         '#pragma code_page(65001)',
         f'1 ICON {quoted(ROOT / "desktopApp/src/desktopMain/resources/logo.ico")}',
         f'1 24 {quoted(directory / "metrolist.manifest")}',
         '1 VERSIONINFO', f'FILEVERSION {numeric}', f'PRODUCTVERSION {numeric}', 'BEGIN',
         '  BLOCK "StringFileInfo"', '  BEGIN', '    BLOCK "040904B0"', '    BEGIN',
-        '      VALUE "FileDescription", "Metrolist"', f'      VALUE "FileVersion", "{version}"',
-        '      VALUE "InternalName", "Metrolist"', '      VALUE "OriginalFilename", "Metrolist.exe"',
-        '      VALUE "ProductName", "Metrolist"', f'      VALUE "ProductVersion", "{version}"',
+        '      VALUE "FileDescription", "GlyphTunes"', f'      VALUE "FileVersion", "{version}"',
+        '      VALUE "InternalName", "GlyphTunes"', '      VALUE "OriginalFilename", "GlyphTunes.exe"',
+        '      VALUE "ProductName", "GlyphTunes"', f'      VALUE "ProductVersion", "{version}"',
         '    END', '  END', '  BLOCK "VarFileInfo"', '  BEGIN', '    VALUE "Translation", 0x0409, 0x04B0', '  END', 'END', '']),
         encoding='utf-8')
     if rc is None:
@@ -161,7 +161,7 @@ def windows_resources(work, version, rc=None):
         rc = shutil.which('rc') or (kits[-1] if kits else None)
         if rc is None:
             raise RuntimeError('rc.exe from the Windows SDK is required to build the Windows native image')
-    output = directory / 'metrolist.res'
+    output = directory / 'glyphtunes.res'
     subprocess.run([str(rc), '/nologo', '/fo', str(output), str(directory / 'metrolist.rc')], check=True)
     return output
 
@@ -202,7 +202,7 @@ def arguments(graal, work, output, target, experiment=False, agent=None, macos_v
         if windows:
             # Match Nucleus's GUI launcher while retaining Native Image's main entry point.
             options += ['-H:NativeLinkerOption=/SUBSYSTEM:WINDOWS', '-H:NativeLinkerOption=/ENTRY:mainCRTStartup']
-            options += [f'-H:NativeLinkerOption={work / "windows-resources/metrolist.res"}']
+            options += [f'-H:NativeLinkerOption={work / "windows-resources/glyphtunes.res"}']
         if target == 'macos-arm64':
             options += [f'-H:NativeLinkerOption=-mmacosx-version-min={macos_version or macos_deployment_target(graal)}',
                         f'-H:NativeLinkerOption={work / "macos-awt.o"}',
@@ -229,7 +229,7 @@ def build(graal, work, target, experiment=False, agent=None, dedicated_host=Fals
     run_options = {'env': dict(os.environ, MACOSX_DEPLOYMENT_TARGET=macos_version)} if macos_version else {}
     with tempfile.TemporaryDirectory(prefix='image-build.', dir=work) as directory:
         image = Path(directory)
-        name = 'metrolist' if experiment else 'Metrolist'
+        name = ('glyphtunes' if experiment else 'GlyphTunes') if target.startswith('windows-') else ('metrolist' if experiment else 'Metrolist')
         output = image / (name + ('.exe' if target.startswith('windows') else ''))
         if not experiment:
             glue = work / 'native-glue'
@@ -285,7 +285,7 @@ def build(graal, work, target, experiment=False, agent=None, dedicated_host=Fals
         if target.startswith('windows'):
             (image / 'bin').mkdir(exist_ok=True)
             shutil.copy2(source, image / 'bin' / library)
-            # Metrolist.exe and the JDK DLLs link the MSVC runtime; ship GraalVM's app-local copies like the JDK does,
+            # GlyphTunes.exe and the JDK DLLs link the MSVC runtime; ship GraalVM's app-local copies like the JDK does,
             # because clean Windows installs have no Visual C++ Redistributable.
             runtimes = sorted([*(graal / 'bin').glob('vcruntime*.dll'), *(graal / 'bin').glob('msvcp*.dll')])
             if not any(path.name.lower() == 'vcruntime140_1.dll' for path in runtimes):
