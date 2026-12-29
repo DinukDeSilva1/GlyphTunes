@@ -2,6 +2,9 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -113,7 +116,9 @@ fun PlaylistHeader(
             onAuthorClick,
             titleModifier,
         )
-        if (onMixedChange != null) MixToggle(isMixed, onMixedChange, Modifier.padding(top = 12.dp))
+        if (onMixedChange != null) {
+            MixToggle(isMixed, onMixedChange, Modifier.padding(top = 14.dp).align(Alignment.CenterHorizontally))
+        }
     }
 }
 
@@ -171,7 +176,8 @@ private fun PlaylistTitleAndDescription(
     val descriptionVisible = remember(playlist?.id) { MutableTransitionState(false) }
     descriptionVisible.targetState = !description.isNullOrBlank()
     Column(
-        modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
+        modifier = Modifier.fillMaxWidth().animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ExpandablePlaylistTitle(
@@ -195,7 +201,13 @@ private fun PlaylistTitleAndDescription(
                     Modifier
                 }
             Row(
-                modifier = clickable,
+                modifier =
+                    Modifier
+                        .padding(top = 10.dp)
+                        .clip(CircleShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                        .then(clickable)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -204,8 +216,8 @@ private fun PlaylistTitleAndDescription(
                 }
                 Text(
                     text = author,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -218,14 +230,38 @@ private fun PlaylistTitleAndDescription(
             exit =
                 shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
-            Text(
-                text = metadataLabel,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 14.dp).height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Each stat gets its own tile: the figure in large type, its unit beneath.
+                metadataLabel.split(Regex("\\s*[•·∙]\\s*")).filter(String::isNotBlank).forEach { stat ->
+                    Column(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(18.dp))
+                                .padding(horizontal = 6.dp, vertical = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(stat.substringBefore(' '), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
+                        val unit = stat.substringAfter(' ', "")
+                        if (unit.isNotEmpty()) {
+                            Text(
+                                unit,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+            }
         }
         AnimatedVisibility(
             visibleState = descriptionVisible,
+            modifier = Modifier.padding(top = 4.dp),
             enter =
                 expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
             exit =
@@ -261,7 +297,7 @@ private fun ExpandablePlaylistTitle(
 
     Text(
         text = title,
-        style = style,
+        style = style.copy(textAlign = TextAlign.Center),
         maxLines = if (isExpanded) Int.MAX_VALUE else collapsedMaxLines,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { layoutResult ->

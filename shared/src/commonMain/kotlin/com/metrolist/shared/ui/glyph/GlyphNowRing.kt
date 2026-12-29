@@ -28,9 +28,6 @@ import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sin
 
-// Length of the red head, in degrees, and the number of steps it cools into ink over.
-private const val TAIL_DEGREES = 150f
-private const val TAIL_STEPS = 60
 
 // Seconds each value takes to cover most of the way to its target.
 private const val PROGRESS_EASE = 0.18f
@@ -77,49 +74,39 @@ fun Modifier.glyphNowRing(
     return drawBehind {
         val center = Offset(size.width / 2f, size.height / 2f)
         val outer = size.minDimension / 2f
-        val width = 7.dp.toPx()
-        val ring = outer - 6.dp.toPx()
+        // Four lit segments, as on the camera Glyph: ink ahead, signal color behind the head.
+        val width = 6.dp.toPx()
+        val ring = outer - 10.dp.toPx()
         val topLeft = Offset(center.x - ring, center.y - ring)
         val arc = Size(ring * 2f, ring * 2f)
-        val sweep = shown * 360f
 
-        // Grooves of the record.
-        for (i in 0..2) {
-            drawCircle(ink.copy(alpha = 0.18f), outer - (15 + i * 4).dp.toPx(), center, style = Stroke(1.dp.toPx()))
-        }
-        // The unlit bar.
-        drawCircle(ink.copy(alpha = 0.12f), ring, center, style = Stroke(width))
-
-        // Angles start at twelve o'clock.
-        fun light(color: Color, start: Float, length: Float, stroke: Float, cap: StrokeCap) {
-            drawArc(color, start - 90f, length, false, topLeft, arc, style = Stroke(stroke, cap = cap))
+        fun light(color: Color, start: Float, sweep: Float) {
+            if (sweep <= 0f) return
+            drawArc(color.copy(alpha = 0.07f + 0.08f * beat), start, sweep, false, topLeft, arc, style = Stroke(width * (2.8f + beat), cap = StrokeCap.Round))
+            drawArc(color.copy(alpha = 0.18f + 0.10f * beat), start, sweep, false, topLeft, arc, style = Stroke(width * 1.7f, cap = StrokeCap.Round))
+            drawArc(color, start, sweep, false, topLeft, arc, style = Stroke(width, cap = StrokeCap.Round))
         }
 
-        if (sweep > 0f) {
-            // Soft glow, swelling with the beat.
-            light(ink.copy(alpha = 0.04f + 0.04f * beat), 0f, sweep, width * (2.4f + 0.7f * beat), StrokeCap.Round)
-            light(ink.copy(alpha = 0.07f + 0.06f * beat), 0f, sweep, width * (1.7f + 0.4f * beat), StrokeCap.Round)
-            light(ink, 0f, sweep, width, StrokeCap.Round)
-
-            // Short solid steps rather than a sweep gradient, which leaves a seam at twelve o'clock.
-            val tail = min(sweep, TAIL_DEGREES)
-            val step = tail / TAIL_STEPS
-            for (i in 0 until TAIL_STEPS) {
-                val start = sweep - tail + i * step
-                // Eased at both ends, so the color melts into the white with no visible start.
-                val amount = (i + 1f) / TAIL_STEPS
-                val warmth = amount * amount * (3f - 2f * amount)
-                val color = lerp(ink, signal, warmth)
-                light(signal.copy(alpha = (0.10f + 0.05f * beat) * warmth), start, min(step, sweep - start), width * 1.9f, StrokeCap.Butt)
-                // Each step overlaps the next, so no hairline shows between them.
-                light(color, start, min(step + 0.6f, sweep - start), width, StrokeCap.Butt)
-            }
+        // A fine inner scale of dots that lights up with the song.
+        for (i in 0 until 72) {
+            val a = (i * 5f - 90f) * PI.toFloat() / 180f
+            val r = ring - 11.dp.toPx()
+            val on = i / 72f < shown
+            drawCircle(if (on) signal.copy(alpha = 0.7f) else ink.copy(alpha = 0.18f), 1.dp.toPx(), Offset(center.x + cos(a) * r, center.y + sin(a) * r))
         }
 
-        val angle = (sweep - 90f) * PI.toFloat() / 180f
-        val head = Offset(center.x + cos(angle) * ring, center.y + sin(angle) * ring)
-        drawCircle(signal.copy(alpha = 0.08f + 0.08f * beat), width * (1.4f + 0.5f * beat), head)
-        drawCircle(signal.copy(alpha = 0.20f), width * (0.95f + 0.15f * beat), head)
-        drawCircle(signal, width / 2f + 0.5.dp.toPx(), head)
+        var played = shown * 280f
+        var head = -80f
+        for (start in listOf(-80f, 10f, 100f, 190f)) {
+            val red = played.coerceIn(0f, 70f)
+            light(ink, start + red, 70f - red)
+            light(signal, start, red)
+            if (red > 0f) head = start + red
+            played -= 70f
+        }
+        val angle = head * PI.toFloat() / 180f
+        val tip = Offset(center.x + cos(angle) * ring, center.y + sin(angle) * ring)
+        drawCircle(signal.copy(alpha = 0.18f + 0.12f * beat), width * (1.6f + 0.6f * beat), tip)
+        drawCircle(signal, width * 0.85f, tip)
     }
 }

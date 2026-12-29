@@ -7,6 +7,9 @@
 
 package com.metrolist.shared.ui.player
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
 import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -1070,14 +1073,15 @@ private fun QueueBottomToolbar(
     val sleepTimerState by LocalPlayerSession.current?.sleepTimerState?.collectWhilePlayerActive()
         ?: remember { mutableStateOf(SleepTimerState()) }
     val hapticManager = rememberMetrolistHaptics()
+    val signal = Color(Settings.shared.signalColor.argb)
     Row(
         modifier = modifier.width(248.dp).height(68.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.width(172.dp).height(68.dp).glyphUp(CircleShape),
-            shape = CircleShape,
+            modifier = Modifier.width(172.dp).height(68.dp).glyphUp(RoundedCornerShape(22.dp)),
+            shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.surface,
             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
@@ -1122,14 +1126,14 @@ private fun QueueBottomToolbar(
                         modifier =
                             Modifier
                                 .size(48.dp)
-                                .background(if (isShuffleOn) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
+                                .deckLamp(isShuffleOn, signal)
                                 .tvFocusHighlight(CircleShape, scale = 1f),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
                             imageVector = MetrolistIcons.Rounded.Shuffle,
                             contentDescription = stringResource(Res.string.shuffle),
-                            tint = if (isShuffleOn) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
+                            tint = if (isShuffleOn) signal else MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     IconButton(
@@ -1140,7 +1144,7 @@ private fun QueueBottomToolbar(
                         modifier =
                             Modifier
                                 .size(48.dp)
-                                .background(if (repeatMode != 0) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
+                                .deckLamp(repeatMode != 0, signal)
                                 .tvFocusHighlight(CircleShape, scale = 1f),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
@@ -1154,7 +1158,7 @@ private fun QueueBottomToolbar(
                                         else -> Res.string.repeat_mode_off
                                     },
                                 ),
-                            tint = if (repeatMode == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surface,
+                            tint = if (repeatMode == 0) MaterialTheme.colorScheme.onSurface else signal,
                         )
                     }
                 }
@@ -1193,10 +1197,11 @@ private fun QueueBottomToolbar(
         } else {
             Surface(
                 onClick = { onEvent(QueueEvent.Dismiss) },
-                modifier = Modifier.size(68.dp).tvFocusHighlight(CircleShape, scale = 1f),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.onSurface,
-                contentColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.size(68.dp).tvFocusHighlight(RoundedCornerShape(22.dp), scale = 1f),
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, signal),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -1209,6 +1214,15 @@ private fun QueueBottomToolbar(
         }
     }
 }
+
+/** A lit key: a small lamp under the icon. */
+private fun Modifier.deckLamp(
+    on: Boolean,
+    color: Color,
+): Modifier =
+    drawBehind {
+        if (on) drawCircle(color, 2.5.dp.toPx(), Offset(size.width / 2f, size.height - 4.dp.toPx()))
+    }
 
 @Composable
 private fun PlaylistHeader(
@@ -1492,6 +1506,9 @@ private fun TrackItem(
     val secondaryContentColor = colors.subtitle
     val durationText = remember(track.duration, isActive, currentDuration) { track.durationText(isActive, currentDuration) }
 
+    val signal = Color(Settings.shared.signalColor.argb)
+    val rule = MaterialTheme.colorScheme.outlineVariant
+
     Surface(
         color = if (isHovered || isPressed) contentColor.copy(alpha = 0.08f).compositeOver(backgroundColor) else backgroundColor,
         contentColor = contentColor,
@@ -1500,6 +1517,21 @@ private fun TrackItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 60.dp)
+                .drawWithContent {
+                    drawContent()
+                    if (isActive) {
+                        // Red lamp bar marks what is playing.
+                        val bar = Size(3.dp.toPx(), size.height * 0.4f)
+                        drawRoundRect(signal, Offset(0f, (size.height - bar.height) / 2f), bar, CornerRadius(bar.width))
+                    } else {
+                        // Dotted rule between tracks, starting under the text.
+                        var x = 64.dp.toPx()
+                        while (x < size.width - 12.dp.toPx()) {
+                            drawCircle(rule, 1.dp.toPx(), Offset(x, size.height - 1.dp.toPx()))
+                            x += 6.dp.toPx()
+                        }
+                    }
+                }
                 .tvFocusHighlight(shape, outlined = true)
                 .currentSongSemantics(isActive, isPlaying)
                 .cursorContextMenu(contextMenu)
@@ -1551,7 +1583,7 @@ private fun TrackItem(
                     Modifier
                         .squareArtworkSlot(44.dp, if (isActive) 1f else track.thumbnailAspectRatio)
                         .turn { artworkRotation.value }
-                        .clip(artworkShape)
+                        .clip(if (isActive) artworkShape else CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 contentAlignment = Alignment.Center,
             ) {

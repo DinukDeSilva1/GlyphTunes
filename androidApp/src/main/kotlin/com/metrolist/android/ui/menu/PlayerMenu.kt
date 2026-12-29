@@ -7,6 +7,7 @@
 
 package com.metrolist.android.ui.menu
 
+import androidx.compose.ui.graphics.Color
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -345,8 +346,9 @@ fun PlayerMenu(
                                     shape = RoundedCornerShape(28.dp),
                                     colors =
                                         CardDefaults.cardColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            containerColor = MaterialTheme.colorScheme.surface,
                                         ),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                 ) {
                                     Column(
                                         modifier = Modifier.padding(20.dp),
@@ -376,18 +378,14 @@ fun PlayerMenu(
                                                         .size.width
                                                         .toDp()
                                                 }
-                                            val sliderState = rememberSliderState(value = volume)
-                                            sliderState.value = volume
-                                            Slider(
-                                                state = sliderState,
-                                                onValueChange = onVolumeChange,
+                                            com.metrolist.shared.ui.glyph.GlyphProgressBar(
+                                                progress = { volume },
+                                                onSeek = onVolumeChange,
+                                                onSeekFinished = {},
+                                                enabled = true,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                accent = Color(com.metrolist.shared.settings.Settings.shared.signalColor.argb),
                                                 modifier = Modifier.weight(1f),
-                                                colors =
-                                                    SliderDefaults.colors(
-                                                        thumbColor = appColorScheme.primary,
-                                                        activeTrackColor = appColorScheme.primary,
-                                                        inactiveTrackColor = appColorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                                    ),
                                             )
 
                                             Text(

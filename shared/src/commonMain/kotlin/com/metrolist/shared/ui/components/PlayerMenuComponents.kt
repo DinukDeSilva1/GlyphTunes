@@ -1,5 +1,8 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -153,14 +156,16 @@ fun PlayerMenuPrimaryActions(
     // Intrinsic height keeps every tile as tall as the one whose label wraps.
     Row(
         modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        actions.forEachIndexed { index, action ->
-            val shape = connectedRowShape(index, actions.size)
+        val signal = Color(com.metrolist.shared.settings.Settings.shared.signalColor.argb)
+        actions.forEach { action ->
+            val shape = RoundedCornerShape(22.dp)
             Surface(
                 shape = shape,
-                color = appColorScheme.secondaryContainer,
-                contentColor = appColorScheme.onSecondaryContainer,
+                color = appColorScheme.surface,
+                contentColor = appColorScheme.onSurface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, appColorScheme.outlineVariant),
                 modifier =
                     Modifier
                         .weight(1f)
@@ -169,7 +174,11 @@ fun PlayerMenuPrimaryActions(
                         .playerMenuActionClickable(action, shape),
             ) {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 12.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .drawBehind { drawCircle(signal, 2.5.dp.toPx(), Offset(size.width / 2f, 9.dp.toPx())) }
+                            .padding(horizontal = 6.dp, vertical = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {

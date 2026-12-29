@@ -1,5 +1,9 @@
 package com.metrolist.shared.ui.components
 
+import kotlin.math.abs
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,9 +100,24 @@ fun CollectionInfoCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = collectionInfoCardShape(),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = Color.Transparent,
     ) {
-        Column(modifier = Modifier.padding(16.dp), content = content)
+        val rule = MaterialTheme.colorScheme.outline
+        Column(
+            modifier =
+                Modifier
+                    .drawBehind {
+                        // Dot-matrix tear line across the top, with one red lamp in the middle.
+                        val step = 8.dp.toPx()
+                        var x = step
+                        while (x < size.width - step) {
+                            if (abs(x - size.width / 2f) > step * 2) drawCircle(rule, 1.5.dp.toPx(), Offset(x, step))
+                            x += step
+                        }
+                        drawCircle(Color(0xFFD71921), 4.dp.toPx(), Offset(size.width / 2f, step))
+                    }.padding(start = 8.dp, end = 8.dp, top = 28.dp, bottom = 8.dp),
+            content = content,
+        )
     }
 }
 

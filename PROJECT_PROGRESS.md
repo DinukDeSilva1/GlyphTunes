@@ -107,3 +107,9 @@ Library, playlists, widgets, onboarding, rest of Home.
 - Overlay permission is asked when the Camera Glyph switch is turned on.
 - Friends: send albums, copy code, empty states.
 - Debug APK is now minified with R8. If the build fails at a `minify` task, remove `isMinifyEnabled` and `proguardFiles` under `debug`.
+
+## UI redesign pass (2026-12-29)
+- Home resume card: dot-matrix progress dial
+- Playlist/album info: centered liner sheet with stat tiles
+- Up Next: squared control deck with red lamps, dotted tracklist
+- Home ring now matches the camera Glyph; dot-grid card; Glyph volume bar, menu keys and account menu restyled

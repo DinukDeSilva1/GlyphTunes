@@ -2,6 +2,9 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Color
 import com.metrolist.shared.ui.glyph.glyphUp
 import androidx.compose.foundation.border
 import androidx.compose.animation.core.Animatable
@@ -179,7 +182,8 @@ fun AccountMenu(
                     .width(menuWidth)
                     .heightIn(max = maxMenuHeight),
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = MaterialTheme.colorScheme.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
             AccountMenuContent(
                 isSignedIn = isSignedIn,
@@ -399,10 +403,10 @@ internal fun AccountMenuContent(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                stringResource(Res.string.account_menu_title, BuildConfig.APP_VERSION),
+                "\u25CF " + stringResource(Res.string.account_menu_title, BuildConfig.APP_VERSION),
                 modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = copyDiagnostics).padding(12.dp),
-                style = MaterialTheme.typography.labelLarge,
-                color = colorScheme.primary,
+                style = MaterialTheme.typography.titleSmall,
+                color = colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }
@@ -474,7 +478,12 @@ private fun AccountMenuGroup(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+    val line = MaterialTheme.colorScheme.outlineVariant
+    Column(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).border(1.dp, line, RoundedCornerShape(22.dp)),
+        verticalArrangement = Arrangement.spacedBy(1.dp),
+        content = content,
+    )
 }
 
 @Composable
@@ -492,6 +501,7 @@ private fun AccountMenuHero(
     focusModifier: @Composable (Shape) -> Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val signal = Color(Settings.shared.signalColor.argb)
     val heroShape = segmentedGroupShape(isFirst = true, isLast = false, pressed = false)
     val avatarShape = MaterialShapes.Circle.toPolygonShape()
     val reveal = remember { Animatable(0f) }
@@ -523,8 +533,6 @@ private fun AccountMenuHero(
                 .focusOutline(heroShape)
                 .clip(heroShape)
                 .background(colorScheme.surfaceContainer)
-.glyphUp(heroShape)
-.border(1.dp, colorScheme.outlineVariant, heroShape)
                 .tvRowActions()
                 .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)
                 .padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = if (isSignedIn) 4.dp else 16.dp),
@@ -533,7 +541,13 @@ private fun AccountMenuHero(
         Box(
             modifier =
                 Modifier
-                    .size(64.dp)
+                    .size(68.dp)
+                    .drawBehind {
+                        // The same four-segment Glyph that rings the camera.
+                        listOf(-80f, 10f, 100f, 190f).forEachIndexed { i, start ->
+                            drawArc(if (i == 0) signal else colorScheme.onSurface, start, 70f, false, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+                        }
+                    }
                     // Signed out, the avatar does the same as the row around it.
                     .focusProperties { canFocus = isSignedIn }
                     .then(focusModifier(avatarShape))
@@ -549,7 +563,7 @@ private fun AccountMenuHero(
                     },
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.fillMaxSize().clip(avatarShape).background(colorScheme.primary))
+            Box(Modifier.size(56.dp).clip(avatarShape).background(colorScheme.primary))
             if (isSignedIn && !accountImageUrl.isNullOrBlank()) {
                 AsyncImage(
                     url = accountImageUrl,

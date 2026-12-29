@@ -7,6 +7,8 @@
 
 package com.metrolist.android.ui.screens
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import coil3.compose.AsyncImage
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.ContentScale
@@ -479,43 +481,73 @@ private fun GlyphNowCard(
     val plate = RoundedCornerShape(24.dp)
     Surface(
         onClick = onClick,
-        modifier = Modifier.glyphPress().fillMaxWidth().padding(horizontal = 16.dp).glyphUp(plate),
+        modifier = Modifier.glyphPress().fillMaxWidth().padding(horizontal = 16.dp),
         shape = plate,
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .drawBehind {
+                        val step = 12.dp.toPx()
+                        var y = step
+                        while (y < size.height * 0.75f) {
+                            var x = step
+                            while (x < size.width - step / 2) {
+                                drawCircle(ink.copy(alpha = 0.10f * (1f - y / (size.height * 0.75f))), 1.dp.toPx(), Offset(x, y))
+                                x += step
+                            }
+                            y += step
+                        }
+                        val pin = 16.dp.toPx()
+                        for (x in listOf(pin, size.width - pin)) {
+                            drawCircle(ink.copy(alpha = 0.35f), 2.5.dp.toPx(), Offset(x, pin))
+                        }
+                    }.padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                modifier = Modifier.size(212.dp).glyphNowRing({ position?.value ?: 0f }, ink),
+                modifier = Modifier.size(224.dp).glyphNowRing({ position?.value ?: 0f }, ink),
                 contentAlignment = Alignment.Center,
             ) {
                 AsyncImage(
                     model = thumbnail,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(160.dp).glyphUp(CircleShape).clip(CircleShape),
+                    modifier = Modifier.size(172.dp).clip(CircleShape),
                 )
             }
-            Text(
-                if (playing) "\u25CF Now playing" else "\u25CF Resume",
-                style = MaterialTheme.typography.labelMedium,
-                color = Color(0xFFD71921),
-                modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
-            )
-            Text(
-                title,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                modifier =
-                    Modifier.basicMarquee(
-                        iterations = Int.MAX_VALUE,
-                        repeatDelayMillis = 5_000,
-                        initialDelayMillis = 3_000,
-                    ),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (playing) "\u25CF NOW PLAYING" else "\u25CF RESUME",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFFD71921),
+                    )
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        modifier =
+                            Modifier.basicMarquee(
+                                iterations = Int.MAX_VALUE,
+                                repeatDelayMillis = 5_000,
+                                initialDelayMillis = 3_000,
+                            ),
+                    )
+                }
+                Text(
+                    "${((position?.value ?: 0f).coerceIn(0f, 1f) * 100).toInt()}%",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
