@@ -33,6 +33,7 @@ jobs:
     uses: ./.github/workflows/reusable-desktop-native.yml
     with:
       platform: ${{ github.event_name == 'pull_request' && 'windows-x64' || inputs.platform }}
+      verify-launch: ${{ github.event_name == 'pull_request' }}
     secrets:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
