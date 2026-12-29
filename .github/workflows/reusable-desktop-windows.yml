@@ -7,6 +7,16 @@ on:
         description: Build on GitHub runners with this product version for SignPath
         default: ''
         type: string
+      app-version:
+        description: Override the desktop package version for this release
+        required: false
+        default: ''
+        type: string
+      build-installer:
+        description: Build the GlyphTunes Windows setup executable from the verified x64 package
+        required: false
+        default: false
+        type: boolean
       run-verification:
         description: Run tests and launch checks, disabled only after the release gate succeeds
         required: false
@@ -62,7 +72,7 @@ jobs:
   package:
     name: ${{ matrix.arch }} ZIP
     # Blacksmith has no Windows ARM64 runners; GitHub's native one avoids cross-building the runtime and launcher.
-    runs-on: ${{ matrix.arch == 'arm64' && (inputs.test-signing-version && 'windows-11-arm' || vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || (inputs.test-signing-version && 'windows-2025' || 'blacksmith-4vcpu-windows-2025') }}
+    runs-on: ${{ matrix.arch == 'arm64' && (inputs.test-signing-version && 'windows-11-arm' || vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || (inputs.build-installer && 'windows-2025' || (inputs.test-signing-version && 'windows-2025' || 'blacksmith-4vcpu-windows-2025')) }}
     timeout-minutes: ${{ matrix.arch == 'arm64' && 60 || 30 }}
     strategy:
       fail-fast: false
@@ -71,6 +81,7 @@ jobs:
         arch: ${{ fromJSON(inputs.architectures) }}
     env:
       SIGNING_VERSION: ${{ inputs.test-signing-version }}
+      APP_VERSION: ${{ inputs.app-version }}
       PACKAGE_ZIP: dist/${{ matrix.arch == 'arm64' && 'Metrolist-Desktop-Windows-arm64.zip' || 'Metrolist-Desktop-Windows.zip' }}
     steps:
       - name: Check out repository
@@ -186,11 +197,16 @@ jobs:
           set -euo pipefail
           rm -f "$PACKAGE_ZIP" dist/Metrolist-Desktop-Windows.zip
           verification=()
+          version_args=()
           if [[ '${{ inputs.run-verification }}' == 'true' ]]; then
             verification+=(:desktopApp:jvmTest)
           fi
+          if [[ -n "$APP_VERSION" ]]; then
+            version_args+=("-PappVersion=$APP_VERSION")
+          fi
           ./gradlew "${verification[@]}" \
             :desktopApp:assembleWindowsRelease \
+            "${version_args[@]}" \
             -Pmetrolist.debug=false \
             -Pmetrolist.verifyPackaging=${{ inputs.run-verification }} \
             -Pmetrolist.desktop.arch=${{ matrix.arch == 'arm64' && 'aarch64' || 'x86_64' }} \
@@ -305,6 +321,43 @@ jobs:
           path: ${{ runner.temp }}/desktop-smoke
           if-no-files-found: error
           retention-days: 4
+
+      - name: Build GlyphTunes Windows installer
+        if: inputs.build-installer && matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          if (-not $env:APP_VERSION) { throw 'app-version is required to build the Windows installer' }
+          choco install innosetup --no-progress -y
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          $staging = Join-Path $env:RUNNER_TEMP 'glyphtunes-installer-source'
+          if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+          New-Item -ItemType Directory -Path $staging | Out-Null
+          Expand-Archive -LiteralPath $env:PACKAGE_ZIP -DestinationPath $staging -Force
+          $portableLauncher = Join-Path $staging 'Metrolist.exe'
+          if (-not (Test-Path $portableLauncher -PathType Leaf)) {
+            throw "Windows package is missing Metrolist.exe at its root; refusing to create an incomplete installer."
+          }
+          Rename-Item -LiteralPath $portableLauncher -NewName 'GlyphTunes.exe'
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc -PathType Leaf)) { throw "Inno Setup compiler not found: $iscc" }
+          $output = (Resolve-Path 'dist').Path
+          & $iscc "/DAppVersion=$env:APP_VERSION" "/DSourceDir=$staging" "/O$output" 'packaging/windows/GlyphTunes.iss'
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          $installer = Join-Path $output 'GlyphTunes-Setup-x64.exe'
+          if (-not (Test-Path $installer -PathType Leaf) -or (Get-Item $installer).Length -lt 1MB) {
+            throw 'GlyphTunes-Setup-x64.exe was not produced or is unexpectedly small.'
+          }
+          "Created $installer ($([math]::Round((Get-Item $installer).Length / 1MB, 1)) MB)" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload GlyphTunes installer artifact
+        if: inputs.build-installer && matrix.arch == 'x64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-glyphtunes-installer
+          path: dist/GlyphTunes-Setup-x64.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
 
       - name: Upload Windows artifact
         if: inputs.upload-artifact
