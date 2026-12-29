@@ -304,7 +304,8 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
     var activeLibraryGridState by remember { mutableStateOf(libraryGridState) }
     val route = navigator.state.currentRoute
     val routeNavigationId = route.navigationId
-    val adaptiveLayout = currentAdaptiveLayout(AdaptiveFormFactor.DESKTOP, Settings.shared.forceBottomNavBar)
+    // Use the same bottom-navigation pattern as the mobile app; desktop-only destinations remain available as tabs.
+    val adaptiveLayout = currentAdaptiveLayout(AdaptiveFormFactor.DESKTOP, true)
     val isNavigationRail = !adaptiveLayout.navigationSuiteType.isNavigationBar
 
     // Only the rail can show the editor and its Done button.
@@ -383,15 +384,15 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                     onLibraryScrollStateChange = { activeLibraryGridState = it },
                 )
 
-                AddToPlaylistDialog()
-            }
-        }
-
-        if (!playerInTopBar && PlayerState.currentTrack != null) {
-            DesktopPlayerVisibility(visible = !PlayerState.isExpanded) {
-                PlayerControlColors {
-                    StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                if (!playerInTopBar && PlayerState.currentTrack != null) {
+                    DesktopPlayerVisibility(visible = !PlayerState.isExpanded) {
+                        PlayerControlColors {
+                            StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                        }
+                    }
                 }
+
+                AddToPlaylistDialog()
             }
         }
     }
