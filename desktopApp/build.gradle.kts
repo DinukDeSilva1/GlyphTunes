@@ -878,8 +878,8 @@ compose.desktop {
                 } else {
                     versionComponents.joinToString(".")
                 }
-            description = "Metrolist"
-            copyright = "© 2026 Metrolist"
+            description = "GlyphTunes music client"
+            copyright = "© 2026 GlyphTunes"
             vendor = "GlyphTunes"
 
             appResourcesRootDir.set(nativeResourcesDir)
