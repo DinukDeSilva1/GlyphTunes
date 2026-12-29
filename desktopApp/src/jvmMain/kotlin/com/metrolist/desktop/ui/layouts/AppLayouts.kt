@@ -13,6 +13,7 @@
 
 package com.metrolist.desktop.ui.layouts
 
+import com.metrolist.desktop.ui.components.GlyphPanels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -192,9 +193,16 @@ private fun DesktopNavigationScaffold(
 
     AdaptiveNavigationScaffold(
         layout = adaptiveLayout,
-        items = allItems,
+        items =
+            allItems +
+                listOf(
+                    AdaptiveNavigationItem(key = "recognize", label = "Recognize", icon = MetrolistIcons.Rounded.Mic),
+                    AdaptiveNavigationItem(key = "friends", label = "Friends", icon = MetrolistIcons.Outlined.Person),
+                ),
         selectedKey = selectedNavId,
         onSelect = { id ->
+            if (id == "recognize") GlyphPanels.showRecognize = true
+            if (id == "friends") GlyphPanels.showFriends = true
             val destination = screenForNavigationId(id) ?: return@AdaptiveNavigationScaffold
             val reselectLibrary =
                 destination == Screen.Library && DesktopNavigation.navigator.state.topLevelRoute == Screen.Library

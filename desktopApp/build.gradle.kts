@@ -901,6 +901,8 @@ compose.desktop {
                 infoPlist {
                     extraKeysRawXml =
                         """
+                        <key>NSMicrophoneUsageDescription</key>
+                        <string>GlyphTunes listens through the microphone to recognize music.</string>
                         <key>NSLocalNetworkUsageDescription</key>
                         <string>GlyphTunes uses the local network to find and control casting devices.</string>
                         <key>NSBonjourServices</key>

@@ -678,7 +678,6 @@ private fun DesktopWindowScope.AppContent(
                                         -> FocusedLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
                                     }
                                 }
-                                com.metrolist.desktop.ui.components.GlyphOverlays()
                             }
                         }
                     }
@@ -692,6 +691,8 @@ private fun DesktopWindowScope.AppContent(
                         )
                     }
                 }
+                // Above the fullscreen player, so the Glyph Bar and friend popups stay visible.
+                com.metrolist.desktop.ui.components.GlyphOverlays()
             }
             VideoFullscreenOverlay(colorScheme, toggleWindowFullscreen)
             if (UiState.isRefreshingApp) {

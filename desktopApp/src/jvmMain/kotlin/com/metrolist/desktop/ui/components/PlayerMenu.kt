@@ -652,6 +652,11 @@ fun PlayerMenuPanel(
                     },
                 ),
                 listOfNotNull(
+                    PlayerMenuAction(
+                        MetrolistIcons.Rounded.SkipNext,
+                        if (Settings.shared.glyphMix) "GlyphMix: on" else "GlyphMix: off",
+                        "Blend every song into the next",
+                    ) { Settings.shared.glyphMix = !Settings.shared.glyphMix },
                     equalizerMenuAction(onOpen = { showEqualizer = true }),
                     tempoPitchMenuAction(varispeed) { showTempoPitch = true },
                     onShowDetailsDialog?.let { action ->

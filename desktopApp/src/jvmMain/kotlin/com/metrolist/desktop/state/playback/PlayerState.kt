@@ -5,6 +5,7 @@
 
 package com.metrolist.desktop.state.playback
 
+import com.metrolist.shared.settings.GLYPH_MIX
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -932,7 +933,7 @@ object PlayerState {
             allowed = { !sleepTimerStopAfterCurrentSong && repeatMode != RepeatMode.ONE && !deviceConnect.isActive },
             mixingOriginFor = ::mixingOriginFor,
             mixingPair = { from, to ->
-                mixingOrigin?.let { database.dao().mixingPair(it, from, to) }
+                effectiveMixingOrigin?.let { database.dao().mixingPair(it, from, to) }
             },
         )
     }
@@ -949,14 +950,18 @@ object PlayerState {
     var mixingOrigin: String? by mutableStateOf(null)
         private set
 
+    // GlyphMix mixes every queue, whichever playlist it came from.
+    private val effectiveMixingOrigin: String?
+        get() = if (Settings.shared.glyphMix) GLYPH_MIX else mixingOrigin
+
     private val mixedPlaylist by derivedStateOf {
-        mixingOrigin?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
+        effectiveMixingOrigin?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
     }
 
     internal val isMixingPlaylist get() = mixedPlaylist != null
 
     private fun mixingOriginFor(next: SongItem): String? =
-        mixingOrigin?.takeIf { origin ->
+        effectiveMixingOrigin?.takeIf { origin ->
             !ListenTogetherState.listenTogetherManager.isInRoom.value &&
                 isMixingTransition(origin, queue.shuffleEnabled.value, currentTrack, next) { it == mixedPlaylist }
         }
@@ -1520,6 +1525,20 @@ object PlayerState {
 
     init {
         scope.launch { playbackUiVisible.collect(player::setProgressUiVisible) }
+        // Analyze the playing and next song ahead of the GlyphMix transition.
+        scope.launch {
+            combine(queue.state, snapshotFlow { Settings.shared.glyphMix }) { state, on ->
+                if (on && Automix.isSupported) {
+                    listOfNotNull(
+                        state.entries.getOrNull(state.currentIndex)?.song,
+                        state.entries.getOrNull(state.currentIndex + 1)?.song,
+                    )
+                } else {
+                    emptyList()
+                }
+            }.distinctUntilChanged()
+                .collect { songs -> if (songs.isNotEmpty()) MixingAnalysis.enqueue(GLYPH_MIX, songs) }
+        }
         scope.launch { playbackUiVisible.collect(DiscordRpcManager::setForeground) }
         scope.launch {
             observeSponsorBlockSkipping(
@@ -2594,7 +2613,7 @@ object PlayerState {
                 player.playbackStateChanges,
                 snapshotFlow {
                     Triple(
-                        Triple(crossfadeEnabled, crossfadeDuration, mixedPlaylist),
+                        Triple(crossfadeEnabled || Settings.shared.glyphMix, crossfadeDuration, mixedPlaylist),
                         Settings.shared.crossfadeGapless to repeatMode,
                         Triple(sleepTimerStopAfterCurrentSong, sleepTimerFadeOut, deviceConnect.isActive),
                     )
@@ -2620,7 +2639,7 @@ object PlayerState {
                         Settings.shared.crossfadeGapless && songsShareAlbum(currentTrack, next)
                     val origin = mixingOriginFor(next)
                     val threshold =
-                        if (crossfadeEnabled && origin == null) {
+                        if ((crossfadeEnabled || Settings.shared.glyphMix) && origin == null) {
                             playbackCrossfadeDurationMs(
                                 enabled = true,
                                 preserveSameAlbumGapless = Settings.shared.crossfadeGapless,

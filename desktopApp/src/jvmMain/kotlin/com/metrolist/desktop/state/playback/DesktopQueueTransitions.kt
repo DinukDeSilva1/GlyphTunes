@@ -278,7 +278,8 @@ internal class DesktopQueueTransitions(
         targetKey = target.key
         targetSongId = target.song.id
         val videoId = player.currentPlaybackResource.value?.videoId ?: player.currentSong.value?.id
-        val crossfades = mixingOrigin == null && !gapless && Settings.shared.crossfadeEnabled && fadeDurationMs > 0L
+        val crossfades = mixingOrigin == null && !gapless &&
+            (Settings.shared.crossfadeEnabled || Settings.shared.glyphMix) && fadeDurationMs > 0L
         preloadInstanceId = instanceId
         preloadJob =
             scope.launch {

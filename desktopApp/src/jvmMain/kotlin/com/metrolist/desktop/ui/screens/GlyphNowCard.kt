@@ -1,5 +1,7 @@
 package com.metrolist.desktop.ui.screens
 
+import com.metrolist.shared.ui.glyph.glyphMixSwap
+import com.metrolist.desktop.ui.components.GlyphPanels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -37,6 +39,7 @@ internal fun GlyphHomeHeader(onShuffle: () -> Unit) {
         Modifier.padding(horizontal = 20.dp).widthIn(max = 520.dp).fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Text("\u266A GlyphTunes", fontFamily = LocalGlyphDisplayFont.current, style = MaterialTheme.typography.headlineSmall)
         PlayerState.currentTrack?.let { track ->
             Surface(
                 onClick = { PlayerState.togglePlay() },
@@ -75,6 +78,7 @@ internal fun GlyphHomeHeader(onShuffle: () -> Unit) {
                             )
                             Text(
                                 track.title,
+                                modifier = Modifier.glyphMixSwap(track.id),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontFamily = LocalGlyphDisplayFont.current,
                                 maxLines = 1,
@@ -103,6 +107,8 @@ internal fun GlyphHomeHeader(onShuffle: () -> Unit) {
             FilterChip(prefs.glyphUp, { prefs.glyphUp = !prefs.glyphUp }, { Text("Glyph Up") })
             FilterChip(prefs.cameraGlyph, { prefs.cameraGlyph = !prefs.cameraGlyph }, { Text("Glyph Bar") })
             FilterChip(prefs.glyphMix, { prefs.glyphMix = !prefs.glyphMix }, { Text("GlyphMix") })
+            AssistChip({ GlyphPanels.showRecognize = true }, { Text("Recognize music") })
+            AssistChip({ GlyphPanels.showFriends = true }, { Text("Friends") })
         }
         if (Settings.shared.cameraGlyph) {
             Text("Bar width (drag the bar to move it)", style = MaterialTheme.typography.labelMedium)

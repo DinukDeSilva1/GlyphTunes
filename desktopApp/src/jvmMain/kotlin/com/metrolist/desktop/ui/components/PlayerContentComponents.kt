@@ -893,8 +893,12 @@ fun PlayerCoreContent(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        PlayerSecondaryButtons(dialogs, toggleWindowFullscreen, buttonHeight, overflow, Modifier.weight(1f))
-                        if (showsMoreButton) PlayerMoreMenu(playerMenu, dialogs, buttonHeight, overflowActions)
+                        if (!isClassic && !isListenTogetherGuest) {
+                            GlyphPlayerDock(dialogs, playerMenu, toggleWindowFullscreen, Modifier.weight(1f).playerControlAlpha())
+                        } else {
+                            PlayerSecondaryButtons(dialogs, toggleWindowFullscreen, buttonHeight, overflow, Modifier.weight(1f))
+                            if (showsMoreButton) PlayerMoreMenu(playerMenu, dialogs, buttonHeight, overflowActions)
+                        }
                     }
                     if (isClassic) Box(Modifier.playerControlAlpha()) { ClassicPlayerBottomBar(dialogs) }
                 }

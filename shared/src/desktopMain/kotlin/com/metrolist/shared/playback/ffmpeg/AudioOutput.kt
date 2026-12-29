@@ -57,7 +57,34 @@ internal class JavaSoundSink(
         data: ByteArray,
         offset: Int,
         length: Int,
-    ) = line.write(data, offset, length)
+    ): Int {
+        val written = line.write(data, offset, length)
+        feedGlyphLevel(data, offset, written)
+        return written
+    }
+
+    // Drives the Glyph lights from the loudness of the PCM being played.
+    private fun feedGlyphLevel(
+        data: ByteArray,
+        offset: Int,
+        length: Int,
+    ) {
+        val format = line.format
+        val bytes = format.sampleSizeInBits / 8
+        if (format.encoding != AudioFormat.Encoding.PCM_SIGNED || format.isBigEndian || bytes < 2) return
+        var sum = 0.0
+        var count = 0
+        var index = offset + bytes - 2
+        while (index + 1 < offset + length) {
+            val sample = ((data[index + 1].toInt() shl 8) or (data[index].toInt() and 0xff)) / 32768.0
+            sum += sample * sample
+            count++
+            index += bytes * 8
+        }
+        if (count > 0) {
+            com.metrolist.shared.ui.glyph.GlyphLevel.value = (kotlin.math.sqrt(sum / count) * 3).toFloat().coerceIn(0f, 1f)
+        }
+    }
 
     override fun start() = line.start()
 
