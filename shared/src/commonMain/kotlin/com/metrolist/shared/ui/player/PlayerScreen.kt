@@ -3055,7 +3055,6 @@ fun PlayerScreen(
                                                 ) {
                                                     Text(
                                                         text = displayedSong?.title ?: stringResource(Res.string.unknown),
-                                                        modifier = Modifier.glyphMixSwap(displayedSong?.title),
                                                         style =
                                                             if (usesCanvasThumbnail || compactLyrics) {
                                                                 MaterialTheme.typography.titleMedium
@@ -3069,6 +3068,7 @@ fun PlayerScreen(
                                                         overflow = TextOverflow.Ellipsis,
                                                         modifier =
                                                             Modifier
+                                                                .glyphMixSwap(displayedSong?.title)
                                                                 .clickable(enabled = displayedSong?.albumId != null) {
                                                                     displayedSong?.albumId?.let(onNavigateToAlbum)
                                                                 }.then(
