@@ -269,6 +269,52 @@ jobs:
         run: |
           python scripts/desktop-native-image/evidence.py --work "$NATIVE_WORK" --platform "$NATIVE_PLATFORM"
 
+      - name: Build Native Image Windows installer
+        if: inputs.platform == 'windows-x64'
+        shell: pwsh
+        env:
+          PACKAGE: ${{ steps.package.outputs.path }}
+          APP_VERSION: ${{ inputs.app-version }}
+        run: |
+          if (-not $env:APP_VERSION) {
+            $line = Get-Content gradle.properties | Where-Object { $_ -match '^appVersion=' } | Select-Object -First 1
+            if (-not $line) { throw 'appVersion is missing from gradle.properties' }
+            $env:APP_VERSION = $line.Substring('appVersion='.Length)
+          }
+          choco install innosetup --no-progress -y
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          $staging = Join-Path $env:RUNNER_TEMP 'glyphtunes-native-installer-source'
+          if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+          Expand-Archive -LiteralPath $env:PACKAGE -DestinationPath $staging -Force
+          if (-not (Test-Path (Join-Path $staging 'GlyphTunes.exe') -PathType Leaf)) {
+            throw 'Native package is missing GlyphTunes.exe; refusing to create an incomplete installer.'
+          }
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc -PathType Leaf)) { throw "Inno Setup compiler not found: $iscc" }
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          & $iscc "/DAppVersion=$env:APP_VERSION" "/DSourceDir=$staging" "/O$((Resolve-Path dist).Path)" 'packaging/windows/GlyphTunes.iss'
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          $installer = Join-Path (Resolve-Path dist).Path 'GlyphTunes-Setup-x64.exe'
+          if (-not (Test-Path $installer -PathType Leaf)) { throw 'Native Image installer was not produced' }
+          $size = (Get-Item $installer).Length
+          $sizeMb = [math]::Round($size / 1MB, 1)
+          "Native Image Windows installer: $sizeMb MB ($size bytes)" >> $env:GITHUB_STEP_SUMMARY
+          if ($sizeMb -le 50) {
+            "Installer meets the 50 MB target." >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            "Installer is still above 50 MB; inspect the package contents before optimizing further." >> $env:GITHUB_STEP_SUMMARY
+          }
+
+      - name: Upload Native Image Windows installer
+        if: inputs.platform == 'windows-x64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-native-windows-installer
+          path: dist/GlyphTunes-Setup-x64.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 4
+
       - name: Upload native package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
