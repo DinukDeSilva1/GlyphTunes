@@ -9,6 +9,7 @@ macOS package icons cannot silently drift back to the legacy desktop mark.
 import os
 import platform
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -57,7 +58,7 @@ def write_macos_icns():
             capture_output=True,
         )
         if result.returncode != 0:
-            print(f"  iconutil failed: {result.stderr.decode().strip()}", file=__import__("sys").stderr)
+            print(f"  iconutil failed: {result.stderr.decode().strip()}", file=sys.stderr)
             raise SystemExit(1)
         print(f"  logo.icns -> {out}")
 
