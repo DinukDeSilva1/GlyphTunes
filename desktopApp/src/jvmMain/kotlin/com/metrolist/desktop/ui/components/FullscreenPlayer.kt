@@ -462,7 +462,18 @@ fun FullscreenPlayerView(
             if (shouldShowVideoButton() && Settings.shared.showPlayerVideoButton && !queueDrawerOpen) {
                 GlyphModeSwitch(Modifier.align(Alignment.TopCenter).windowInsetsPadding(captionInsets).padding(top = 12.dp))
             }
-            if (Settings.shared.glyphOutline) GlyphOutline(onDark = !isSolid || colorScheme.surface.luminance() < 0.5f)
+            if (Settings.shared.glyphOutline) {
+                val position = PlayerState.playbackPosition.collectAsState()
+                val duration = PlayerState.playbackDuration.collectAsState()
+                val smooth = rememberPlayerProgressPosition(duration.value, Int.MAX_VALUE, playerIsLiveStream())
+                GlyphOutline(
+                    onDark = !isSolid || colorScheme.surface.luminance() < 0.5f,
+                    // Maximized and fullscreen windows are square; a floating one has small rounded corners.
+                    corner = if (UiState.isMaximized) 4.dp else 8.dp,
+                    progress = { if (duration.value > 0) smooth.longValue.toFloat() / duration.value else 0f },
+                    accent = Color(Settings.shared.signalColor.argb),
+                )
+            }
         }
     }
 }

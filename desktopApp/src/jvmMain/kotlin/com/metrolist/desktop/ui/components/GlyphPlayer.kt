@@ -88,12 +88,13 @@ internal fun GlyphTransport(
 @Composable
 internal fun GlyphSongBar(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val position = PlayerState.playbackPosition.collectAsState()
     val duration = PlayerState.playbackDuration.collectAsState()
     var scrub by remember(PlayerState.currentTrack?.id) { mutableStateOf<Float?>(null) }
+    // Moves every frame instead of stepping with each position sample.
+    val smooth = rememberPlayerProgressPosition(duration.value, Int.MAX_VALUE, playerIsLiveStream())
     GlyphProgressBar(
         progress = {
-            scrub ?: if (duration.value > 0) (position.value.toFloat() / duration.value).coerceIn(0f, 1f) else 0f
+            scrub ?: if (duration.value > 0) (smooth.longValue.toFloat() / duration.value).coerceIn(0f, 1f) else 0f
         },
         onSeek = { scrub = it },
         onSeekFinished = {

@@ -1,5 +1,6 @@
 package com.metrolist.desktop.ui.components
 
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -197,7 +198,17 @@ internal fun GlyphNotchWindow(mainWindow: WindowState) {
             window?.setLocation(x.roundToInt(), screen.y)
         }
         LaunchedEffect(window, width, closedWidth, closedHeight) {
-            snapshotFlow { island(closedWidth, closedHeight, reveal.value, opening.value, tuck.value) }.collect {
+            var loose = false
+            snapshotFlow { island(closedWidth, closedHeight, reveal.value, opening.value, tuck.value) }.collectLatest {
+                // Reshaping the native window every frame stutters. It is freed while the island moves
+                // and cut to size once it rests; the window is transparent, so nothing extra shows.
+                if (ready) {
+                    if (!loose) {
+                        runCatching { window?.shape = null }
+                        loose = true
+                    }
+                    delay(120)
+                }
                 // The top corners stay above the screen edge until the island lets go of it to become the handle.
                 val hidden = it.radius - it.topRadius
                 val outline =
@@ -210,6 +221,7 @@ internal fun GlyphNotchWindow(mainWindow: WindowState) {
                         (it.radius + EDGE) * 2.0,
                     )
                 runCatching { window?.shape = outline }
+                loose = false
                 ready = true
             }
         }

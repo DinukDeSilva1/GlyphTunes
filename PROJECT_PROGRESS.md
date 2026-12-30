@@ -123,3 +123,9 @@ Library, playlists, widgets, onboarding, rest of Home.
 
 ## 29 Dec: friends inbox, message popup, Glyph Ring setup, queue keys (not compiled)
 - Popup only while the music service is running.
+
+## 30 Dec: phone chat wire, desktop startup and motion (not compiled)
+- Chat: centre wire on every width; cards scale with the screen.
+- Desktop: a second launch ends a stuck earlier process (30 s or older) that shows no window.
+- Desktop: smoother song bar; Glyph Bar window is no longer reshaped every frame.
+- Desktop Outline Glyph: fits window corners and shows song progress around the edge.

@@ -1,5 +1,6 @@
 package com.metrolist.shared.friends
 
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
@@ -45,7 +46,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
 
-/** Width from which the signal wire runs down the middle, with each person on their own side. */
+/** Width from which the cards and the gap beside the wire get their full size. */
 private val WideChat = 620.dp
 
 /** The chat is a signal wire: every message plugs into it, theirs from one side and yours from the other. */
@@ -110,6 +111,9 @@ internal fun Chat(
 
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val wide = maxWidth >= WideChat
+                val gap = if (wide) 60.dp else 28.dp
+                // Each side gets half of what is left beside the wire, so cards scale with the screen.
+                val sleeve = if (wide) 176.dp else (((maxWidth - gap) / 2 - 20.dp) / 1.44f).coerceIn(72.dp, 132.dp)
                 if (messages.isEmpty()) {
                     Column(
                         Modifier.fillMaxSize(),
@@ -136,7 +140,7 @@ internal fun Chat(
                             }
                             Wire(
                                 mine = mine,
-                                wide = wide,
+                                gap = gap,
                                 color = color,
                                 modifier =
                                     Modifier.animateItem().graphicsLayer {
@@ -148,7 +152,7 @@ internal fun Chat(
                                 val album = message.album
                                 when {
                                     album != null -> {
-                                        Drop(album.art, album.title, "Album · ${album.artist}", color, wide, active = false, album = true) {
+                                        Drop(album.art, album.title, "Album · ${album.artist}", color, sleeve, active = false, album = true) {
                                             attempt {
                                                 val songs =
                                                     GlobalYouTubeRepository.instance
@@ -168,7 +172,7 @@ internal fun Chat(
                                             song.title,
                                             song.artists.joinToString { it.name },
                                             color,
-                                            wide,
+                                            sleeve,
                                             active = current && state.isPlaying,
                                         ) { if (current) playback.togglePlayPause() else playback.play(song) }
                                     }
@@ -282,7 +286,7 @@ private fun ChatHeader(
 @Composable
 private fun Wire(
     mine: Boolean,
-    wide: Boolean,
+    gap: Dp,
     color: Color,
     modifier: Modifier,
     content: @Composable () -> Unit,
@@ -292,31 +296,21 @@ private fun Wire(
         modifier
             .fillMaxWidth()
             .drawBehind {
-                val x = if (wide) size.width / 2f else 12.dp.toPx()
+                val x = size.width / 2f
                 val y = 30.dp.toPx().coerceAtMost(size.height / 2f)
-                val end =
-                    when {
-                        !wide -> x + 22.dp.toPx()
-                        mine -> x + 30.dp.toPx()
-                        else -> x - 30.dp.toPx()
-                    }
+                // The lead spans half the gap. It flips with the layout direction, like the Row.
+                val toEnd = mine == (layoutDirection == LayoutDirection.Ltr)
+                val end = if (toEnd) x + gap.toPx() / 2 else x - gap.toPx() / 2
                 drawLine(wire, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx())
                 drawLine(color.copy(alpha = 0.7f), Offset(x, y), Offset(end, y), 2.dp.toPx())
                 drawCircle(color.copy(alpha = 0.25f), 9.dp.toPx(), Offset(x, y))
                 drawCircle(color, 4.5.dp.toPx(), Offset(x, y))
             }.padding(vertical = 7.dp),
     ) {
-        if (wide) {
-            Row {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { if (!mine) content() }
-                Spacer(Modifier.width(60.dp))
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { if (mine) content() }
-            }
-        } else {
-            val side = if (mine) Alignment.CenterEnd else Alignment.CenterStart
-            Box(Modifier.fillMaxWidth().padding(start = 34.dp), contentAlignment = side) {
-                content()
-            }
+        Row {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { if (!mine) content() }
+            Spacer(Modifier.width(gap))
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { if (mine) content() }
         }
     }
 }
@@ -359,12 +353,11 @@ private fun Drop(
     title: String,
     subtitle: String,
     color: Color,
-    wide: Boolean,
+    sleeve: Dp,
     active: Boolean,
     album: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val sleeve: Dp = if (wide) 176.dp else 132.dp
     val out by animateDpAsState(if (active) sleeve * 0.44f else sleeve * 0.22f, spring(dampingRatio = 0.65f, stiffness = 180f))
     val shape = RoundedCornerShape(26.dp)
     Column(
@@ -394,7 +387,7 @@ private fun Drop(
         Text(
             title,
             Modifier.padding(top = 8.dp),
-            style = MaterialTheme.typography.titleMedium,
+            style = if (sleeve < 132.dp) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

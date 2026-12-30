@@ -1,5 +1,7 @@
 package com.metrolist.desktop.utils
 
+import java.util.concurrent.TimeUnit
+import java.time.Instant
 import com.metrolist.desktop.window.runOnDesktopUiThread
 import com.metrolist.shared.utils.XdgUtils
 import java.nio.channels.FileChannel
@@ -132,9 +134,12 @@ internal class SingleInstanceLock(
 }
 
 object DesktopSingleInstance {
+    private val directory = XdgUtils.getXdgStateHome().toPath().resolve("metrolist")
+    private val ackFile = directory.resolve("metrolist.ack")
+    private val pidFile = directory.resolve("metrolist.pid")
     private val lock =
         SingleInstanceLock(
-            directory = XdgUtils.getXdgStateHome().toPath().resolve("metrolist"),
+            directory = directory,
             identifier = "metrolist",
         )
     private val pendingPayloads = ConcurrentLinkedQueue<String>()
@@ -144,24 +149,50 @@ object DesktopSingleInstance {
 
     fun acquire(args: Array<String> = emptyArray()): Boolean {
         val payload = args.firstOrNull { it.isNotBlank() }
-        val acquired =
-            lock.acquire(payload) { receivedPayload ->
-                runOnDesktopUiThread {
-                    val handler = restoreHandler
-                    if (handler != null) {
-                        handler.invoke(receivedPayload)
-                    } else {
-                        pendingPayloads.add(receivedPayload.orEmpty())
+        val onRestore: (String?) -> Unit = { receivedPayload ->
+            runOnDesktopUiThread {
+                val handler = restoreHandler
+                if (handler != null) {
+                    val wasHidden = ComposeTrayManager.isHiddenAtStart
+                    handler.invoke(receivedPayload)
+                    // Tells the second launch that a window really came up.
+                    if (wasHidden || ComposeTrayManager.hasUsableWindow) {
+                        runCatching { Files.writeString(ackFile, "ok") }
                     }
+                } else {
+                    pendingPayloads.add(receivedPayload.orEmpty())
                 }
             }
+        }
+        runCatching { Files.deleteIfExists(ackFile) }
+        var acquired = lock.acquire(payload, onRestore)
+        if (!acquired && endStuckInstance()) acquired = lock.acquire(payload, onRestore)
         if (acquired) {
+            runCatching { Files.writeString(pidFile, ProcessHandle.current().pid().toString()) }
             Runtime.getRuntime().addShutdownHook(
                 thread(start = false, name = "MetrolistInstanceRelease") { release() },
             )
         }
         return acquired
     }
+
+    /** Ends an earlier GlyphTunes process that holds the lock but cannot show a window. */
+    private fun endStuckInstance(): Boolean =
+        runCatching {
+            repeat(60) {
+                if (Files.exists(ackFile)) return false
+                Thread.sleep(100)
+            }
+            val current = ProcessHandle.current()
+            val other = ProcessHandle.of(Files.readString(pidFile).trim().toLong()).orElse(null) ?: return false
+            val started = other.info().startInstant().orElse(null) ?: return false
+            // A young process may simply still be starting.
+            if (other.pid() == current.pid() || started.isAfter(Instant.now().minusSeconds(30))) return false
+            if (other.info().command() != current.info().command()) return false
+            other.destroyForcibly()
+            other.onExit().get(5, TimeUnit.SECONDS)
+            true
+        }.getOrDefault(false)
 
     fun startRestoreWatcher() = lock.startRestoreWatcher()
 

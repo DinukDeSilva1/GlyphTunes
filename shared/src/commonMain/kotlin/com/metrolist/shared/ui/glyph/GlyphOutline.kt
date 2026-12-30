@@ -1,5 +1,7 @@
 package com.metrolist.shared.ui.glyph
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -64,7 +66,15 @@ private val LightAlphas = floatArrayOf(0.054f, 0.075f, 0.097f, 0.14f, 0.215f, 0.
  * throws inwards swell with the beat.
  */
 @Composable
-fun GlyphOutline(onDark: Boolean) {
+fun GlyphOutline(
+    onDark: Boolean,
+    /** Corner radius of the surface being outlined; null follows the physical screen. */
+    corner: Dp? = null,
+    /** When given, a light in [accent] travels once around the frame as the song plays. */
+    progress: (() -> Float)? = null,
+    accent: Color = Color.Unspecified,
+) {
+    val surfaceCorner = corner
     var level by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -86,9 +96,10 @@ fun GlyphOutline(onDark: Boolean) {
             val edge = 4.dp.toPx()
             val screen = GlyphScreen.corners
             val fallback = 28.dp.toPx()
+            val own = surfaceCorner?.toPx()
 
             // Follows the curve of the glass: the inner curve is the screen radius less the frame.
-            fun radius(corner: Float?) = CornerRadius(((corner?.takeIf { it > 0f } ?: fallback) - edge).coerceAtLeast(0f))
+            fun radius(corner: Float?) = CornerRadius(((own ?: corner?.takeIf { it > 0f } ?: fallback) - edge).coerceAtLeast(0f))
 
             val inner =
                 Path().apply {
@@ -109,6 +120,26 @@ fun GlyphOutline(onDark: Boolean) {
                     addRect(Rect(Offset.Zero, size))
                     addPath(inner)
                 }
+            // The same outline as one line starting at the top centre, for measuring progress along it.
+            val track =
+                Path().apply {
+                    val r = radius(screen?.topLeft).x.coerceAtLeast(0.5f)
+                    val right = size.width - edge
+                    val bottom = size.height - edge
+                    val d = r * 2
+                    moveTo(size.width / 2, edge)
+                    lineTo(right - r, edge)
+                    arcTo(Rect(right - d, edge, right, edge + d), -90f, 90f, false)
+                    lineTo(right, bottom - r)
+                    arcTo(Rect(right - d, bottom - d, right, bottom), 0f, 90f, false)
+                    lineTo(edge + r, bottom)
+                    arcTo(Rect(edge, bottom - d, edge + d, bottom), 90f, 90f, false)
+                    lineTo(edge, edge + r)
+                    arcTo(Rect(edge, edge, edge + d, edge + d), 180f, 90f, false)
+                    close()
+                }
+            val measure = PathMeasure().apply { setPath(track, false) }
+            val played = Path()
             onDrawBehind {
                 val spread = 0.45f + 0.55f * level
                 val strength = 0.35f + 0.65f * level
@@ -120,6 +151,16 @@ fun GlyphOutline(onDark: Boolean) {
                 }
                 val core = if (onDark) 0.45f + 0.55f * level else (0.81f + 0.4f * level).coerceAtMost(1f)
                 drawPath(frame, lerp(if (onDark) Color.Black else Color.White, ink, core))
+                val amount = progress?.invoke()?.coerceIn(0f, 1f) ?: 0f
+                if (amount > 0f) {
+                    val head = measure.length * amount
+                    played.reset()
+                    measure.getSegment(0f, head, played, true)
+                    drawPath(played, accent, style = Stroke(3.dp.toPx()))
+                    val dot = measure.getPosition(head)
+                    drawCircle(accent.copy(alpha = 0.25f), (9.dp + 6.dp * level).toPx(), dot)
+                    drawCircle(accent, 4.dp.toPx(), dot)
+                }
             }
         },
     )

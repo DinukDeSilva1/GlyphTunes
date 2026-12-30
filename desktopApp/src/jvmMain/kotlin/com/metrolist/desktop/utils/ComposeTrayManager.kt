@@ -85,6 +85,8 @@ object ComposeTrayManager {
     private var themeFgColor: Color? = null
     private var themeBorderColor: Color? = null
 
+    internal val hasUsableWindow: Boolean get() = mainTaoWindow != null || mainWindow?.isDisplayable == true
+
     fun startHidden() {
         hiddenAtStart.value = true
         miniplayerDeferred.value = true
