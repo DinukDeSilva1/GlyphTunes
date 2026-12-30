@@ -1,8 +1,5 @@
 package com.metrolist.shared.ui.navigation
 
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
@@ -10,10 +7,16 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -80,7 +83,14 @@ class NavigationMotion internal constructor(
             val enterScale = if (pattern == NavigationPattern.Expressive && !isPop) 0.8f else 0.96f
             val exitScale = if (pattern == NavigationPattern.Expressive && isPop) 0.8f else 0.96f
             val pivot = if (pattern == NavigationPattern.Expressive) origin else TransformOrigin.Center
-            if (pattern == NavigationPattern.Expressive) {
+            if (pattern == NavigationPattern.Tab) {
+                // Tabs are side by side rather than deeper, so the old one fades and the new one settles into place.
+                (
+                    fadeIn(tween(300, delayMillis = 70, easing = LinearOutSlowInEasing)) +
+                        slideInVertically(tween(420, delayMillis = 50, easing = FastOutSlowInEasing)) { it / 28 } +
+                        scaleIn(tween(420, delayMillis = 50, easing = FastOutSlowInEasing), initialScale = 0.98f)
+                ).togetherWith(fadeOut(tween(110)))
+            } else if (pattern == NavigationPattern.Expressive) {
                 (scaleIn(spatial, initialScale = enterScale, transformOrigin = pivot) + fadeIn(effectsSpec))
                     .togetherWith(scaleOut(spatial, targetScale = exitScale, transformOrigin = pivot) + fadeOut(effectsSpec))
             } else {

@@ -1,12 +1,19 @@
 package com.metrolist.shared.ui.navigation
 
-enum class NavigationPattern { Default, Expressive }
+enum class NavigationPattern { Default, Expressive, Tab }
+
+private val Screen.isTab: Boolean
+    get() =
+        this == Screen.Home || this == Screen.Library || this == Screen.Search || this == Screen.Statistics ||
+            this == Screen.History || this == Screen.ListenTogether
 
 fun navigationPattern(
     source: Screen?,
     destination: Screen?,
 ): NavigationPattern =
     when {
+        source?.isTab == true && destination?.isTab == true -> NavigationPattern.Tab
+
         destination is Screen.Album && source != null &&
             source != Screen.Library && source != Screen.Downloads && source !is Screen.AutoPlaylist &&
             !(source is Screen.Playlist && source.id.startsWith("LP")) -> NavigationPattern.Expressive
