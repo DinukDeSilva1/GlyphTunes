@@ -557,6 +557,8 @@ fun PlayerMenuPanel(
             (isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST)
     var showTempoPitch by remember { mutableStateOf(false) }
     var showEqualizer by remember { mutableStateOf(false) }
+    var showGlyphMix by remember { mutableStateOf(false) }
+    if (showGlyphMix) GlyphMixDialog { showGlyphMix = false }
     if (showEqualizer) {
         EqualizerDialog(
             onDismiss = { showEqualizer = false },
@@ -656,7 +658,7 @@ fun PlayerMenuPanel(
                         MetrolistIcons.Rounded.SkipNext,
                         if (Settings.shared.glyphMix) "GlyphMix: on" else "GlyphMix: off",
                         "Blend every song into the next",
-                    ) { Settings.shared.glyphMix = !Settings.shared.glyphMix },
+                    ) { showGlyphMix = true },
                     equalizerMenuAction(onOpen = { showEqualizer = true }),
                     tempoPitchMenuAction(varispeed) { showTempoPitch = true },
                     onShowDetailsDialog?.let { action ->
@@ -769,4 +771,31 @@ private fun formatSleepTime(ms: Long): String {
     val m = totalSeconds / 60
     val s = totalSeconds % 60
     return if (m > 0) "${m}m ${s}s" else "${s}s"
+}
+
+@Composable
+private fun GlyphMixDialog(onDismiss: () -> Unit) {
+    val settings = Settings.shared
+    val signal = androidx.compose.ui.graphics.Color(settings.signalColor.argb)
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text("Done") } },
+        title = {
+            androidx.compose.foundation.layout.Column {
+                androidx.compose.material3.Text("GlyphMix")
+                androidx.compose.material3.Text("\u25CF BETA", style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = signal)
+            }
+        },
+        text = {
+            androidx.compose.foundation.layout.Row(
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                listOf("Tempo", "Beat", "Key").forEach {
+                    androidx.compose.material3.AssistChip(onClick = {}, label = { androidx.compose.material3.Text((if (settings.glyphMix) "\u2713 " else "") + it) })
+                }
+                androidx.compose.material3.Switch(checked = settings.glyphMix, onCheckedChange = { settings.glyphMix = it })
+            }
+        },
+    )
 }

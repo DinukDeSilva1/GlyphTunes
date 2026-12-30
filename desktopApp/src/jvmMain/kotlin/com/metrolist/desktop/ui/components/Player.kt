@@ -302,7 +302,7 @@ fun MetrolistPlayPauseButton(
                 },
             ) { playing ->
                 if (playing == null) {
-                    LoadingIndicator(
+                    com.metrolist.shared.ui.glyph.GlyphLoader(
                         modifier = Modifier.size(24.dp).semantics { contentDescription = loadingDescription },
                         color = colorScheme.onPrimaryContainer,
                     )
@@ -1017,7 +1017,7 @@ private fun CompactPlayPauseButton(colorScheme: ColorScheme) {
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (isLoading) {
-                LoadingIndicator(
+                com.metrolist.shared.ui.glyph.GlyphLoader(
                     modifier = Modifier.size(20.dp),
                     color = colorScheme.onPrimaryContainer,
                 )

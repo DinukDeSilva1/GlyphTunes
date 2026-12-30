@@ -46,24 +46,21 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import androidx.compose.material3.ContainedLoadingIndicator as MaterialContainedLoadingIndicator
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ContainedLoadingIndicator(
     modifier: Modifier = Modifier,
     containerColor: Color = LoadingIndicatorDefaults.containedContainerColor,
-    indicatorColor: Color = LoadingIndicatorDefaults.containedIndicatorColor,
+    indicatorColor: Color = MaterialTheme.colorScheme.onSurface,
     label: String = stringResource(Res.string.loading),
 ) {
-    MaterialContainedLoadingIndicator(
-        modifier =
-            modifier.semantics {
-                contentDescription = label
-                liveRegion = LiveRegionMode.Polite
-            },
-        containerColor = containerColor,
-        indicatorColor = indicatorColor,
+    com.metrolist.shared.ui.glyph.GlyphLoader(
+        modifier.semantics {
+            contentDescription = label
+            liveRegion = LiveRegionMode.Polite
+        },
+        indicatorColor,
     )
 }
 
@@ -73,18 +70,13 @@ fun ContainedLoadingIndicator(
     progress: () -> Float,
     modifier: Modifier = Modifier,
     containerColor: Color = LoadingIndicatorDefaults.containedContainerColor,
-    indicatorColor: Color = LoadingIndicatorDefaults.containedIndicatorColor,
+    indicatorColor: Color = MaterialTheme.colorScheme.onSurface,
     label: String = stringResource(Res.string.loading),
 ) {
-    MaterialContainedLoadingIndicator(
-        progress = progress,
-        modifier =
-            modifier.semantics {
-                contentDescription = label
-                liveRegion = LiveRegionMode.Polite
-            },
-        containerColor = containerColor,
-        indicatorColor = indicatorColor,
+    com.metrolist.shared.ui.glyph.GlyphProgressNote(
+        progress,
+        modifier.size(48.dp).semantics { contentDescription = label },
+        indicatorColor,
     )
 }
 

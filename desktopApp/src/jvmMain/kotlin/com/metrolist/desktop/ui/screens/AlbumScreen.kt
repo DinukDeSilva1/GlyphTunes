@@ -227,7 +227,7 @@ fun AlbumScreen(albumId: String) {
             songs = songs,
             paginationContent = {
                 if (selected && PlaylistAlbumState.isAlbumLoading) {
-                    CollectionSongsLoadingPlaceholder()
+                    com.metrolist.shared.ui.components.LoadingScreen(Modifier.height(200.dp))
                 } else if (selected && PlaylistAlbumState.albumLoadFailed) {
                     TextButton(
                         onClick = { PlaylistAlbumState.fetchAlbumData(albumId, addToHistory = false) },

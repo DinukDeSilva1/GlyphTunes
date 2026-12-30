@@ -93,7 +93,7 @@ fun DiscordLoginDialog(
         title = { Text(title) },
         text = {
             Column {
-                if (browserLogin == null || exchanging) CircularProgressIndicator()
+                if (browserLogin == null || exchanging) com.metrolist.shared.ui.glyph.GlyphLoader()
                 Text(stringResource(Res.string.discord_continue_in_browser))
                 if (browserFailed) Text(stringResource(Res.string.discord_browser_open_failed))
             }

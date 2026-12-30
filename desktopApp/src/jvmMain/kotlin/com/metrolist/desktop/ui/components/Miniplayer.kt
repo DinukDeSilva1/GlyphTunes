@@ -834,7 +834,7 @@ private fun FocusModeMiniplayer(
                                     Box(contentAlignment = Alignment.Center) {
                                         if (PlayerState.isPlaybackLoading) {
                                             val loadingText = stringResource(Res.string.loading)
-                                            LoadingIndicator(
+                                            com.metrolist.shared.ui.glyph.GlyphLoader(
                                                 modifier = Modifier.size(28.dp).semantics { contentDescription = loadingText },
                                                 color = Color.White,
                                             )

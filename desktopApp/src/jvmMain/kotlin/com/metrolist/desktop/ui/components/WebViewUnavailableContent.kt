@@ -64,7 +64,7 @@ internal fun rememberLinuxWebKitAvailable(waylandHostSupported: Boolean = false)
 internal fun WebViewAvailabilityLoading() {
     val loading = stringResource(Res.string.loading)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        LoadingIndicator(Modifier.semantics { contentDescription = loading })
+        com.metrolist.shared.ui.glyph.GlyphLoader(Modifier.semantics { contentDescription = loading })
     }
 }
 

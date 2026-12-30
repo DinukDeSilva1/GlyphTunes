@@ -1692,7 +1692,7 @@ private fun runDesktopApp(args: Array<String>) {
                                 val titleBarInset = if (OsUtil.isMac && !useSystemWindowFrame) DesktopTitleBarHeight else 0.dp
                                 Column(Modifier.padding(top = titleBarInset).padding(24.dp)) {
                                     Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleLarge)
-                                    HomeLoadingPlaceholder(Modifier.fillMaxSize().padding(top = 24.dp))
+                                    LoadingScreen()
                                 }
                             }
                         }

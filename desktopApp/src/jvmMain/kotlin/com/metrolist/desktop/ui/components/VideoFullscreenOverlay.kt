@@ -388,7 +388,7 @@ private fun VideoPlayerArea(
             )
 
             if (PlayerState.isVideoResolving) {
-                LoadingIndicator(
+                com.metrolist.shared.ui.glyph.GlyphLoader(
                     modifier = Modifier.size(48.dp),
                     color = Color.White,
                 )

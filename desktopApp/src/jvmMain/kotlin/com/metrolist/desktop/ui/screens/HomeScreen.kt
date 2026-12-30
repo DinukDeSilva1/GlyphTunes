@@ -2,7 +2,7 @@
 
 package com.metrolist.desktop.ui.screens
 
-import com.metrolist.shared.ui.glyph.glyphBackdrop
+import com.metrolist.shared.ui.components.LoadingScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -96,7 +96,7 @@ fun HomeScreen() {
     }
 
     if (uiState.showLoadingPlaceholder) {
-        HomeLoadingPlaceholder(Modifier.fillMaxSize().padding(top = MdSpacing.sm))
+        LoadingScreen()
         return
     }
 
@@ -109,7 +109,6 @@ fun HomeScreen() {
     Box(
         Modifier
             .fillMaxSize()
-            .glyphBackdrop(androidx.compose.material3.MaterialTheme.colorScheme.onSurface)
             .contextMenuAnchor(contextMenu),
     ) {
         HomeContent(
@@ -180,7 +179,7 @@ fun HomeScreen() {
                 }
                 if (uiState.isContentLoading) {
                     item(key = "home_loading") {
-                        HomeLoadingPlaceholder(Modifier.fillMaxWidth().height(600.dp), horizontalShelves)
+                        LoadingScreen(Modifier.height(240.dp))
                     }
                 } else if (!networkState.connected && uiState.hasNoHomeContent()) {
                     item(key = "home_offline") {

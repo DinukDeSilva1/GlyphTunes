@@ -1,5 +1,8 @@
 package com.metrolist.desktop.ui.screens
 
+import com.metrolist.desktop.state.app.DesktopNavigation
+import com.metrolist.shared.ui.navigation.Screen
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.ui.glyph.glyphMixSwap
 import com.metrolist.desktop.ui.components.GlyphPanels
 import androidx.compose.foundation.BorderStroke
@@ -29,6 +32,7 @@ private fun progressNow(position: Long, duration: Long) =
     if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
 /** Desktop port of the mobile Home resume card and Shuffle key. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun GlyphHomeHeader(onShuffle: () -> Unit) {
     val colors = MaterialTheme.colorScheme
@@ -116,6 +120,26 @@ internal fun GlyphHomeHeader(onShuffle: () -> Unit) {
                     ) {
                         Icon(MetrolistIcons.Rounded.Mic, null, Modifier.padding(end = 8.dp).size(20.dp))
                         Text("Recognize music", maxLines = 1)
+                    }
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val places =
+                        buildList<Triple<String, ImageVector, () -> Unit>> {
+                            add(Triple("History", MetrolistIcons.Outlined.MusicHistory) { DesktopNavigation.navigate(Screen.History) })
+                            add(Triple("Statistics", MetrolistIcons.Outlined.SsidChart) { DesktopNavigation.navigate(Screen.Statistics) })
+                            if (Settings.shared.listenTogetherEnabled) {
+                                add(Triple("Together", MetrolistIcons.Outlined.Group) { DesktopNavigation.navigate(Screen.ListenTogether) })
+                            }
+                            add(Triple("Friends", MetrolistIcons.Outlined.Person) { GlyphPanels.showFriends = true })
+                        }
+                    places.forEach { (label, icon, open) ->
+                        OutlinedButton(onClick = open, modifier = Modifier.height(44.dp).glyphUp(CircleShape)) {
+                            Icon(icon, null, Modifier.padding(end = 8.dp).size(18.dp))
+                            Text(label)
+                        }
                     }
                 }
                 val queue by PlayerState.queue.items.collectAsState()

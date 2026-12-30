@@ -87,20 +87,18 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             ) { id ->
                 settings.themeMode = ThemeMode.valueOf(id)
             }
-            if (host.platform != SettingsPlatform.DESKTOP) {
-                switch(
-                    id = "glyphOutline",
-                    title = "Outline Glyph (Beta)",
-                    description = "Glyph segments around the player that light up with the beat",
-                    checked = settings.glyphOutline,
-                ) { settings.glyphOutline = it }
-                switch(
-                    id = "glyphUp",
-                    title = "Glyph Up (Beta)",
-                    description = "Glowing outlines on discs, cards, bars and buttons",
-                    checked = settings.glyphUp,
-                ) { settings.glyphUp = it }
-            }
+            switch(
+                id = "glyphOutline",
+                title = "Outline Glyph (Beta)",
+                description = "Glyph segments around the player that light up with the beat",
+                checked = settings.glyphOutline,
+            ) { settings.glyphOutline = it }
+            switch(
+                id = "glyphUp",
+                title = "Glyph Up (Beta)",
+                description = "Glowing outlines on discs, cards, bars and buttons",
+                checked = settings.glyphUp,
+            ) { settings.glyphUp = it }
             if (host.platform == SettingsPlatform.DESKTOP) {
                 switch(
                     id = "matugen",
@@ -208,7 +206,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     inlineSlider(
                         id = "cameraGlyphSize",
                         title = "Glyph Bar length",
-                        valueLabel = "${(220 + settings.cameraGlyphSize).roundToInt()} px",
+                        valueLabel = "${(200 + settings.cameraGlyphSize).roundToInt()} px",
                         value = settings.cameraGlyphSize,
                         defaultValue = 0f,
                         range = -70f..240f,

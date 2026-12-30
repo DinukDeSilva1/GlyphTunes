@@ -13,7 +13,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputBaseFilename=GlyphTunes-Setup-x64
 SetupIconFile=..\..\desktopApp\src\desktopMain\resources\logo.ico
-UninstallDisplayIcon={app}\GlyphTunes.exe
+UninstallDisplayIcon={app}\glyph-note.ico
+ChangesAssociations=yes
 Compression=lzma2/ultra64
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
@@ -32,11 +33,12 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
 
 [Files]
+Source: "..\..\desktopApp\src\desktopMain\resources\logo.ico"; DestDir: "{app}"; DestName: "glyph-note.ico"; Flags: ignoreversion
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\GlyphTunes"; Filename: "{app}\GlyphTunes.exe"
-Name: "{autodesktop}\GlyphTunes"; Filename: "{app}\GlyphTunes.exe"; Tasks: desktopicon
+Name: "{autoprograms}\GlyphTunes"; Filename: "{app}\GlyphTunes.exe"; IconFilename: "{app}\glyph-note.ico"
+Name: "{autodesktop}\GlyphTunes"; Filename: "{app}\GlyphTunes.exe"; IconFilename: "{app}\glyph-note.ico"; Tasks: desktopicon
 
 [Run]
 ; Also runs after a silent in-app update, so the app reopens.

@@ -155,7 +155,7 @@ private fun VideoPreview(modifier: Modifier = Modifier) {
         )
 
         if (PlayerState.isVideoResolving) {
-            LoadingIndicator(
+            com.metrolist.shared.ui.glyph.GlyphLoader(
                 modifier = Modifier.size(28.dp),
                 color = Color.White,
             )

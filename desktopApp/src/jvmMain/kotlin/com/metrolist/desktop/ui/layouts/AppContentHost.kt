@@ -7,6 +7,7 @@
 
 package com.metrolist.desktop.ui.layouts
 
+import com.metrolist.shared.ui.glyph.glyphBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -150,7 +151,7 @@ fun AppContentHost(
     LaunchedEffect(route) { LayoutUtils.syncContentState(route) }
     val contentShape = MaterialTheme.shapes.extraLarge
     Box(
-        modifier = modifier.background(colorScheme.surface, contentShape).clip(contentShape),
+        modifier = modifier.background(colorScheme.surface, contentShape).clip(contentShape).glyphBackdrop(colorScheme.onSurface),
     ) {
         NavigationTransition(route = route) { destination ->
             when (destination) {

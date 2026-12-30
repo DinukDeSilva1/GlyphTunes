@@ -422,7 +422,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                     ) {
                                         val loadingText = stringResource(Res.string.loading)
                                         if (PlayerState.isPlaybackLoading) {
-                                            LoadingIndicator(
+                                            com.metrolist.shared.ui.glyph.GlyphLoader(
                                                 modifier =
                                                     Modifier.size(18.dp).semantics {
                                                         contentDescription = loadingText
@@ -833,7 +833,7 @@ private fun TopBarNavigationButton(
         shapes = IconButtonDefaults.shapes(),
     ) {
         if (isLoading) {
-            LoadingIndicator(
+            com.metrolist.shared.ui.glyph.GlyphLoader(
                 modifier = Modifier.size(24.dp).semantics { this.contentDescription = contentDescription },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

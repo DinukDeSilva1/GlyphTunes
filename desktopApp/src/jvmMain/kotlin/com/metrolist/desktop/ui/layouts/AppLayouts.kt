@@ -172,6 +172,8 @@ private fun DesktopNavigationScaffold(
     val isNavigationRail = !adaptiveLayout.navigationSuiteType.isNavigationBar
     val allItems =
         LibraryState.sidebarNavItems.mapNotNull { item ->
+            // The other destinations live on Home, as on mobile.
+            if (item.id != NavigationId.HOME && item.id != NavigationId.LIBRARY) return@mapNotNull null
             if (item.id == NavigationId.LISTEN_TOGETHER && !Settings.shared.listenTogetherEnabled) return@mapNotNull null
             val icons = navIcons(item.id)
             val labelResource =
@@ -197,11 +199,7 @@ private fun DesktopNavigationScaffold(
         items =
             allItems.take(1) +
                 AdaptiveNavigationItem(key = "search", label = "Search", icon = MetrolistIcons.Default.Search) +
-                allItems.drop(1) +
-                listOf(
-                    AdaptiveNavigationItem(key = "recognize", label = "Recognize", icon = MetrolistIcons.Rounded.Mic),
-                    AdaptiveNavigationItem(key = "friends", label = "Friends", icon = MetrolistIcons.Outlined.Person),
-                ),
+                allItems.drop(1),
         selectedKey = selectedNavId,
         onSelect = { id ->
             if (id == "recognize") GlyphPanels.showRecognize = true
