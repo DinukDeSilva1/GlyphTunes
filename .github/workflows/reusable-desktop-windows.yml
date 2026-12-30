@@ -175,7 +175,7 @@ jobs:
             $version = $env:SIGNING_VERSION
             $versionArgs = @("-p:Version=$version", "-p:InformationalVersion=$version", "-p:IncludeSourceRevisionInInformationalVersion=false")
           }
-          dotnet publish "metro-wv2-helper.csproj" --configuration Release --runtime win-${{ matrix.arch }} --self-contained true --output $output -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true @versionArgs
+          dotnet publish "metro-wv2-helper.csproj" --configuration Release --runtime win-${{ matrix.arch }} --self-contained true --output $output -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=false @versionArgs
           if ($LASTEXITCODE -ne 0) { throw "Windows login helper build failed with exit code $LASTEXITCODE" }
           $helper = Join-Path $output "metro-wv2-helper.exe"
           if (-not (Test-Path $helper -PathType Leaf)) { throw "Windows login helper was not produced at $helper" }
@@ -333,23 +333,50 @@ jobs:
           if (-not (Test-Path $portableLauncher -PathType Leaf)) {
             throw "Windows package is missing GlyphTunes.exe at its root; refusing to create an incomplete installer."
           }
+          # JARs are already deflated, which the installer cannot shrink further. Store them
+          # uncompressed so its solid LZMA2 pass can: the download gets much smaller.
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          foreach ($jar in Get-ChildItem (Join-Path $staging 'app') -Filter *.jar -Recurse) {
+            $temp = "$($jar.FullName).tmp"
+            $source = [IO.Compression.ZipFile]::OpenRead($jar.FullName)
+            $target = [IO.Compression.ZipFile]::Open($temp, 'Create')
+            try {
+              foreach ($entry in $source.Entries) {
+                $copy = $target.CreateEntry($entry.FullName, [IO.Compression.CompressionLevel]::NoCompression)
+                $copy.LastWriteTime = $entry.LastWriteTime
+                $in = $entry.Open()
+                $out = $copy.Open()
+                try { $in.CopyTo($out) } finally { $out.Dispose(); $in.Dispose() }
+              }
+            } finally {
+              $target.Dispose()
+              $source.Dispose()
+            }
+            Move-Item -LiteralPath $temp -Destination $jar.FullName -Force
+          }
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc -PathType Leaf)) { throw "Inno Setup compiler not found: $iscc" }
           $output = (Resolve-Path 'dist').Path
           & $iscc "/DAppVersion=$env:APP_VERSION" "/DSourceDir=$staging" "/O$output" 'packaging/windows/GlyphTunes.iss'
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
-          $installer = Join-Path $output 'GlyphTunes-Setup-x64.exe'
+          $installer = Join-Path $output 'GlyphTunes-Full-x64.exe'
           if (-not (Test-Path $installer -PathType Leaf) -or (Get-Item $installer).Length -lt 1MB) {
-            throw 'GlyphTunes-Setup-x64.exe was not produced or is unexpectedly small.'
+            throw 'GlyphTunes-Full-x64.exe was not produced or is unexpectedly small.'
           }
           "Created $installer ($([math]::Round((Get-Item $installer).Length / 1MB, 1)) MB)" >> $env:GITHUB_STEP_SUMMARY
+
+          $sha = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          & $iscc "/DAppVersion=$env:APP_VERSION" "/DFullSha=$sha" "/O$output" 'packaging/windows/GlyphTunesOnline.iss'
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
 
       - name: Upload GlyphTunes installer artifact
         if: inputs.build-installer && matrix.arch == 'x64'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release-glyphtunes-installer
-          path: dist/GlyphTunes-Setup-x64.exe
+          path: |
+            dist/GlyphTunes-Setup-x64.exe
+            dist/GlyphTunes-Full-x64.exe
           if-no-files-found: error
           compression-level: 0
           retention-days: 1

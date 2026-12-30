@@ -78,5 +78,6 @@ jobs:
           dir=androidApp/build/outputs/apk/standard/debug
           apk=$(ls $dir/*universal*.apk 2>/dev/null || ls $dir/*.apk)
           test -s dist/GlyphTunes-Setup-x64.exe
+          test -s dist/GlyphTunes-Full-x64.exe
           cp "$apk" GlyphTunes.apk
-          gh release create "v15.0.${{ github.run_number }}" GlyphTunes.apk dist/GlyphTunes-Setup-x64.exe --target "$GITHUB_SHA" --title "GlyphTunes 15.0.${{ github.run_number }}" --generate-notes
+          gh release create "v15.0.${{ github.run_number }}" GlyphTunes.apk dist/GlyphTunes-Setup-x64.exe dist/GlyphTunes-Full-x64.exe --target "$GITHUB_SHA" --title "GlyphTunes 15.0.${{ github.run_number }}" --generate-notes
