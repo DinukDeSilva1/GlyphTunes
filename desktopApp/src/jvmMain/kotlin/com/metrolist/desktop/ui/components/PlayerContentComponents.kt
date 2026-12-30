@@ -802,8 +802,6 @@ fun PlayerCoreContent(
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    ActiveLyricsLine(modifier = Modifier.fillMaxWidth().padding(top = 8.dp).playerControlAlpha())
-
                     Spacer(
                         Modifier.height(
                             when {
