@@ -65,12 +65,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
@@ -86,7 +82,6 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import coil3.compose.setSingletonImageLoaderFactory
 import com.materialkolor.ktx.isLight
-import com.materialkolor.utils.ColorUtils
 import com.metrolist.desktop.backup.DesktopAutomaticBackupScheduler
 import com.metrolist.desktop.backup.DesktopBackupRestoreManager
 import com.metrolist.desktop.crash.DesktopCrashRecovery
@@ -206,7 +201,6 @@ import com.metrolist.shared.generated.resources.desktop_platform_unsupported
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.learn_more
-import com.metrolist.shared.generated.resources.logo_foreground
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.playback_error
@@ -693,6 +687,7 @@ private fun DesktopWindowScope.AppContent(
                 }
                 // Above the fullscreen player, so the Glyph Bar and friend popups stay visible.
                 com.metrolist.desktop.ui.components.GlyphOverlays()
+                com.metrolist.desktop.ui.components.GlyphSplash()
             }
             VideoFullscreenOverlay(colorScheme, toggleWindowFullscreen)
             if (UiState.isRefreshingApp) {
@@ -1051,45 +1046,20 @@ private fun exitOnOmarchy(): Nothing {
     exitProcess(1)
 }
 
-// Taskbars and the Dock show through translucent icon pixels, so the gradient blends toward white and black instead of fading.
-private fun iconGradient(
-    iconColor: Color,
-    start: Offset,
-    end: Offset,
-): Brush =
-    Brush.linearGradient(
-        colors = listOf(lerp(iconColor, Color.White, 0.15f), iconColor, lerp(iconColor, Color.Black, 0.25f)),
-        start = start,
-        end = end,
+// The mobile launcher icon: a dot note with one red dot, on its 108 unit canvas.
+private val IconDots =
+    listOf(
+        55.25f to 35.25f, 55.25f to 42.75f, 55.25f to 50.25f, 55.25f to 57.75f, 55.25f to 65.25f, 62.75f to 37.75f,
+        47.75f to 65.25f, 40.25f to 65.25f, 40.25f to 72.75f, 47.75f to 72.75f,
     )
 
-private fun DrawScope.drawIconLogo(
-    logoPainter: Painter,
-    iconColor: Color,
-    contentTopLeft: Offset,
-    contentSize: Size,
-) {
-    // The logo vector carries its own padding, so drawing it at full size matches the Android launcher glyph.
-    with(logoPainter) {
-        translate(contentTopLeft.x, contentTopLeft.y) {
-            draw(
-                contentSize,
-                colorFilter =
-                    ColorFilter.tint(
-                        color =
-                            if (ColorUtils.calculateLuminance(iconColor.toArgb()) > 0.4) {
-                                Color(
-                                    red = iconColor.red * (32f / 255f),
-                                    green = iconColor.green * (32f / 255f),
-                                    blue = iconColor.blue * (32f / 255f),
-                                )
-                            } else {
-                                Color.White
-                            },
-                    ),
-            )
-        }
-    }
+private fun DrawScope.drawGlyphIcon() {
+    drawRoundRect(Color(0xFFF6F6F4), cornerRadius = CornerRadius(size.minDimension * 0.22f))
+    // Zoomed like the launcher mask, so the note stays readable at taskbar size.
+    val unit = size.minDimension / 62f
+    fun at(x: Float, y: Float) = Offset(center.x + (x - 54f) * unit, center.y + (y - 54f) * unit)
+    IconDots.forEach { (x, y) -> drawCircle(Color(0xFF111315), 3.38f * unit, at(x, y)) }
+    drawCircle(Color(0xFFFF5D68), 3.38f * unit, at(67.75f, 45.25f))
 }
 
 private fun runDesktopApp(args: Array<String>) {
@@ -1557,58 +1527,20 @@ private fun runDesktopApp(args: Array<String>) {
             UiState.isNativeFullscreen = windowState.placement == WindowPlacement.Fullscreen
         }
 
-        val logoPainter = painterResource(Res.drawable.logo_foreground)
-        val iconColor =
-            UiState.seedColor
-
         val dynamicIcon =
-            remember(iconColor) {
+            remember {
                 object : Painter() {
                     override val intrinsicSize: Size = Size(256f, 256f)
 
-                    override fun DrawScope.onDraw() {
-                        drawCircle(
-                            brush = iconGradient(iconColor, Offset.Zero, Offset(size.width, size.height)),
-                            radius = size.minDimension / 2,
-                            center = center,
-                        )
-                        drawIconLogo(logoPainter, iconColor, Offset.Zero, size)
-                    }
+                    override fun DrawScope.onDraw() = drawGlyphIcon()
                 }
             }
 
         if (OsUtil.isMac) {
-            // macOS icons sit inside a "squircle" (rounded-square) inset from the full canvas,
-            // unlike the plain circle used elsewhere. Taskbar.setIconImage() doesn't mask this
-            // automatically, so the shape has to be baked in to match other Dock icons.
-            val macDockIcon =
-                remember(iconColor) {
-                    object : Painter() {
-                        override val intrinsicSize: Size = Size(256f, 256f)
-
-                        override fun DrawScope.onDraw() {
-                            val inset = size.minDimension * 0.1f
-                            val contentTopLeft = Offset(inset, inset)
-                            val contentSize = Size(size.width - inset * 2, size.height - inset * 2)
-                            drawRoundRect(
-                                brush =
-                                    iconGradient(
-                                        iconColor,
-                                        contentTopLeft,
-                                        contentTopLeft + Offset(contentSize.width, contentSize.height),
-                                    ),
-                                topLeft = contentTopLeft,
-                                size = contentSize,
-                                cornerRadius = CornerRadius(contentSize.minDimension * 0.22f),
-                            )
-                            drawIconLogo(logoPainter, iconColor, contentTopLeft, contentSize)
-                        }
-                    }
-                }
             val density = LocalDensity.current
             val layoutDirection = LocalLayoutDirection.current
-            LaunchedEffect(macDockIcon, density, layoutDirection) {
-                MacDockIcon.set(macDockIcon, density, layoutDirection)
+            LaunchedEffect(dynamicIcon, density, layoutDirection) {
+                MacDockIcon.set(dynamicIcon, density, layoutDirection)
             }
         }
 
@@ -1982,6 +1914,10 @@ private fun runDesktopApp(args: Array<String>) {
 
         if (integrationsReady && Settings.shared.desktopOnboardingComplete && ComposeTrayManager.miniplayerVisible) {
             MiniplayerWindow()
+        }
+
+        if (integrationsReady && Settings.shared.desktopOnboardingComplete) {
+            com.metrolist.desktop.ui.components.GlyphNotchWindow(windowState)
         }
 
         // System tray icon (stock Compose Tray on macOS, ComposeNativeTray on Linux/Windows)

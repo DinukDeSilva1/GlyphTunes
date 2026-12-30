@@ -14,6 +14,7 @@
 package com.metrolist.desktop.ui.layouts
 
 import com.metrolist.desktop.ui.components.GlyphPanels
+import com.metrolist.shared.settings.PlayerType
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -194,7 +195,9 @@ private fun DesktopNavigationScaffold(
     AdaptiveNavigationScaffold(
         layout = adaptiveLayout,
         items =
-            allItems +
+            allItems.take(1) +
+                AdaptiveNavigationItem(key = "search", label = "Search", icon = MetrolistIcons.Default.Search) +
+                allItems.drop(1) +
                 listOf(
                     AdaptiveNavigationItem(key = "recognize", label = "Recognize", icon = MetrolistIcons.Rounded.Mic),
                     AdaptiveNavigationItem(key = "friends", label = "Friends", icon = MetrolistIcons.Outlined.Person),
@@ -203,7 +206,8 @@ private fun DesktopNavigationScaffold(
         onSelect = { id ->
             if (id == "recognize") GlyphPanels.showRecognize = true
             if (id == "friends") GlyphPanels.showFriends = true
-            val destination = screenForNavigationId(id) ?: return@AdaptiveNavigationScaffold
+            val destination =
+                (if (id == "search") Screen.Search else screenForNavigationId(id)) ?: return@AdaptiveNavigationScaffold
             val reselectLibrary =
                 destination == Screen.Library && DesktopNavigation.navigator.state.topLevelRoute == Screen.Library
             selectedNavId = id
@@ -216,7 +220,7 @@ private fun DesktopNavigationScaffold(
             NavigationSuiteDefaults.colors(
                 wideNavigationRailColors =
                     WideNavigationRailDefaults.colors(
-                        containerColor = colorScheme.surfaceContainer,
+                        containerColor = colorScheme.surface,
                     ),
             ),
         containerColor = colorScheme.surface,
@@ -322,6 +326,7 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
 
     LaunchedEffect(route) {
         routeNavigationId?.let { selectedNavId = it }
+        if (route == Screen.Search) selectedNavId = "search"
         if ((routeNavigationId != null) && (route != Screen.Search)) searchText = ""
     }
 
@@ -398,7 +403,11 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
         if (!playerInTopBar && PlayerState.currentTrack != null) {
             DesktopPlayerVisibility(visible = !PlayerState.isExpanded) {
                 PlayerControlColors {
-                    StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                    if (Settings.shared.playerType == PlayerType.CLASSIC || PlayerState.isReconnecting) {
+                        StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                    } else {
+                        com.metrolist.desktop.ui.components.GlyphBottomPlayer(toggleWindowFullscreen)
+                    }
                 }
             }
         }
@@ -515,7 +524,7 @@ private fun ColumnScope.MainLayoutContent(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(colorScheme.surfaceContainer)
+                        .background(colorScheme.surface)
                         .padding(start = startPadding, end = MainContentPadding, bottom = MainContentPadding),
             ) {
                 StandardContentSurface(

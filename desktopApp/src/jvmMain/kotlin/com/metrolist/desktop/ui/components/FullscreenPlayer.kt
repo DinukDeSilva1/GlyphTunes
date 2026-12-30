@@ -2,6 +2,7 @@
 
 package com.metrolist.desktop.ui.components
 
+import com.metrolist.shared.ui.glyph.GlyphOutline
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.CubicBezierEasing
@@ -458,6 +459,10 @@ fun FullscreenPlayerView(
                     )
                 }
             }
+            if (shouldShowVideoButton() && Settings.shared.showPlayerVideoButton && !queueDrawerOpen) {
+                GlyphModeSwitch(Modifier.align(Alignment.TopCenter).windowInsetsPadding(captionInsets).padding(top = 12.dp))
+            }
+            if (Settings.shared.glyphOutline) GlyphOutline(onDark = !isSolid || colorScheme.surface.luminance() < 0.5f)
         }
     }
 }

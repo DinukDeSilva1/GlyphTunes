@@ -2,7 +2,6 @@
 
 package com.metrolist.desktop.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,7 +38,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,7 +57,6 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.continue_action
 import com.metrolist.shared.generated.resources.finish
 import com.metrolist.shared.generated.resources.log_in
-import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.generated.resources.no
 import com.metrolist.shared.generated.resources.onboarding_backup_picker_error
 import com.metrolist.shared.generated.resources.onboarding_backup_picker_title
@@ -324,13 +321,12 @@ private fun DesktopOnboardingPage(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Image(
-                        painter = painterResource(Res.drawable.logo),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(colors.onSurface),
-                        modifier = Modifier.size(20.dp),
+                    com.metrolist.shared.ui.glyph.GlyphMark(Modifier.size(28.dp))
+                    Text(
+                        stringResource(Res.string.app_name),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
                     )
-                    Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.weight(1f))
                     StepIndicator(step = content.step, stepCount = content.stepCount)
                 }
@@ -338,10 +334,15 @@ private fun DesktopOnboardingPage(
                 Box(Modifier.weight(1f)) {
                     val page = content
                     Column(Modifier.fillMaxWidth().verticalScrollWithDrag(rememberScrollState()).padding(32.dp)) {
-                        Icon(page.icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(28.dp))
+                        if (page.page == OnboardingPage.WELCOME) {
+                            com.metrolist.shared.ui.glyph.GlyphMark(Modifier.size(96.dp))
+                        } else {
+                            Icon(page.icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(28.dp))
+                        }
                         Text(
                             page.title,
                             style = MaterialTheme.typography.headlineMedium,
+                            fontFamily = com.metrolist.shared.ui.theme.LocalGlyphDisplayFont.current,
                             modifier = Modifier.padding(top = 16.dp).semantics { heading() },
                         )
                         Text(
@@ -351,6 +352,7 @@ private fun DesktopOnboardingPage(
                             modifier = Modifier.padding(top = 8.dp),
                         )
                         if (page.page == OnboardingPage.CRASH_REPORTS) SentryDetails()
+                        if (page.page == OnboardingPage.PLAYBACK) GlyphSetup()
                         featureContent(page.page)
                         page.error?.let {
                             Text(
@@ -478,5 +480,39 @@ private fun FinishActions(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 12.dp),
         )
+    }
+}
+
+/** The Glyph lights, as offered by the mobile setup. */
+@Composable
+private fun GlyphSetup() {
+    val settings = Settings.shared
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        @Composable
+        fun option(
+            title: String,
+            description: String,
+            checked: Boolean,
+            onChange: (Boolean) -> Unit,
+        ) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall)
+                    Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                androidx.compose.material3.Switch(checked, onChange)
+            }
+        }
+        option("Glyph Bar", "A notch at the top of the screen with a mini player while minimised", settings.cameraGlyph) {
+            settings.cameraGlyph = it
+        }
+        if (settings.cameraGlyph) {
+            Text("Bar length", style = MaterialTheme.typography.labelMedium)
+            androidx.compose.material3.Slider(settings.cameraGlyphSize, { settings.cameraGlyphSize = it }, valueRange = -70f..240f)
+        }
+        option("Outline Glyph", "A light around the music player that moves with the beat", settings.glyphOutline) {
+            settings.glyphOutline = it
+        }
+        option("Glyph Up", "Lights the edges of cards and buttons", settings.glyphUp) { settings.glyphUp = it }
     }
 }

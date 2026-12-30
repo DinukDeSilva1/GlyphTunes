@@ -2,6 +2,8 @@
 
 package com.metrolist.desktop.ui.components
 
+import com.metrolist.shared.ui.glyph.GlyphProgressBar
+import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
@@ -309,7 +311,7 @@ fun PlayerTrackHeader(
         ) {
             Text(
                 currentTrack?.title ?: stringResource(Res.string.not_playing),
-                style = titleStyle,
+                style = titleStyle.copy(fontFamily = LocalGlyphDisplayFont.current),
                 fontWeight = FontWeight.Bold,
                 color = metadataColor,
                 maxLines = 1,
@@ -374,6 +376,7 @@ private fun PlayerDisplayHeader(
                 titleStyle.copy(
                     fontSize = maxOf(titleStyle.fontSize.value * scale, MaterialTheme.typography.titleLarge.fontSize.value).sp,
                     lineHeight = 1.2.em,
+                    fontFamily = LocalGlyphDisplayFont.current,
                 ),
             fontWeight = FontWeight.Bold,
             color = textColor,
@@ -555,30 +558,7 @@ fun PlayerTransportControls(
             modifier = modifier.playerControlAlpha(),
         )
     } else {
-        PlayerPrimaryControls(
-            isPlaying = isPlaying,
-            isLoading = PlayerState.isPlaybackLoading,
-            playText = stringResource(Res.string.play),
-            pauseText = stringResource(Res.string.pause),
-            onSkipPrevious =
-                if (PlayerState.canSkipPrevious) {
-                    { PlayerState.skipPrevious() }
-                } else {
-                    null
-                },
-            onTogglePlay = { PlayerState.togglePlay() },
-            onSkipNext = { PlayerState.skipNext() },
-            buttonHeight = buttonHeight,
-            showLabels = showLabels,
-            sideButtonContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            sideButtonContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            centerButtonContainerColor = MaterialTheme.colorScheme.primary,
-            centerButtonContentColor = MaterialTheme.colorScheme.onPrimary,
-            useRoundedRect = Settings.shared.useRoundedRectPlayButton,
-            iconSize = iconSize,
-            labelStyle = labelStyle,
-            modifier = modifier,
-        )
+        GlyphTransport(buttonHeight.coerceIn(64.dp, 104.dp), modifier.playerControlAlpha())
     }
 }
 
@@ -958,7 +938,8 @@ fun PlayerCoreContent(
 }
 
 @Composable
-fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMedium) {
+fun PlayerProgressSection(baseTimeStyle: TextStyle = MaterialTheme.typography.bodyMedium) {
+    val timeStyle = baseTimeStyle.copy(fontFamily = LocalGlyphDisplayFont.current)
     val bufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val duration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
@@ -1047,54 +1028,91 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
                     else -> smoothPosition.longValue
                 }
             }
-            PlayerSlider(
-                songId = currentOccurrenceId,
-                metroTransitionState = metroTransitionState,
-                value = sampledProgress.coerceIn(0f, maxProgress),
-                valueProvider = {
-                    when {
-                        isDragging.value || pendingSeekTargetMs != null -> sliderValue.floatValue
-                        duration > 0L -> (smoothPosition.longValue.toFloat() / duration.toFloat()).coerceIn(0f, maxProgress)
-                        else -> 0f
-                    }
-                },
-                onValueChange = {
-                    if (canSeek) {
-                        if (!isDragging.value) {
-                            isDragging.value = true
-                            dragStartPosMs = PlayerState.playbackPosition.value
+            if (Settings.shared.playerType == PlayerType.CLASSIC) {
+                PlayerSlider(
+                    songId = currentOccurrenceId,
+                    metroTransitionState = metroTransitionState,
+                    value = sampledProgress.coerceIn(0f, maxProgress),
+                    valueProvider = {
+                        when {
+                            isDragging.value || pendingSeekTargetMs != null -> sliderValue.floatValue
+                            duration > 0L -> (smoothPosition.longValue.toFloat() / duration.toFloat()).coerceIn(0f, maxProgress)
+                            else -> 0f
                         }
-                        pendingSeekTargetMs = null
-                        sliderValue.floatValue = it
-                    }
-                },
-                onValueChangeFinished = {
-                    if (canSeek) {
-                        val targetMs = (sliderValue.floatValue * duration).toLong()
-                        PlayerState.seekTo(sliderValue.floatValue)
-                        isDragging.value = false
-                        pendingSeekTargetMs = targetMs
-                    }
-                },
-                style = Settings.shared.sliderStyle,
-                isPlaying = isPlaying,
-                color = MaterialTheme.colorScheme.primary,
-                bufferedValueProvider = {
-                    if (duration > 0L) {
-                        (bufferedPosition.value.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
-                    } else {
-                        0f
-                    }
-                },
-                enabled = canSeek,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .onSizeChanged { sliderWidthPx = it.width }
-                        .semantics {
-                            contentDescription = playbackPositionDescription
-                        },
-            )
+                    },
+                    onValueChange = {
+                        if (canSeek) {
+                            if (!isDragging.value) {
+                                isDragging.value = true
+                                dragStartPosMs = PlayerState.playbackPosition.value
+                            }
+                            pendingSeekTargetMs = null
+                            sliderValue.floatValue = it
+                        }
+                    },
+                    onValueChangeFinished = {
+                        if (canSeek) {
+                            val targetMs = (sliderValue.floatValue * duration).toLong()
+                            PlayerState.seekTo(sliderValue.floatValue)
+                            isDragging.value = false
+                            pendingSeekTargetMs = targetMs
+                        }
+                    },
+                    style = Settings.shared.sliderStyle,
+                    isPlaying = isPlaying,
+                    color = MaterialTheme.colorScheme.primary,
+                    bufferedValueProvider = {
+                        if (duration > 0L) {
+                            (bufferedPosition.value.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+                        } else {
+                            0f
+                        }
+                    },
+                    enabled = canSeek,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .onSizeChanged { sliderWidthPx = it.width }
+                            .semantics {
+                                contentDescription = playbackPositionDescription
+                            },
+                )
+            } else {
+                GlyphProgressBar(
+                    progress = {
+                        when {
+                            isDragging.value || pendingSeekTargetMs != null -> sliderValue.floatValue
+                            duration > 0L -> (smoothPosition.longValue.toFloat() / duration.toFloat()).coerceIn(0f, maxProgress)
+                            else -> 0f
+                        }
+                    },
+                    onSeek = {
+                        if (canSeek) {
+                            if (!isDragging.value) {
+                                isDragging.value = true
+                                dragStartPosMs = PlayerState.playbackPosition.value
+                            }
+                            pendingSeekTargetMs = null
+                            sliderValue.floatValue = it
+                        }
+                    },
+                    onSeekFinished = {
+                        if (canSeek && isDragging.value) {
+                            val targetMs = (sliderValue.floatValue * duration).toLong()
+                            PlayerState.seekTo(sliderValue.floatValue)
+                            isDragging.value = false
+                            pendingSeekTargetMs = targetMs
+                        }
+                    },
+                    enabled = canSeek,
+                    color = fullscreenTextColor ?: MaterialTheme.colorScheme.onSurface,
+                    accent = androidx.compose.ui.graphics.Color(Settings.shared.signalColor.argb),
+                    modifier =
+                        Modifier
+                            .onSizeChanged { sliderWidthPx = it.width }
+                            .semantics { contentDescription = playbackPositionDescription },
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.Absolute.SpaceBetween,

@@ -197,6 +197,43 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     ) { settings.cameraGlyphOffsetY = it }
                 }
             }
+            if (host.platform == SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "cameraGlyph",
+                    title = "Glyph Bar",
+                    description = "A slim notch at the top of the screen with a mini player, shown while the app is minimised",
+                    checked = settings.cameraGlyph,
+                ) { settings.cameraGlyph = it }
+                if (settings.cameraGlyph) {
+                    inlineSlider(
+                        id = "cameraGlyphSize",
+                        title = "Glyph Bar length",
+                        valueLabel = "${(220 + settings.cameraGlyphSize).roundToInt()} px",
+                        value = settings.cameraGlyphSize,
+                        defaultValue = 0f,
+                        range = -70f..240f,
+                        steps = 0,
+                    ) { settings.cameraGlyphSize = it }
+                    inlineSlider(
+                        id = "cameraGlyphOffsetY",
+                        title = "Glyph Bar thickness",
+                        valueLabel = "${(16 + settings.cameraGlyphOffsetY).roundToInt()} px",
+                        value = settings.cameraGlyphOffsetY,
+                        defaultValue = 0f,
+                        range = -6f..12f,
+                        steps = 17,
+                    ) { settings.cameraGlyphOffsetY = it }
+                    inlineSlider(
+                        id = "cameraGlyphOffsetX",
+                        title = "Glyph Bar left / right",
+                        valueLabel = "${settings.cameraGlyphOffsetX.roundToInt()} px",
+                        value = settings.cameraGlyphOffsetX,
+                        defaultValue = 0f,
+                        range = -800f..800f,
+                        steps = 0,
+                    ) { settings.cameraGlyphOffsetX = it }
+                }
+            }
             if (SettingsPageId.FONTS in host.availablePages) {
                 navigation(
                     id = "fonts",
