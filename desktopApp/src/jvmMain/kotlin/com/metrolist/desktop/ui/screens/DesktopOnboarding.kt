@@ -503,7 +503,7 @@ private fun GlyphSetup() {
                 androidx.compose.material3.Switch(checked, onChange)
             }
         }
-        option("Glyph Bar", "A notch at the top of the screen with a mini player while minimised", settings.cameraGlyph) {
+        option("Glyph Bar", "A notch at the top of the screen with a mini player over other apps", settings.cameraGlyph) {
             settings.cameraGlyph = it
         }
         if (settings.cameraGlyph) {

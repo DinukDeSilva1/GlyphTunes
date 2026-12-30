@@ -2,6 +2,8 @@ package com.metrolist.shared.ui.glyph
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -36,6 +38,8 @@ fun Modifier.glyphUp(
 ): Modifier {
     if (!Settings.shared.glyphUp) return this
     val ink = glyphInk()
+    // A few brightness steps: redrawing on every audio buffer makes scrolling stutter.
+    val beat = remember { derivedStateOf { (GlyphLevel.value * 6).toInt() / 6f } }
     return drawWithCache {
         val visible = visibleHeight?.toPx()
         val padded = visible != null && size.height > visible && size.height <= 48.dp.toPx() + 1f
@@ -50,7 +54,7 @@ fun Modifier.glyphUp(
         val core = Stroke(3.dp.toPx())
         onDrawWithContent {
             drawContent()
-            val level = GlyphLevel.value
+            val level = beat.value
             clipPath(path) {
                 layers.forEach { (depth, alpha) ->
                     // Stroke is centred on the edge and clipped, so twice the depth is asked for.

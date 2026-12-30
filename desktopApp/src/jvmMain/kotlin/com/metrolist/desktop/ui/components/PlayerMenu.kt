@@ -8,6 +8,16 @@
 package com.metrolist.desktop.ui.components
 
 import androidx.compose.foundation.clickable
+import kotlin.math.roundToInt
+import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
+import com.metrolist.shared.ui.glyph.GlyphProgressBar
+import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
+import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.PlayerMenuActionGroup
+import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.generated.resources.volume
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -117,7 +127,6 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.LyricsProviderDialog
 import com.metrolist.shared.ui.menu.LyricsSearchDialog
-import com.metrolist.shared.ui.menu.MediaContextMenu
 import com.metrolist.shared.ui.menu.SongMetadataEditorDialog
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
 import com.metrolist.shared.ui.menu.artistLinksText
@@ -533,7 +542,7 @@ fun PlayerMenuPanel(
     val currentTrack = PlayerState.currentTrack
     val playback = LocalPlaybackController.current
     var editingSong by remember { mutableStateOf<SongItem?>(null) }
-    editingSong?.let { song ->
+    PopupContent(editingSong) { song ->
         SongMetadataEditorDialog(
             song = song,
             database = remember { GlobalContext.get().get<MusicDatabase>() },
@@ -557,8 +566,6 @@ fun PlayerMenuPanel(
             (isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST)
     var showTempoPitch by remember { mutableStateOf(false) }
     var showEqualizer by remember { mutableStateOf(false) }
-    var showGlyphMix by remember { mutableStateOf(false) }
-    if (showGlyphMix) GlyphMixDialog { showGlyphMix = false }
     if (showEqualizer) {
         EqualizerDialog(
             onDismiss = { showEqualizer = false },
@@ -588,182 +595,162 @@ fun PlayerMenuPanel(
     }
     val sleepActive = PlayerState.sleepTimerEnabled
     val sleepTimeLeft = if (expanded && sleepActive) PlayerState.sleepTimerTimeLeftMs.collectAsState().value else 0L
-    MediaContextMenu(
-        expanded = expanded && editingSong == null,
-        offset = offset,
-        onDismiss = onDismiss,
-        preferSidePlacement = true,
-        tonalElevation = 6.dp,
-        title = currentTrack?.title ?: stringResource(Res.string.no_track_playing),
-        subtitle = currentTrack?.artists?.displayNames(),
-        subtitleLinks =
-            artistLinksText(currentTrack?.artists.orEmpty()) {
-                ArtistState.fetchArtistData(it)
-                onDismiss()
-            },
-        thumbnail = PlayerState.currentArtworkUrl,
-        isExplicit = currentTrack?.isExplicit == true,
-        primaryActions =
-            songPrimaryActions(
-                onDismiss = onDismiss,
-                isGuest = isListenTogetherGuest,
-                playbackEnabled = currentTrack?.isUnavailable == false,
-                onStartRadio = currentTrack?.let { track -> { playback.startRadio(track) } },
-                onAddToPlaylist =
-                    currentTrack?.let {
-                        {
-                            onShowAddToPlaylistDialog()
-                            onDismiss()
-                        }
-                    },
-                onShare =
-                    currentTrack?.let { track ->
-                        {
-                            val url = ShareUrls.song(track.id)
-                            AppState.shareLink(url, track.title)
-                        }
-                    },
+    val tileActions =
+        songPrimaryActions(
+            onDismiss = onDismiss,
+            isGuest = isListenTogetherGuest,
+            playbackEnabled = currentTrack?.isUnavailable == false,
+            onStartRadio = currentTrack?.let { track -> { playback.startRadio(track) } },
+            onAddToPlaylist =
+                currentTrack?.let {
+                    {
+                        onShowAddToPlaylistDialog()
+                        onDismiss()
+                    }
+                },
+            onShare =
+                currentTrack?.let { track ->
+                    {
+                        val url = ShareUrls.song(track.id)
+                        AppState.shareLink(url, track.title)
+                    }
+                },
+        )
+    val groups =
+        listOf(
+            listOfNotNull(
+                artistAction,
+                albumNavigationMenuAction(
+                    onDismiss,
+                    currentTrack?.album?.id?.let { albumId -> { PlaylistAlbumState.fetchAlbumData(albumId) } },
+                    currentTrack?.album?.name,
+                ),
             ),
-        actionGroups =
-            listOf(
-                listOfNotNull(
-                    artistAction,
-                    albumNavigationMenuAction(
-                        onDismiss,
-                        currentTrack?.album?.id?.let { albumId -> { PlaylistAlbumState.fetchAlbumData(albumId) } },
-                        currentTrack?.album?.name,
-                    ),
-                ),
-                listOfNotNull(
-                    deleteUploadAction,
-                    currentTrack?.let { track ->
-                        PlayerMenuAction(
-                            MetrolistIcons.Outlined.Edit,
-                            stringResource(Res.string.edit),
-                            stringResource(Res.string.edit_song_description),
-                        ) { editingSong = track }
-                    },
-                    dislikeMenuAction(
-                        currentTrack?.let { SongLikeState.isDislikedAsState(it.id) } == true,
-                        onDismiss,
-                        currentTrack?.let { track -> { PlayerState.toggleDislike(track) } },
-                        showDescription = true,
-                    ),
-                    currentTrack?.artists?.firstOrNull { it.id != null }?.let { artist ->
-                        blockArtistMenuAction(onDismiss, { PlayerState.blockArtist(artist) }, artist.displayName)
-                    },
-                ),
-                listOfNotNull(
+            listOfNotNull(
+                deleteUploadAction,
+                currentTrack?.let { track ->
                     PlayerMenuAction(
-                        MetrolistIcons.Rounded.SkipNext,
-                        if (Settings.shared.glyphMix) "GlyphMix: on" else "GlyphMix: off",
-                        "Blend every song into the next",
-                    ) { showGlyphMix = true },
-                    equalizerMenuAction(onOpen = { showEqualizer = true }),
-                    tempoPitchMenuAction(varispeed) { showTempoPitch = true },
-                    onShowDetailsDialog?.let { action ->
-                        PlayerMenuAction(
-                            MetrolistIcons.Outlined.Info,
-                            stringResource(Res.string.details),
-                            stringResource(Res.string.view_song_info),
-                        ) {
-                            action()
-                            onDismiss()
-                        }
-                    },
-                    (onShowSleepTimerDialog != null || sleepActive).takeIf { it && !isListenTogetherGuest }?.let {
-                        PlayerMenuAction(
-                            MetrolistIcons.Outlined.Bedtime,
-                            when {
-                                PlayerState.sleepTimerStopAtEndOfPlaylist -> {
-                                    stringResource(Res.string.stopping_at_end_of_playlist)
-                                }
-
-                                PlayerState.sleepTimerStopAfterCurrentSong -> {
-                                    stringResource(Res.string.stopping_after_current_song)
-                                }
-
-                                sleepActive -> {
-                                    stringResource(Res.string.sleep_label) +
-                                        ": ${formatSleepTime(sleepTimeLeft)}"
-                                }
-
-                                else -> {
-                                    stringResource(Res.string.sleep_timer)
-                                }
-                            },
-                            if (sleepActive) {
-                                stringResource(
-                                    Res.string.select_to_cancel,
-                                )
-                            } else {
-                                stringResource(Res.string.stop_music_after_set_time)
-                            },
-                        ) {
-                            if (sleepActive) PlayerState.clearSleepTimer() else onShowSleepTimerDialog?.invoke()
-                            onDismiss()
-                        }
-                    },
-                    currentTrack?.let { track -> songDownloadAction(track, onDismiss) },
+                        MetrolistIcons.Outlined.Edit,
+                        stringResource(Res.string.edit),
+                        stringResource(Res.string.edit_song_description),
+                    ) { editingSong = track }
+                },
+                dislikeMenuAction(
+                    currentTrack?.let { SongLikeState.isDislikedAsState(it.id) } == true,
+                    onDismiss,
+                    currentTrack?.let { track -> { PlayerState.toggleDislike(track) } },
+                    showDescription = true,
                 ),
-                listOfNotNull(
-                    currentTrack?.takeIf { isListenTogetherGuest }?.let { track ->
-                        suggestToHostMenuAction(onDismiss) { ListenTogetherState.suggestTrack(track) }
-                    },
-                ),
-                listOfNotNull(
-                    onToggleQueue?.let { toggle ->
-                        val queueIcon =
-                            if (isQueueActive) {
-                                MetrolistIcons.AutoMirrored.Filled.QueueMusic
-                            } else {
-                                MetrolistIcons.AutoMirrored.Outlined.QueueMusic
-                            }
-                        val queueLabel =
-                            if (isQueueActive) {
-                                stringResource(Res.string.hide_queue)
-                            } else {
-                                stringResource(Res.string.show_queue)
-                            }
-                        PlayerMenuAction(queueIcon, queueLabel) {
-                            toggle()
-                            onDismiss()
-                        }
-                    },
-                    onToggleLyrics?.let { toggle ->
-                        val lyricsLabel =
-                            if (isLyricsActive) {
-                                stringResource(Res.string.hide_lyrics)
-                            } else {
-                                stringResource(Res.string.show_lyrics)
-                            }
-                        PlayerMenuAction(MetrolistIcons.Filled.Lyrics, lyricsLabel) {
-                            toggle()
-                            onDismiss()
-                        }
-                    },
-                    onToggleFullscreen?.let { toggle ->
-                        val fullscreenIcon =
-                            if (isFullscreen) {
-                                MetrolistIcons.Outlined.FullscreenExit
-                            } else {
-                                MetrolistIcons.Outlined.Fullscreen
-                            }
-                        val fullscreenLabel =
-                            if (isFullscreen) {
-                                stringResource(Res.string.exit_fullscreen)
-                            } else {
-                                stringResource(Res.string.fullscreen)
-                            }
-                        PlayerMenuAction(fullscreenIcon, fullscreenLabel) {
-                            toggle()
-                            onDismiss()
-                        }
-                    },
-                ),
-                overflowActions,
+                currentTrack?.artists?.firstOrNull { it.id != null }?.let { artist ->
+                    blockArtistMenuAction(onDismiss, { PlayerState.blockArtist(artist) }, artist.displayName)
+                },
             ),
-    )
+            listOfNotNull(
+                equalizerMenuAction(onOpen = { showEqualizer = true }),
+                tempoPitchMenuAction(varispeed) { showTempoPitch = true },
+                onShowDetailsDialog?.let { action ->
+                    PlayerMenuAction(
+                        MetrolistIcons.Outlined.Info,
+                        stringResource(Res.string.details),
+                        stringResource(Res.string.view_song_info),
+                    ) {
+                        action()
+                        onDismiss()
+                    }
+                },
+                (onShowSleepTimerDialog != null || sleepActive).takeIf { it && !isListenTogetherGuest }?.let {
+                    PlayerMenuAction(
+                        MetrolistIcons.Outlined.Bedtime,
+                        when {
+                            PlayerState.sleepTimerStopAtEndOfPlaylist -> {
+                                stringResource(Res.string.stopping_at_end_of_playlist)
+                            }
+
+                            PlayerState.sleepTimerStopAfterCurrentSong -> {
+                                stringResource(Res.string.stopping_after_current_song)
+                            }
+
+                            sleepActive -> {
+                                stringResource(Res.string.sleep_label) +
+                                    ": ${formatSleepTime(sleepTimeLeft)}"
+                            }
+
+                            else -> {
+                                stringResource(Res.string.sleep_timer)
+                            }
+                        },
+                        if (sleepActive) {
+                            stringResource(
+                                Res.string.select_to_cancel,
+                            )
+                        } else {
+                            stringResource(Res.string.stop_music_after_set_time)
+                        },
+                    ) {
+                        if (sleepActive) PlayerState.clearSleepTimer() else onShowSleepTimerDialog?.invoke()
+                        onDismiss()
+                    }
+                },
+                currentTrack?.let { track -> songDownloadAction(track, onDismiss) },
+            ),
+            listOfNotNull(
+                currentTrack?.takeIf { isListenTogetherGuest }?.let { track ->
+                    suggestToHostMenuAction(onDismiss) { ListenTogetherState.suggestTrack(track) }
+                },
+            ),
+            listOfNotNull(
+                onToggleQueue?.let { toggle ->
+                    val queueIcon =
+                        if (isQueueActive) {
+                            MetrolistIcons.AutoMirrored.Filled.QueueMusic
+                        } else {
+                            MetrolistIcons.AutoMirrored.Outlined.QueueMusic
+                        }
+                    val queueLabel =
+                        if (isQueueActive) {
+                            stringResource(Res.string.hide_queue)
+                        } else {
+                            stringResource(Res.string.show_queue)
+                        }
+                    PlayerMenuAction(queueIcon, queueLabel) {
+                        toggle()
+                        onDismiss()
+                    }
+                },
+                onToggleLyrics?.let { toggle ->
+                    val lyricsLabel =
+                        if (isLyricsActive) {
+                            stringResource(Res.string.hide_lyrics)
+                        } else {
+                            stringResource(Res.string.show_lyrics)
+                        }
+                    PlayerMenuAction(MetrolistIcons.Filled.Lyrics, lyricsLabel) {
+                        toggle()
+                        onDismiss()
+                    }
+                },
+                onToggleFullscreen?.let { toggle ->
+                    val fullscreenIcon =
+                        if (isFullscreen) {
+                            MetrolistIcons.Outlined.FullscreenExit
+                        } else {
+                            MetrolistIcons.Outlined.Fullscreen
+                        }
+                    val fullscreenLabel =
+                        if (isFullscreen) {
+                            stringResource(Res.string.exit_fullscreen)
+                        } else {
+                            stringResource(Res.string.fullscreen)
+                        }
+                    PlayerMenuAction(fullscreenIcon, fullscreenLabel) {
+                        toggle()
+                        onDismiss()
+                    }
+                },
+            ),
+            overflowActions,
+        )
+    GlyphSongMenu(expanded && editingSong == null, offset, onDismiss, tileActions, groups.filter { it.isNotEmpty() })
 }
 
 private fun formatSleepTime(ms: Long): String {
@@ -773,29 +760,135 @@ private fun formatSleepTime(ms: Long): String {
     return if (m > 0) "${m}m ${s}s" else "${s}s"
 }
 
+/** The song menu as on mobile: song, volume, GlyphMix, three ring tiles, then the grouped rows. */
 @Composable
-private fun GlyphMixDialog(onDismiss: () -> Unit) {
-    val settings = Settings.shared
-    val signal = androidx.compose.ui.graphics.Color(settings.signalColor.argb)
-    androidx.compose.material3.AlertDialog(
+private fun GlyphSongMenu(
+    expanded: Boolean,
+    offset: DpOffset,
+    onDismiss: () -> Unit,
+    tileActions: List<PlayerMenuAction>,
+    groups: List<List<PlayerMenuAction>>,
+) {
+    val track = PlayerState.currentTrack
+    CursorDropdownMenu(
+        expanded = expanded,
+        offset = offset,
         onDismissRequest = onDismiss,
-        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text("Done") } },
-        title = {
-            androidx.compose.foundation.layout.Column {
-                androidx.compose.material3.Text("GlyphMix")
-                androidx.compose.material3.Text("\u25CF BETA", style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = signal)
-            }
-        },
-        text = {
-            androidx.compose.foundation.layout.Row(
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
-                listOf("Tempo", "Beat", "Key").forEach {
-                    androidx.compose.material3.AssistChip(onClick = {}, label = { androidx.compose.material3.Text((if (settings.glyphMix) "\u2713 " else "") + it) })
+        modifier = Modifier.width(380.dp),
+        sidePlacementWidth = 380.dp,
+        tonalElevation = 0.dp,
+    ) {
+        val dotted = LocalGlyphDisplayFont.current
+        val type = MaterialTheme.typography
+        MaterialTheme(
+            typography =
+                type.copy(
+                    titleLarge = type.titleLarge.copy(fontFamily = dotted),
+                    titleMedium = type.titleMedium.copy(fontFamily = dotted),
+                ),
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AsyncImage(
+                        url = PlayerState.currentArtworkUrl ?: track?.thumbnail ?: "",
+                        modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)),
+                    )
+                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                        Text(
+                            track?.title ?: stringResource(Res.string.no_track_playing),
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.playbackMarquee(),
+                        )
+                        Text(
+                            track?.artists?.displayNames().orEmpty(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
-                androidx.compose.material3.Switch(checked = settings.glyphMix, onCheckedChange = { settings.glyphMix = it })
+                VolumeCard()
+                GlyphMixCard()
+                PlayerMenuPrimaryActions(tileActions)
+                groups.forEach { PlayerMenuActionGroup(it) }
             }
-        },
-    )
+        }
+    }
+}
+
+@Composable
+private fun VolumeCard() {
+    val colors = MaterialTheme.colorScheme
+    val volume = PlayerState.volume
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = colors.surfaceContainerLowest,
+        border = BorderStroke(1.dp, colors.outlineVariant),
+    ) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
+            Text(stringResource(Res.string.volume), style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GlyphProgressBar(
+                    progress = { PlayerState.volume },
+                    onSeek = PlayerState::setVolumeLevel,
+                    onSeekFinished = {},
+                    enabled = true,
+                    color = colors.onSurface,
+                    accent = Color(Settings.shared.signalColor.argb),
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    "${(volume.coerceIn(0f, 1f) * 100).roundToInt()}%",
+                    modifier = Modifier.width(48.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.End,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlyphMixCard() {
+    val settings = Settings.shared
+    val signal = Color(settings.signalColor.argb)
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = colors.surfaceContainerLowest,
+        border = BorderStroke(1.dp, if (settings.glyphMix) signal else colors.outlineVariant),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("GlyphMix", style = MaterialTheme.typography.titleLarge)
+                    Text("\u25CF BETA", style = MaterialTheme.typography.labelSmall, color = signal)
+                }
+                ExpressiveSwitch(checked = settings.glyphMix, onCheckedChange = { settings.glyphMix = it })
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Tempo", "Beat", "Key").forEach { label ->
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(50),
+                        color = colors.surfaceContainerHigh,
+                        border = BorderStroke(1.dp, colors.outlineVariant),
+                    ) {
+                        Text(
+                            (if (settings.glyphMix) "\u2713 " else "") + label,
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

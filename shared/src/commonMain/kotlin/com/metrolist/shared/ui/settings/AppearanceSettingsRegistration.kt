@@ -199,7 +199,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 switch(
                     id = "cameraGlyph",
                     title = "Glyph Bar",
-                    description = "A slim notch at the top of the screen with a mini player, shown while the app is minimised",
+                    description = "A slim notch at the top of the screen with a mini player, shown over other apps and while editing here",
                     checked = settings.cameraGlyph,
                 ) { settings.cameraGlyph = it }
                 if (settings.cameraGlyph) {

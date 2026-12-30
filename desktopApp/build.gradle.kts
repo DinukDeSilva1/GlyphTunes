@@ -127,6 +127,10 @@ val desktopMemoryJvmArgs =
         "-Xmx768m",
         "-Xss512k",
         "-XX:+UseCompactObjectHeaders",
+        // Give unused heap back to the system, including while the app sits idle.
+        "-XX:MinHeapFreeRatio=10",
+        "-XX:MaxHeapFreeRatio=30",
+        "-XX:G1PeriodicGCInterval=60000",
         "-Djdk.nio.maxCachedBufferSize=65536",
         "-Dkotlinx.coroutines.scheduler.core.pool.size=4",
         "-Dkotlinx.coroutines.io.parallelism=8",

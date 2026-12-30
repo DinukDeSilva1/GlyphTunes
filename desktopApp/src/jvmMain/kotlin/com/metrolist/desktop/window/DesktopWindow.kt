@@ -162,6 +162,7 @@ internal fun DesktopWindow(
     transparent: Boolean = false,
     resizable: Boolean = true,
     alwaysOnTop: Boolean = false,
+    focusable: Boolean = true,
     minimumSize: DpSize = DpSize.Unspecified,
     content: @Composable DesktopFrameWindowScope.() -> Unit,
 ) {
@@ -226,6 +227,7 @@ internal fun DesktopWindow(
             },
         transparent = transparent,
         resizable = resizable,
+        focusable = focusable,
         alwaysOnTop = alwaysOnTop,
         // AWT reads these when it creates the native window. Setting them on a visible window changes its
         // style mask, and a window restored to fullscreen then gets stuck with an opaque title bar.
