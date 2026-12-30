@@ -453,7 +453,7 @@ private fun DesktopWindowScope.AppContent(
         ) {
             LastFmArtistBrowserHost(lastFmBrowser)
             if (!OsUtil.isWindows) DesktopPageBoundTokenHost(GlobalContext.get().get<DesktopPageBoundTokenRuntime>())
-            if (UiState.showIntegrationsSettings) {
+            PopupVisibility(visible = UiState.showIntegrationsSettings) {
                 IntegrationsOverlay(colorScheme)
             }
             PopupVisibility(visible = UiState.showLogViewer) {
@@ -677,7 +677,11 @@ private fun DesktopWindowScope.AppContent(
                     }
                 }
                 DesktopContentVisibility(obscured = settingsObscuresContent) {
-                    DesktopPlayerVisibility(visible = isExpandedPlayerVisible, visibleState = playerVisibility) {
+                    DesktopPlayerVisibility(
+                        visible = isExpandedPlayerVisible,
+                        visibleState = playerVisibility,
+                        slide = true,
+                    ) {
                         FullscreenPlayerView(
                             seedColor = UiState.seedColor,
                             toggleFullscreen = { toggleWindowFullscreen() },

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -44,11 +45,12 @@ internal fun AccountMenuContainer(
     modifier: Modifier,
     shape: Shape,
     color: Color,
+    transformOrigin: TransformOrigin = TransformOrigin.Center,
     content: @Composable () -> Unit,
 ) {
     Box(
         modifier
-            .popupMotion()
+            .popupMotion(transformOrigin = transformOrigin)
             .shadow(6.dp, shape)
             .background(color, shape)
             .semantics { isTraversalGroup = true }

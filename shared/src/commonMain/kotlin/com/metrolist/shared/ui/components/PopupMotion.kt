@@ -1,6 +1,8 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
@@ -15,9 +17,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -40,6 +44,7 @@ import com.metrolist.shared.ui.navigation.NavigationPopupOrigin
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.resetPopupSource
 import com.metrolist.shared.ui.theme.currentAppearanceLocals
+import com.metrolist.shared.utils.isDesktop
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.ui.window.Dialog as PlatformDialog
@@ -48,7 +53,7 @@ import androidx.compose.ui.window.Popup as PlatformPopup
 internal class PopupSession {
     val state = PopupTransitionState()
     val alpha = Animatable(0f)
-    val scale = Animatable(0.95f)
+    val scale = Animatable(if (isDesktop) 0.92f else 0.95f)
     val sheetVisible = mutableStateOf(false)
     var origin: NavigationPopupOrigin? = null
 }
@@ -76,11 +81,24 @@ private fun rememberPopupSession(visible: Boolean): PopupSession {
     if (session.state.request(visible) && visible) session.origin = containers?.takePopupSource()
     val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    // Desktop uses fixed, slightly longer curves so that opening and closing read clearly on a big screen.
+    val desktopCurve =
+        tween<Float>(
+            durationMillis = if (visible) 280 else 200,
+            easing = if (visible) CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f) else CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f),
+        )
     LaunchedEffect(visible) {
         session.state.animate {
+            // Let a heavy popup finish its first frame, or the start of the animation is skipped.
+            if (isDesktop && visible) withFrameNanos { }
             coroutineScope {
-                launch { session.alpha.animateTo(if (visible) 1f else 0f, effects) }
-                launch { session.scale.animateTo(if (visible) 1f else 0.95f, spatial) }
+                launch { session.alpha.animateTo(if (visible) 1f else 0f, if (isDesktop) desktopCurve else effects) }
+                launch {
+                    session.scale.animateTo(
+                        if (visible) 1f else if (isDesktop) 0.92f else 0.95f,
+                        if (isDesktop) desktopCurve else spatial,
+                    )
+                }
             }
         }
     }
@@ -115,12 +133,16 @@ fun PopupVisibility(
 }
 
 @Composable
-fun Modifier.popupMotion(interactive: Boolean = true): Modifier {
+fun Modifier.popupMotion(
+    interactive: Boolean = true,
+    transformOrigin: TransformOrigin = TransformOrigin.Center,
+): Modifier {
     val session = LocalPopupSession.current ?: rememberPopupSession(true)
     return graphicsLayer {
         alpha = session.alpha.value.coerceIn(0f, 1f)
         scaleX = session.scale.value
         scaleY = session.scale.value
+        this.transformOrigin = transformOrigin
     }.blockInput(!session.state.acceptsInput || !interactive)
 }
 

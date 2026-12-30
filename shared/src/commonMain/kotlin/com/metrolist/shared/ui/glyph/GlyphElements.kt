@@ -1,6 +1,5 @@
 package com.metrolist.shared.ui.glyph
 
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -11,10 +10,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -82,7 +83,9 @@ fun GlyphProgressBar(
             val left = slot * (width + gap)
             val amount = (filled - index).coerceIn(0f, 1f)
             val head = index == filled.toInt().coerceAtMost(count - 1)
-            val lit = if (head) accent else color
+            // The accent fades off the segment just passed instead of jumping to the next one.
+            val trail = (1f - (filled - index - 1f)).coerceIn(0f, 1f)
+            val lit = if (head) accent else if (amount >= 1f) lerp(color, accent, trail) else color
             drawRoundRect(color.copy(alpha = 0.18f), Offset(left, top), Size(width, height), radius)
             if (amount > 0f || head) {
                 val strength = amount

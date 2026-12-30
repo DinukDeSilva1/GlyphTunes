@@ -1,5 +1,15 @@
 package com.metrolist.desktop.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,14 +33,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.UiState
-import com.metrolist.shared.state.SongLikeState
-import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.glyph.GlyphProgressBar
-import com.metrolist.shared.ui.glyph.glyphMixSwap
 import com.metrolist.shared.ui.glyph.glyphUp
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.LocalGlyphDisplayFont
@@ -92,9 +102,17 @@ internal fun GlyphSongBar(modifier: Modifier = Modifier) {
     var scrub by remember(PlayerState.currentTrack?.id) { mutableStateOf<Float?>(null) }
     // Moves every frame instead of stepping with each position sample.
     val smooth = rememberPlayerProgressPosition(duration.value, Int.MAX_VALUE, playerIsLiveStream())
+    // On a new song the bar drains from where it was to the new position instead of jumping.
+    val songId = PlayerState.currentTrack?.id
+    val last = remember { floatArrayOf(-1f) }
+    val from = remember(songId) { last[0] }
+    val carry = remember(songId) { Animatable(if (from < 0f) 0f else 1f) }
+    LaunchedEffect(carry) { carry.animateTo(0f, tween(600, easing = FastOutSlowInEasing)) }
     GlyphProgressBar(
         progress = {
-            scrub ?: if (duration.value > 0) (smooth.longValue.toFloat() / duration.value).coerceIn(0f, 1f) else 0f
+            val target =
+                scrub ?: if (duration.value > 0) (smooth.longValue.toFloat() / duration.value).coerceIn(0f, 1f) else 0f
+            (target + (from - target) * carry.value).also { last[0] = it }
         },
         onSeek = { scrub = it },
         onSeekFinished = {
@@ -132,10 +150,12 @@ internal fun GlyphCover(
                 drawArc(signal, -90f, played * 360f, false, inset, arc, style = Stroke(width, cap = StrokeCap.Round))
             }.padding(5.dp),
     ) {
-        AsyncImage(
-            url = PlayerState.currentArtworkUrl ?: PlayerState.currentTrack?.thumbnail ?: "",
-            modifier = Modifier.fillMaxSize().clip(CircleShape),
-        )
+        Crossfade(
+            targetState = PlayerState.currentArtworkUrl ?: PlayerState.currentTrack?.thumbnail ?: "",
+            animationSpec = tween(500),
+        ) { url ->
+            AsyncImage(url = url, modifier = Modifier.fillMaxSize().clip(CircleShape))
+        }
     }
 }
 
@@ -161,21 +181,29 @@ internal fun GlyphBottomPlayer(toggleWindowFullscreen: () -> Unit) {
                 ) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         GlyphCover(56.dp) { PlayerState.enterExpanded() }
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .padding(horizontal = 12.dp)
-                                .clickable { PlayerState.enterExpanded() }
-                                .glyphMixSwap(track.id),
-                        ) {
-                            Text(track.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                track.artists.joinToString { it.name },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        AnimatedContent(
+                            targetState = track,
+                            contentKey = { it.id },
+                            transitionSpec = {
+                                (fadeIn(tween(360, delayMillis = 90)) + slideInVertically(tween(450)) { it / 3 }) togetherWith
+                                    (fadeOut(tween(160)) + slideOutVertically(tween(250)) { -it / 3 })
+                            },
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 12.dp)
+                                    .clickable { PlayerState.enterExpanded() },
+                        ) { song ->
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(song.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    song.artists.joinToString { it.name },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                     GlyphTransport(52.dp, spacing = 14.dp)

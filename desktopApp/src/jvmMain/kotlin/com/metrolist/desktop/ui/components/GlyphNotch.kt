@@ -1,12 +1,18 @@
 package com.metrolist.desktop.ui.components
 
-import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,6 +46,7 @@ import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.WindowFrameStyle
+import com.metrolist.shared.api.lyrics.LyricsEntry
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
@@ -50,6 +57,7 @@ import com.metrolist.shared.ui.glyph.GlyphLoader
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.SettingsPageId
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import java.awt.GraphicsEnvironment
 import java.awt.KeyboardFocusManager
 import java.awt.geom.RoundRectangle2D
@@ -312,7 +320,9 @@ private fun BarControls(
     val track = PlayerState.currentTrack
     val signal = Color(Settings.shared.signalColor.argb)
     // A few brightness steps, so the dot does not redraw on every audio buffer while another app is in use.
-    val pulse = remember { derivedStateOf { (GlyphLevel.value * 6).toInt() / 6f } }
+    val level = remember { derivedStateOf { (GlyphLevel.value * 6).toInt() / 6f } }
+    // Eased between the steps so the dot swells instead of flickering.
+    val pulse = animateFloatAsState(level.value, tween(90))
     Row(
         Modifier.fillMaxWidth().height(height.dp).padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -348,14 +358,44 @@ private fun BarControls(
     }
 }
 
+/** Which song the lyric panel is showing. A new key blends the old panel into the new one. */
+private data class LyricsPage(
+    val songId: String,
+    val lines: List<LyricsEntry>,
+    val loading: Boolean,
+)
+
 /** As on mobile: lines glide with the song, the current one lit and its neighbours fading away. */
 @Composable
 private fun NotchLyrics(track: SongItem) {
     LaunchedEffect(track.id) { LyricsState.fetchLyrics(track) }
-    val lines = LyricsState.currentLyricsEntries
+    // Just after a skip the state still holds the last song's lines, so they are not used until the ids match.
+    val current = LyricsState.currentLyricsSongId == track.id
+    val lines = if (current) LyricsState.currentLyricsEntries else emptyList()
+    val page = LyricsPage(track.id, lines, lines.isEmpty() && (!current || LyricsState.isLyricsLoading))
+    AnimatedContent(
+        targetState = page,
+        contentKey = { Triple(it.songId, it.lines.isEmpty(), it.loading) },
+        transitionSpec = {
+            (fadeIn(tween(420, delayMillis = 120)) + slideInVertically(tween(540, easing = FastOutSlowInEasing)) { it / 4 }) togetherWith
+                (fadeOut(tween(220)) + slideOutVertically(tween(320, easing = FastOutSlowInEasing)) { -it / 4 })
+        },
+        modifier = Modifier.fillMaxSize().clipToBounds(),
+    ) { shown ->
+        // The outgoing lines hold still; only the incoming ones follow the song.
+        LyricsLines(shown, live = transition.targetState == EnterExitState.Visible)
+    }
+}
+
+@Composable
+private fun LyricsLines(
+    page: LyricsPage,
+    live: Boolean,
+) {
+    val lines = page.lines
     if (lines.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            if (LyricsState.isLyricsLoading) {
+            if (page.loading) {
                 GlyphLoader(Modifier.size(32.dp))
             } else {
                 Text("No lyrics for this song", color = Color.White.copy(alpha = 0.6f))
@@ -364,8 +404,9 @@ private fun NotchLyrics(track: SongItem) {
         return
     }
     val synced = lines.first().time != lines.last().time
-    var focus by remember(lines) { mutableFloatStateOf(-1f) }
-    LaunchedEffect(lines) {
+    var focus by remember(page.songId) { mutableFloatStateOf(-1f) }
+    LaunchedEffect(lines, live) {
+        if (!live) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameNanos { now ->
