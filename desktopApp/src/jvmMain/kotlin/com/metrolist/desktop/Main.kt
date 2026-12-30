@@ -1140,6 +1140,15 @@ private fun runDesktopApp(args: Array<String>) {
         settings.desktopOnboardingComplete = File(XdgUtils.getXdgDataHome(), "metrolist/metrolist.db").isFile
         settings.desktopOnboardingInitialized = true
     }
+    // The Glyph Bar is on by default on PC. Applied once, so turning it off later sticks.
+    val glyphBarMarker = File(XdgUtils.getXdgDataHome(), "metrolist/glyphbar-default-applied")
+    if (!glyphBarMarker.exists()) {
+        settings.cameraGlyph = true
+        runCatching {
+            glyphBarMarker.parentFile.mkdirs()
+            glyphBarMarker.createNewFile()
+        }
+    }
     // Onboarding needs the window, so a first launch ignores the flag.
     if (MINIMIZED_ARGUMENT in args && settings.desktopOnboardingComplete) {
         ComposeTrayManager.startHidden()
