@@ -46,8 +46,8 @@ import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.WindowFrameStyle
-import com.metrolist.shared.api.lyrics.LyricsEntry
 import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
