@@ -872,6 +872,28 @@ private fun shutdownApp(onComplete: () -> Unit) {
     }
 }
 
+// Must stay below SHUTDOWN_SECONDS in scripts/desktop_smoke.py.
+private const val EXIT_WATCHDOG_MS = 8_000L
+
+/** Quits the app, and ends the process if cleanup or the JVM exit hangs. */
+private fun quitApp() {
+    Thread {
+        Thread.sleep(EXIT_WATCHDOG_MS)
+        // Written straight to stderr, because the logger may already be closed.
+        val err = java.io.PrintStream(java.io.FileOutputStream(java.io.FileDescriptor.err), true)
+        err.println("ExitWatchdog: shutdown did not finish, dumping threads")
+        Thread.getAllStackTraces().forEach { (thread, stack) ->
+            err.println("Thread ${thread.name} (daemon=${thread.isDaemon}, state=${thread.state})")
+            stack.forEach { err.println("    at $it") }
+        }
+        Runtime.getRuntime().halt(0)
+    }.apply {
+        name = "ExitWatchdog"
+        isDaemon = true
+    }.start()
+    shutdownApp { exitProcess(0) }
+}
+
 internal fun runBoundedShutdown(
     timeoutMillis: Long = 2_000L,
     beginShutdown: ((() -> Unit) -> Unit),
@@ -1427,14 +1449,14 @@ private fun runDesktopApp(args: Array<String>) {
             windowsIdentity?.join()
             SystemMediaManager.onQuit = {
                 AppLogger.info("Main", "Media controls requested quit, shutting down")
-                shutdownApp { exitProcess(0) }
+                quitApp()
             }
             SystemMediaManager.initialize()
             SystemMediaManager.onRaise = ComposeTrayManager::showWindow
         }
         LaunchedEffect(Unit) {
             ComposeTrayManager.initialize {
-                shutdownApp { exitProcess(0) }
+                quitApp()
             }
             DesktopSingleInstance.setRestoreHandler { payload ->
                 ComposeTrayManager.showWindow()
@@ -1588,7 +1610,7 @@ private fun runDesktopApp(args: Array<String>) {
             if (Settings.shared.minimizeToTrayOnClose) {
                 ComposeTrayManager.hideWindow()
             } else {
-                shutdownApp { exitProcess(0) }
+                quitApp()
             }
         }
 
@@ -1711,7 +1733,7 @@ private fun runDesktopApp(args: Array<String>) {
                             }
                         },
                         onCloseWindow = { minimizeToTrayOrClose() },
-                        onQuit = { shutdownApp { exitProcess(0) } },
+                        onQuit = { quitApp() },
                     )
                 }
             }
@@ -1859,7 +1881,7 @@ private fun runDesktopApp(args: Array<String>) {
             LaunchedEffect(UiState.updateManagerStarted) {
                 if (UiState.updateManagerStarted) {
                     AppLogger.info("Main", "Update manager started, shutting down")
-                    shutdownApp { exitProcess(0) }
+                    quitApp()
                 }
             }
 
@@ -1868,7 +1890,7 @@ private fun runDesktopApp(args: Array<String>) {
                     ComposeTrayManager.hideWindow()
                 } else {
                     AppLogger.info("Main", "Application shutting down")
-                    shutdownApp { exitProcess(0) }
+                    quitApp()
                 }
             }
 
